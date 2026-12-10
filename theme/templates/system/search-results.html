@@ -1,0 +1,21 @@
+<!--
+  templateType: search_results_page
+  isAvailableForNewContent: true
+  label: Search results
+-->
+{% extends "../layouts/base.html" %}
+{% set pageTitle = "Search results" %}
+
+{% block body %}
+<section class="system-page section-pt-m section-pb-m">
+  <div class="container container-narrow">
+    {% if get_asset_version("@hubspot/search_results") == 0 %}
+      {% set search_query = request.query_dict.term or request.query_dict.q %}
+      <h1>Results for &ldquo;{{ search_query|escape_html }}&rdquo;</h1>
+      {% module "search_results" path="@hubspot/search_results", label="Search results" %}
+    {% else %}
+      {% module "search_results" path="@hubspot/search_results", label="Search results", title={"show_title": true} %}
+    {% endif %}
+  </div>
+</section>
+{% endblock body %}

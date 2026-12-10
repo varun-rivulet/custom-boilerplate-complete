@@ -1,0 +1,164 @@
+{# Media and text #}
+{% set s = module.style %}
+{% set bg = s.background %}
+{% set sp = s.spacing %}
+{% set ca = s.content_align %}
+{% set adv = module.advanced %}
+{% set img = module.image %}
+{% set colors = theme.global_colors %}
+{% set valid_buttons = [] %}
+{% for item in module.buttons %}{% if (item.text or "")|trim and (item.link.url.href or is_in_editor) %}{% do valid_buttons.append(item) %}{% endif %}{% endfor %}
+{% set has_eyebrow = (module.eyebrow or "")|trim %}
+{% set has_heading = module.heading and (module.heading or "")|striptags|trim %}
+{% set has_description = module.description and ((module.description or "")|striptags|trim or "<img" in module.description or "<iframe" in module.description) %}
+{% set is_video = module.media_type == "video" %}
+{% set video_src = "" %}
+{% set video_thumb = "" %}
+{% if is_video %}
+  {% set vsrc = module.video_source or "youtube" %}
+  {% if vsrc == "youtube" %}
+    {% set yt_id = (module.youtube_url or "")|trim|regex_replace("^.*(youtu[.]be/|[?&]v=|/embed/|/shorts/|/live/)([A-Za-z0-9_-]{11}).*$", "$2") %}
+    {% if yt_id|length == 11 and "/" not in yt_id and "." not in yt_id %}{% set video_src = "https://www.youtube-nocookie.com/embed/" ~ yt_id ~ "?autoplay=1&rel=0" %}{% set video_thumb = "https://i.ytimg.com/vi/" ~ yt_id ~ "/hqdefault.jpg" %}{% endif %}
+  {% elif vsrc == "vimeo" %}
+    {% set vm_id = (module.vimeo_url or "")|trim|regex_replace("^.*vimeo[.]com/(.*/)?([0-9]+)([/?#].*)?$", "$2") %}
+    {% if vm_id and vm_id|regex_replace("[0-9]", "") == "" %}{% set video_src = "https://player.vimeo.com/video/" ~ vm_id ~ "?autoplay=1" %}{% endif %}
+  {% elif vsrc == "wistia" %}
+    {% set ws_id = (module.wistia_id or "")|trim|regex_replace("[^A-Za-z0-9]", "") %}
+    {% if ws_id %}{% set video_src = "https://fast.wistia.net/embed/iframe/" ~ ws_id ~ "?autoPlay=true" %}{% endif %}
+  {% elif vsrc == "file" %}
+    {% set video_src = (module.video_file or "")|trim %}
+  {% endif %}
+  {% if module.thumbnail_source == "image" %}{% set video_thumb = module.video_thumbnail.src or "" %}{% elif module.thumbnail_source == "color" %}{% set video_thumb = "" %}{% endif %}
+{% endif %}
+{% set has_video = is_video and video_src %}
+{% set has_image = not is_video and img.src %}
+{% set has_media = has_image or has_video %}
+{% set has_bg_color = bg.type == "color" %}
+{% set has_bg_image = bg.type == "image" and bg.image.src %}
+{% set has_bg_gradient = bg.type == "gradient" %}
+{% set lay = s.layout %}
+{% set box_style = lay.box_style if lay.box_style in ["card", "box"] else "plain" %}
+{% set media_position = lay.media_position if lay.media_position in ["left", "right", "top"] else "left" %}
+{% set container_max = theme.spacing.maximum_content_width or 1320 %}
+{% set section_id = (adv.section_id or "")|trim|lower|regex_replace("[^a-z0-9 -]", "")|regex_replace("[ -]+", "-")|regex_replace("^-+|-+$", "") %}
+
+{% set bg_hex = "" %}
+{% if has_bg_color %}
+  {% set bg_hex = bg.color.color or colors.dark.color %}
+  {% set bg_alpha = (bg.color.opacity if bg.color.color and bg.color.opacity is number else 100) / 100 %}
+{% elif has_bg_image %}
+  {% set bg_hex = bg.overlay_color.color or colors.dark.color %}
+  {% set bg_alpha = (bg.overlay_color.opacity if bg.overlay_color.opacity is number else 50) / 100 %}
+{% endif %}
+{% if bg_hex %}
+  {% set bg_rgb = bg_hex|convert_rgb|replace(" ", "")|split(",") %}
+  {% set bg_css = bg_hex if bg_alpha >= 1 else "rgba(" ~ (bg_rgb|join(",")) ~ "," ~ bg_alpha ~ ")" %}
+{% elif has_bg_gradient %}
+  {% set grad_start = bg.gradient_start.color or colors.secondary.color %}
+  {% set grad_end = bg.gradient_end.color or colors.dark.color %}
+{% endif %}
+
+{% set panel_css = "" %}
+{% if box_style != "plain" %}
+  {% set panel_hex = lay.panel_color.color or colors.white.color %}
+  {% set panel_alpha = (lay.panel_color.opacity if lay.panel_color.color and lay.panel_color.opacity is number else 100) / 100 %}
+  {% set panel_rgb = panel_hex|convert_rgb|replace(" ", "")|split(",") %}
+  {% set panel_css = panel_hex if panel_alpha >= 1 else "rgba(" ~ (panel_rgb|join(",")) ~ "," ~ panel_alpha ~ ")" %}
+{% endif %}
+
+{% set video_vars = [] %}
+{% if has_video %}
+  {% set vc = s.video %}
+  {% for row in [["--video-thumb-bg", vc.thumbnail_color, colors.dark.color], ["--play-bg", vc.play_color, colors.primary.color], ["--play-bg-hover", vc.play_hover_color, colors.primary_dark.color], ["--play-icon", vc.play_icon_color, colors.white.color]] %}
+    {% set c_hex = row[1].color or row[2] %}
+    {% set c_alpha = (row[1].opacity if row[1].color and row[1].opacity is number else 100) / 100 %}
+    {% if c_hex %}{% do video_vars.append(row[0] ~ ":" ~ (c_hex if c_alpha >= 1 else "rgba(" ~ (c_hex|convert_rgb|replace(" ", "")) ~ "," ~ c_alpha ~ ")")) %}{% endif %}
+  {% endfor %}
+{% endif %}
+
+{% set has_text = has_eyebrow or has_heading or has_description or valid_buttons %}
+{% if adv.show_section and (has_text or has_media) %}
+  {% set classes = ["media-text", "media-text-" ~ box_style, "text-align-" ~ ca.text_align_desktop] %}
+  {% if ca.text_align_mobile != "inherit" %}{% do classes.append("text-align-mobile-" ~ ca.text_align_mobile) %}{% endif %}
+  {% set pad_preset = sp.preset if sp.preset in ["s", "m", "l"] else "m" %}
+  {% if not sp.change_spacing %}{% do classes.append("section-pt-" ~ pad_preset) %}{% do classes.append("section-pb-" ~ pad_preset) %}{% endif %}
+  {% if has_bg_image %}{% do classes.append("has-bg-image") %}{% do classes.append("bg-position-" ~ (bg.position or "center")) %}{% endif %}
+  {% if adv.hide_desktop %}{% do classes.append("hide-desktop") %}{% endif %}
+  {% if adv.hide_tablet %}{% do classes.append("hide-tablet") %}{% endif %}
+  {% if adv.hide_mobile %}{% do classes.append("hide-mobile") %}{% endif %}
+  {% if (adv.custom_class or "")|trim %}{% do classes.append((adv.custom_class or "")|trim|escape_attr) %}{% endif %}
+
+  {% if sp.change_spacing or has_bg_color or has_bg_image or has_bg_gradient or panel_css or video_vars %}
+    {% require_css %}
+    <style>
+    {% scope_css %}
+    {% for row in [["desktop", ""], ["laptop", "1200.98"], ["tablet", "991.98"], ["mobile", "767.98"]] %}
+      {% set tier = row[0] %}
+      {% set decl = [] %}
+      {% if sp.change_spacing %}
+        {% set pad = sp[tier].padding %}
+        {% for side in ["top", "right", "bottom", "left"] %}{% if pad[side].value is number %}{% do decl.append("padding-" ~ side ~ ":" ~ pad[side].value ~ (pad[side].units or "px")) %}{% endif %}{% endfor %}
+      {% endif %}
+      {% if tier == "desktop" and has_bg_color %}{% do decl.append("background-color:" ~ bg_css) %}{% endif %}
+      {% if tier == "desktop" and has_bg_image %}{% do decl.append('background-image:url("' ~ resize_image_url(bg.image.src, 1920) ~ '")') %}{% do decl.append("background-color:" ~ bg_hex) %}{% do decl.append("--overlay-color:" ~ bg_hex) %}{% do decl.append("--overlay-opacity:" ~ bg_alpha) %}{% endif %}
+      {% if tier == "desktop" and has_bg_gradient %}{% do decl.append("background-color:" ~ grad_end) %}{% do decl.append("background-image:linear-gradient(to " ~ (bg.gradient_direction or "right")|replace("-", " ") ~ "," ~ grad_start ~ "," ~ grad_end ~ ")") %}{% endif %}
+      {% if tier == "desktop" and panel_css %}{% do decl.append("--panel-bg:" ~ panel_css) %}{% endif %}
+      {% if tier == "desktop" and video_vars %}{% for v in video_vars %}{% do decl.append(v) %}{% endfor %}{% endif %}
+      {% if decl %}{% if row[1] %}@media (max-width:{{ row[1] }}px){.media-text{ {{- decl|join(";") -}} }}{% else %}.media-text{ {{- decl|join(";") -}} }{% endif %}
+      {% endif %}
+    {% endfor %}
+    {% end_scope_css %}
+    </style>
+    {% end_require_css %}
+  {% endif %}
+
+  {% set img_max = container_max * 2 %}
+{% set img_big = img.width and img.width > img_max %}
+{% set img_w = img_max if img_big else img.width %}
+{% set img_h = (img.height * img_max / img.width)|round|int if img_big and img.height else img.height %}
+{% set img_src = resize_image_url(img.src, img_max) if img_big else img.src %}
+
+  {% set layout_classes = ["split-layout", "grid", "items-center"] %}
+  {% if has_text and has_media %}
+    {% if media_position == "top" %}{% do layout_classes.append("split-stack") %}{% else %}{% do layout_classes.append("split-ratio-" ~ (lay.ratio or "50-50")) %}{% do layout_classes.append("split-media-" ~ media_position) %}{% do layout_classes.append("split-mobile-" ~ ("text" if lay.mobile_order == "text" else "media") ~ "-first") %}{% endif %}
+  {% else %}{% do layout_classes.append("split-single") %}
+  {% endif %}
+  {% if box_style == "box" %}{% do layout_classes.append("split-panel") %}{% endif %}
+  <section{% if section_id %} id="{{ section_id }}"{% endif %} class="{{ classes|join(' ') }}"{% if has_video %} data-media-text{% endif %}>
+    <div class="container">
+      <div class="{{ layout_classes|join(' ') }}">
+        {% if has_text %}
+        <div class="split-content{% if box_style == 'card' %} split-panel{% endif %}">
+        {% if has_eyebrow %}<div class="section-eyebrow"><p>{{ module.eyebrow|escape_html }}</p></div>{% endif %}
+        {% if has_heading %}<div class="section-title">{{ module.heading }}</div>{% endif %}
+        {% if has_description %}<div class="section-description">{{ module.description|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}</div>{% endif %}
+        {% if valid_buttons %}
+          <div class="section-buttons btn-group flex flex-wrap items-center">
+            {% for item in valid_buttons %}
+                {% set url = item.link.url %}
+                {% set href = url.href or "" %}
+                {% if href and url.type == "EMAIL_ADDRESS" and "mailto:" not in href %}{% set href = "mailto:" ~ href %}{% endif %}
+                {% if href and url.type in ["PHONE", "PHONE_NUMBER"] and "tel:" not in href %}{% set href = "tel:" ~ href %}{% endif %}
+                {% set rel = [] %}
+                {% if item.link.open_in_new_tab %}{% do rel.append("noopener") %}{% do rel.append("noreferrer") %}{% endif %}
+                {% if item.link.no_follow %}{% do rel.append("nofollow") %}{% endif %}
+                {% if item.link.sponsored %}{% do rel.append("sponsored") %}{% endif %}
+                {% if item.link.user_generated_content %}{% do rel.append("ugc") %}{% endif %}
+                <a class="{{ 'text-link' if item.style == 'text-link' else 'btn btn-' ~ item.style }}{% if item.arrow %} has-arrow{% endif %}"{% if href %} href="{{ href|escape_attr }}"{% endif %}{% if item.link.open_in_new_tab %} target="_blank"{% endif %}{% if rel %} rel="{{ rel|join(' ') }}"{% endif %}>{{ item.text|escape_html }}{% if item.arrow %}<svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+        </div>
+        {% endif %}
+        {% if has_image %}<div class="split-media section-media img-radius"><img src="{{ img_src }}" alt="{{ img.alt|escape_attr }}"{% if img_w %} width="{{ img_w }}"{% endif %}{% if img_h %} height="{{ img_h }}"{% endif %} loading="lazy"></div>{% endif %}
+        {% if has_video %}
+          {% set video_title = (module.heading or "")|striptags|trim or "Video" %}
+          <div class="split-media section-media"><div class="media-text-video relative overflow-hidden" data-video data-video-type="{{ 'file' if module.video_source == 'file' else 'iframe' }}" data-video-src="{{ video_src|escape_attr }}" data-video-title="{{ video_title|escape_attr }}">
+            {% if video_thumb %}<img class="media-text-video-thumb" src="{{ video_thumb|escape_attr }}" alt="" loading="lazy">{% endif %}
+            <button class="media-text-video-play inline-flex items-center justify-center cursor-pointer" type="button" data-video-play><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span class="visually-hidden">Play video</span></button>
+          </div></div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endif %}

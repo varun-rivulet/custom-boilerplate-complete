@@ -1,0 +1,10 @@
+docs/
+CLAUDE.md
+README.md
+.git/
+.gitignore
+.hsignore
+.env
+qa/
+qa/.state/
+qa/.auth/

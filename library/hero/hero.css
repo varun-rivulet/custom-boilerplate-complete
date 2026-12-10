@@ -1,0 +1,10 @@
+{# Hero #}
+.hero-boxed.has-hero-image{position:relative;isolation:isolate}
+.hero-boxed.has-hero-image > .container{position:static}
+.hero .hero-image{position:absolute;inset:0}
+.hero .hero-image img{display:block}
+.hero .hero-image-top img{object-position:center top}
+.hero .hero-image-bottom img{object-position:center bottom}
+.hero .hero-card{z-index:10;max-width:calc(var(--container-width) * 0.5)}
+@media (max-width:991.98px){.hero .hero-card{max-width:calc(var(--container-width) * 0.75)}}
+@media (max-width:767.98px){.hero .hero-image{position:static}.hero .hero-image img{height:auto;aspect-ratio:4 / 3;border-radius:var(--image-radius)}.hero-boxed .hero-image + .hero-card{margin-top:var(--grid-gap)}.hero .hero-card{max-width:none}}

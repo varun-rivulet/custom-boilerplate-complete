@@ -1,0 +1,261 @@
+[
+  {
+    "type": "group",
+    "name": "logo",
+    "label": "Logo",
+    "expanded": true,
+    "children": [
+      {
+        "type": "image",
+        "name": "image",
+        "label": "Logo image",
+        "resizable": false,
+        "show_loading": false,
+        "help_text": "Leave empty to show the placeholder logo. The logo is shown 150px wide on desktop (smaller on tablet and mobile); its height follows the image proportions. It always loads right away. Alt text: the company name (it also names the logo link).",
+        "default": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "type": "link",
+        "name": "link",
+        "label": "Logo link",
+        "show_advanced_rel_options": true,
+        "help_text": "Where the logo links to. Leave empty to link to the home page (/).",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      }
+    ]
+  },
+  {
+    "type": "menu",
+    "name": "menu",
+    "label": "Navigation menu",
+    "help_text": "Choose a menu from Settings > Content > Navigation menus. Leave empty to use the default menu. Both menu styles show up to 3 levels.",
+    "default": null
+  },
+  {
+    "type": "choice",
+    "name": "menu_type",
+    "label": "Menu style",
+    "display": "radio",
+    "choices": [
+      [
+        "simple",
+        "Simple dropdown"
+      ],
+      [
+        "mega",
+        "Mega menu"
+      ]
+    ],
+    "default": "simple",
+    "help_text": "Simple dropdown: a small list under each top-level item; 3rd-level items open to the side. Mega menu: a full-width panel; 2nd-level items become column headings and 3rd-level items the links below them."
+  },
+  {
+    "type": "choice",
+    "name": "mega_columns",
+    "label": "Mega menu columns",
+    "display": "select",
+    "choices": [
+      [
+        "4",
+        "4 columns"
+      ],
+      [
+        "5",
+        "5 columns"
+      ]
+    ],
+    "default": "4",
+    "help_text": "Columns per row on desktop. Extra columns wrap to a new row.",
+    "visibility_rules": "ADVANCED",
+    "advanced_visibility": {
+      "boolean_operator": "AND",
+      "criteria": [
+        {
+          "controlling_field_path": "menu_type",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^mega$"
+        }
+      ]
+    }
+  },
+  {
+    "type": "group",
+    "name": "cta",
+    "label": "Header button",
+    "expanded": false,
+    "children": [
+      {
+        "type": "choice",
+        "name": "type",
+        "label": "Button",
+        "display": "select",
+        "placeholder": "No button",
+        "choices": [
+          [
+            "link",
+            "Link button"
+          ]
+        ],
+        "default": "link",
+        "help_text": "Choose Link button to show a button in the header. Leave empty for no button."
+      },
+      {
+        "type": "text",
+        "name": "text",
+        "label": "Button text",
+        "default": "Get started",
+        "visibility_rules": "ADVANCED",
+        "advanced_visibility": {
+          "boolean_operator": "AND",
+          "criteria": [
+            {
+              "controlling_field_path": "cta.type",
+              "operator": "MATCHES_REGEX",
+              "controlling_value_regex": "^link$"
+            }
+          ]
+        },
+        "help_text": "The button shows only when it has text and a link."
+      },
+      {
+        "type": "choice",
+        "name": "style",
+        "label": "Button style",
+        "display": "select",
+        "choices": [
+          [
+            "primary",
+            "Primary"
+          ],
+          [
+            "secondary",
+            "Secondary"
+          ],
+          [
+            "dark",
+            "Dark"
+          ],
+          [
+            "white",
+            "White"
+          ],
+          [
+            "accent",
+            "Accent"
+          ],
+          [
+            "primary-outline",
+            "Primary outline"
+          ],
+          [
+            "secondary-outline",
+            "Secondary outline"
+          ],
+          [
+            "white-outline",
+            "White outline"
+          ],
+          [
+            "dark-outline",
+            "Dark outline"
+          ]
+        ],
+        "help_text": "On dark backgrounds, choose a suitable variant (e.g. White or White outline).",
+        "default": "primary",
+        "visibility_rules": "ADVANCED",
+        "advanced_visibility": {
+          "boolean_operator": "AND",
+          "criteria": [
+            {
+              "controlling_field_path": "cta.type",
+              "operator": "MATCHES_REGEX",
+              "controlling_value_regex": "^link$"
+            }
+          ]
+        }
+      },
+      {
+        "type": "boolean",
+        "name": "arrow",
+        "label": "Show arrow",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Adds an arrow icon after the text. It moves slightly to the right on hover (not with reduced motion).",
+        "visibility_rules": "ADVANCED",
+        "advanced_visibility": {
+          "boolean_operator": "AND",
+          "criteria": [
+            {
+              "controlling_field_path": "cta.type",
+              "operator": "MATCHES_REGEX",
+              "controlling_value_regex": "^link$"
+            }
+          ]
+        }
+      },
+      {
+        "type": "link",
+        "name": "link",
+        "label": "Button link",
+        "show_advanced_rel_options": true,
+        "help_text": "The button appears on the live page once a link is set (the editor preview also shows it without one).",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "visibility_rules": "ADVANCED",
+        "advanced_visibility": {
+          "boolean_operator": "AND",
+          "criteria": [
+            {
+              "controlling_field_path": "cta.type",
+              "operator": "MATCHES_REGEX",
+              "controlling_value_regex": "^link$"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "style",
+    "label": "Header style",
+    "expanded": false,
+    "tab": "STYLE",
+    "children": [
+      {
+        "type": "boolean",
+        "name": "border",
+        "label": "Bottom border",
+        "display": "toggle",
+        "default": true,
+        "help_text": "Shows a thin line under the header."
+      },
+      {
+        "type": "boolean",
+        "name": "sticky",
+        "label": "Sticky header",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Keeps the header visible at the top of the screen while visitors scroll."
+      }
+    ]
+  }
+]

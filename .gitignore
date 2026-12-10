@@ -1,0 +1,16 @@
+hubspot.config.yml
+*.config.yml
+node_modules/
+.DS_Store
+Thumbs.db
+.env
+qa/reports/
+qa/.cache/
+qa/.state/
+qa/.auth/
+
+Developer AI/
+Testing/
+Luma HubSpot Website - Style Guide 2026 - Style Guide.csv
+undefined/
+**/undefined/

@@ -1,0 +1,19 @@
+<!--
+  templateType: error_page
+  isAvailableForNewContent: true
+  label: 500 error page
+-->
+{% extends "../layouts/base.html" %}
+{% set pageTitle = "Server error" %}
+
+{% block body %}
+<section class="system-page section-pt-m section-pb-m">
+  <div class="container container-narrow">
+    {% module "content"
+      path="@hubspot/rich_text",
+      label="Content",
+      html="<h1>Something went wrong</h1><p>An internal server error occurred. Please try again in a few minutes.</p><p><a class='btn btn-primary' href='/'>Go to the homepage</a></p>"
+    %}
+  </div>
+</section>
+{% endblock body %}

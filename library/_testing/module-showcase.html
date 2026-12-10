@@ -1,0 +1,64 @@
+<!--
+  templateType: page
+  isAvailableForNewContent: true
+  label: Module showcase
+-->
+{% extends "./layouts/base.html" %}
+
+{% block body %}
+  {% dnd_area "main_content" label="Main content" %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/hero", label="Hero – split",
+        eyebrow="Hero – split",
+        heading="<h1>Hero with the image beside the text</h1>",
+        description="<p>Split layout, image right, 50 / 50. Stacks below 991.98px with the text first.</p>",
+        advanced={"section_id": "", "custom_class": "", "hide_desktop": false, "hide_tablet": false, "hide_mobile": false, "show_section": true},
+        image={"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900},
+        buttons=[{"text": "Primary button", "style": "primary", "arrow": false, "link": {"url": {"type": "EXTERNAL", "href": "#"}, "open_in_new_tab": false, "no_follow": false}}, {"text": "Secondary outline", "style": "secondary-outline", "arrow": false, "link": {"url": {"type": "EXTERNAL", "href": "#"}, "open_in_new_tab": false, "no_follow": false}}],
+        style={"layout": {"layout":"split","image_side":"right","ratio":"50-50","mobile_order":"text","box_position":"left","image_position":"center"}, "background": {"type":"","position":"center","gradient_direction":"right"}, "spacing": {"preset": "m", "change_spacing": false}, "content_align": {"text_align_desktop": "left", "text_align_mobile": "inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/media-text", label="Media + Text – image left",
+        eyebrow="Media + Text",
+        heading="<h2>Image left, plain style</h2>",
+        description="<p>Media left, 50 / 50, plain style.</p>",
+        advanced={"section_id": "", "custom_class": "", "hide_desktop": false, "hide_tablet": false, "hide_mobile": false, "show_section": true},
+        media_type="image",
+        image={"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900},
+        buttons=[{"text": "Learn more", "style": "text-link", "arrow": false, "link": {"url": {"type": "EXTERNAL", "href": "#"}, "open_in_new_tab": false, "no_follow": false}}],
+        style={"layout": {"media_position":"left","ratio":"50-50","mobile_order":"media","box_style":"plain"}, "background": {"type":"","position":"center","gradient_direction":"right"}, "spacing": {"preset": "m", "change_spacing": false}, "content_align": {"text_align_desktop": "left", "text_align_mobile": "inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/media-text", label="Media + Text – card",
+        eyebrow="Media + Text",
+        heading="<h2>Image right, text in a card</h2>",
+        description="<p>Media right, text wider (60 / 40), card style.</p>",
+        advanced={"section_id": "", "custom_class": "", "hide_desktop": false, "hide_tablet": false, "hide_mobile": false, "show_section": true},
+        media_type="image",
+        image={"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900},
+        buttons=[{"text": "Primary button", "style": "primary", "arrow": false, "link": {"url": {"type": "EXTERNAL", "href": "#"}, "open_in_new_tab": false, "no_follow": false}}],
+        style={"layout": {"media_position":"right","ratio":"60-40","mobile_order":"media","box_style":"card"}, "background": {"type":"","position":"center","gradient_direction":"right"}, "spacing": {"preset": "m", "change_spacing": false}, "content_align": {"text_align_desktop": "left", "text_align_mobile": "inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/media-text", label="Media + Text – video",
+        eyebrow="Media + Text",
+        heading="<h2>Video on top in a background box</h2>",
+        description="<p>Media top, background box style, YouTube video (Big Buck Bunny, an open Blender Foundation film) with its own thumbnail. Replace it with your own video.</p>",
+        advanced={"section_id": "", "custom_class": "", "hide_desktop": false, "hide_tablet": false, "hide_mobile": false, "show_section": true},
+        media_type="video",
+        video_source="youtube",
+        youtube_url="https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+        thumbnail_source="auto",
+        buttons=[],
+        style={"layout": {"media_position":"top","ratio":"50-50","mobile_order":"media","box_style":"box"}, "background": {"type":"","position":"center","gradient_direction":"right"}, "spacing": {"preset": "m", "change_spacing": false}, "content_align": {"text_align_desktop": "left", "text_align_mobile": "inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+  {% end_dnd_area %}
+{% endblock body %}

@@ -1,0 +1,15 @@
+<!--
+  templateType: email_subscriptions_confirmation_page
+  isAvailableForNewContent: true
+  label: Email subscriptions confirmation
+-->
+{% extends "../layouts/base.html" %}
+{% set pageTitle = "Subscriptions updated" %}
+
+{% block body %}
+<section class="system-page section-pt-m section-pb-m">
+  <div class="container container-narrow">
+    {% module "subscriptions_confirmation" path="@hubspot/email_subscriptions_confirmation", label="Confirmation" %}
+  </div>
+</section>
+{% endblock body %}
