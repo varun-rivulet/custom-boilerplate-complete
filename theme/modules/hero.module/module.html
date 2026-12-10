@@ -1,0 +1,129 @@
+{# Hero #}
+{% set s = module.style %}
+{% set bg = s.background %}
+{% set sp = s.spacing %}
+{% set ca = s.content_align %}
+{% set adv = module.advanced %}
+{% set img = module.image %}
+{% set colors = theme.global_colors %}
+{% set valid_buttons = [] %}
+{% for item in module.buttons %}{% if (item.text or "")|trim and (item.link.url.href or is_in_editor) %}{% do valid_buttons.append(item) %}{% endif %}{% endfor %}
+{% set has_eyebrow = (module.eyebrow or "")|trim %}
+{% set has_heading = module.heading and (module.heading or "")|striptags|trim %}
+{% set has_description = module.description and ((module.description or "")|striptags|trim or "<img" in module.description or "<iframe" in module.description) %}
+{% set has_image = img.src %}
+{% set has_bg_color = bg.type == "color" %}
+{% set has_bg_image = bg.type == "image" and bg.image.src %}
+{% set has_bg_gradient = bg.type == "gradient" %}
+{% set lay = s.layout %}
+{% set is_boxed = lay.layout == "boxed" %}
+{% set container_max = theme.spacing.maximum_content_width or 1320 %}
+{% set section_id = (adv.section_id or "")|trim|lower|regex_replace("[^a-z0-9 -]", "")|regex_replace("[ -]+", "-")|regex_replace("^-+|-+$", "") %}
+
+{% set bg_hex = "" %}
+{% if has_bg_color %}
+  {% set bg_hex = bg.color.color or colors.dark.color %}
+  {% set bg_alpha = (bg.color.opacity if bg.color.color and bg.color.opacity is number else 100) / 100 %}
+{% elif has_bg_image %}
+  {% set bg_hex = bg.overlay_color.color or colors.dark.color %}
+  {% set bg_alpha = (bg.overlay_color.opacity if bg.overlay_color.opacity is number else 50) / 100 %}
+{% endif %}
+{% if bg_hex %}
+  {% set bg_rgb = bg_hex|convert_rgb|replace(" ", "")|split(",") %}
+  {% set bg_css = bg_hex if bg_alpha >= 1 else "rgba(" ~ (bg_rgb|join(",")) ~ "," ~ bg_alpha ~ ")" %}
+{% elif has_bg_gradient %}
+  {% set grad_start = bg.gradient_start.color or colors.secondary.color %}
+  {% set grad_end = bg.gradient_end.color or colors.dark.color %}
+{% endif %}
+
+{% set panel_css = "" %}
+{% if is_boxed %}
+  {% set panel_hex = lay.card_color.color or colors.white.color %}
+  {% set panel_alpha = (lay.card_color.opacity if lay.card_color.color and lay.card_color.opacity is number else 100) / 100 %}
+  {% set panel_rgb = panel_hex|convert_rgb|replace(" ", "")|split(",") %}
+  {% set panel_css = panel_hex if panel_alpha >= 1 else "rgba(" ~ (panel_rgb|join(",")) ~ "," ~ panel_alpha ~ ")" %}
+{% endif %}
+
+{% if adv.show_section and (has_eyebrow or has_heading or has_description or has_image or valid_buttons) %}
+  {% set classes = ["hero", "hero-" ~ ("boxed" if is_boxed else "split"), "text-align-" ~ ca.text_align_desktop] %}
+  {% if ca.text_align_mobile != "inherit" %}{% do classes.append("text-align-mobile-" ~ ca.text_align_mobile) %}{% endif %}
+  {% if is_boxed and has_image %}{% do classes.append("has-hero-image") %}{% endif %}
+  {% set pad_preset = sp.preset if sp.preset in ["s", "m", "l"] else "m" %}
+  {% if not sp.change_spacing %}{% do classes.append("section-pt-" ~ pad_preset) %}{% do classes.append("section-pb-" ~ pad_preset) %}{% endif %}
+  {% if has_bg_image %}{% do classes.append("has-bg-image") %}{% do classes.append("bg-position-" ~ (bg.position or "center")) %}{% endif %}
+  {% if adv.hide_desktop %}{% do classes.append("hide-desktop") %}{% endif %}
+  {% if adv.hide_tablet %}{% do classes.append("hide-tablet") %}{% endif %}
+  {% if adv.hide_mobile %}{% do classes.append("hide-mobile") %}{% endif %}
+  {% if (adv.custom_class or "")|trim %}{% do classes.append((adv.custom_class or "")|trim|escape_attr) %}{% endif %}
+
+  {% if sp.change_spacing or has_bg_color or has_bg_image or has_bg_gradient or panel_css %}
+    {% require_css %}
+    <style>
+    {% scope_css %}
+    {% for row in [["desktop", ""], ["laptop", "1200.98"], ["tablet", "991.98"], ["mobile", "767.98"]] %}
+      {% set tier = row[0] %}
+      {% set decl = [] %}
+      {% if sp.change_spacing %}
+        {% set pad = sp[tier].padding %}
+        {% for side in ["top", "right", "bottom", "left"] %}{% if pad[side].value is number %}{% do decl.append("padding-" ~ side ~ ":" ~ pad[side].value ~ (pad[side].units or "px")) %}{% endif %}{% endfor %}
+      {% endif %}
+      {% if tier == "desktop" and has_bg_color %}{% do decl.append("background-color:" ~ bg_css) %}{% endif %}
+      {% if tier == "desktop" and has_bg_image %}{% do decl.append('background-image:url("' ~ resize_image_url(bg.image.src, 1920) ~ '")') %}{% do decl.append("background-color:" ~ bg_hex) %}{% do decl.append("--overlay-color:" ~ bg_hex) %}{% do decl.append("--overlay-opacity:" ~ bg_alpha) %}{% endif %}
+      {% if tier == "desktop" and has_bg_gradient %}{% do decl.append("background-color:" ~ grad_end) %}{% do decl.append("background-image:linear-gradient(to " ~ (bg.gradient_direction or "right")|replace("-", " ") ~ "," ~ grad_start ~ "," ~ grad_end ~ ")") %}{% endif %}
+      {% if tier == "desktop" and panel_css %}{% do decl.append("--panel-bg:" ~ panel_css) %}{% endif %}
+      {% if decl %}{% if row[1] %}@media (max-width:{{ row[1] }}px){.hero{ {{- decl|join(";") -}} }}{% else %}.hero{ {{- decl|join(";") -}} }{% endif %}
+      {% endif %}
+    {% endfor %}
+    {% end_scope_css %}
+    </style>
+    {% end_require_css %}
+  {% endif %}
+
+  {% set img_max = container_max * 2 %}
+{% set img_big = img.width and img.width > img_max %}
+{% set img_w = img_max if img_big else img.width %}
+{% set img_h = (img.height * img_max / img.width)|round|int if img_big and img.height else img.height %}
+{% set img_src = resize_image_url(img.src, img_max) if img_big else img.src %}
+
+  <section{% if section_id %} id="{{ section_id }}"{% endif %} class="{{ classes|join(' ') }}">
+    <div class="container">
+      {% set has_text = has_eyebrow or has_heading or has_description or valid_buttons %}
+      {% if is_boxed %}
+        {% set wrap_class = "hero-card relative split-panel section-content content-align-" ~ (lay.box_position or "left") %}
+      {% elif has_image %}
+        {% set wrap_class = "split-layout grid items-center " ~ ("split-ratio-" ~ (lay.ratio or "50-50") ~ " split-media-" ~ (lay.image_side or "right") ~ " split-mobile-" ~ ("media" if lay.mobile_order == "image" else "text") ~ "-first" if has_text else "split-single") %}
+      {% else %}
+        {% set wrap_class = "section-content" %}
+      {% endif %}
+      {% if is_boxed and has_image %}<div class="hero-image hero-image-{{ lay.image_position or 'center' }}"><img class="w-100 h-100 object-cover" src="{{ img_src }}" alt="{{ img.alt|escape_attr }}"{% if img_w %} width="{{ img_w }}"{% endif %}{% if img_h %} height="{{ img_h }}"{% endif %} loading="eager" fetchpriority="high"></div>{% endif %}
+      {% if has_text or not is_boxed %}
+      <div class="{{ wrap_class }}">
+        {% if has_text %}
+        {% if not is_boxed %}<div class="split-content">{% endif %}
+        {% if has_eyebrow %}<div class="section-eyebrow"><p>{{ module.eyebrow|escape_html }}</p></div>{% endif %}
+        {% if has_heading %}<div class="section-title">{{ module.heading }}</div>{% endif %}
+        {% if has_description %}<div class="section-description">{{ module.description|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}</div>{% endif %}
+        {% if valid_buttons %}
+          <div class="section-buttons btn-group flex flex-wrap items-center">
+            {% for item in valid_buttons %}
+                {% set url = item.link.url %}
+                {% set href = url.href or "" %}
+                {% if href and url.type == "EMAIL_ADDRESS" and "mailto:" not in href %}{% set href = "mailto:" ~ href %}{% endif %}
+                {% if href and url.type in ["PHONE", "PHONE_NUMBER"] and "tel:" not in href %}{% set href = "tel:" ~ href %}{% endif %}
+                {% set rel = [] %}
+                {% if item.link.open_in_new_tab %}{% do rel.append("noopener") %}{% do rel.append("noreferrer") %}{% endif %}
+                {% if item.link.no_follow %}{% do rel.append("nofollow") %}{% endif %}
+                {% if item.link.sponsored %}{% do rel.append("sponsored") %}{% endif %}
+                {% if item.link.user_generated_content %}{% do rel.append("ugc") %}{% endif %}
+                <a class="{{ 'text-link' if item.style == 'text-link' else 'btn btn-' ~ item.style }}{% if item.arrow %} has-arrow{% endif %}"{% if href %} href="{{ href|escape_attr }}"{% endif %}{% if item.link.open_in_new_tab %} target="_blank"{% endif %}{% if rel %} rel="{{ rel|join(' ') }}"{% endif %}>{{ item.text|escape_html }}{% if item.arrow %}<svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% if not is_boxed %}</div>{% endif %}
+        {% endif %}
+        {% if has_image and not is_boxed %}<div class="split-media section-media img-radius"><img src="{{ img_src }}" alt="{{ img.alt|escape_attr }}"{% if img_w %} width="{{ img_w }}"{% endif %}{% if img_h %} height="{{ img_h }}"{% endif %} loading="eager" fetchpriority="high"></div>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}

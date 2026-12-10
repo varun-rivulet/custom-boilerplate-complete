@@ -1,0 +1,742 @@
+[
+  {
+    "type": "richtext",
+    "name": "content",
+    "label": "Content",
+    "default": "<p>Add your text here. Use the toolbar for headings, lists, links, images and tables.</p>"
+  },
+  {
+    "type": "group",
+    "name": "advanced",
+    "label": "Advanced",
+    "expanded": false,
+    "children": [
+      {
+        "type": "text",
+        "name": "section_id",
+        "label": "Section ID (anchor)",
+        "default": "",
+        "help_text": "Without #. Converted to lowercase-with-hyphens."
+      },
+      {
+        "type": "text",
+        "name": "custom_class",
+        "label": "Custom class",
+        "default": "",
+        "help_text": "Extra CSS classes, separated by spaces, without a dot."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_desktop",
+        "label": "Hide on desktop (above 991.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section above 991.98px."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_tablet",
+        "label": "Hide on tablet (768–991.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section from 768px to 991.98px."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_mobile",
+        "label": "Hide on mobile (≤767.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section at 767.98px and below."
+      },
+      {
+        "type": "boolean",
+        "name": "show_section",
+        "label": "Show section",
+        "display": "toggle",
+        "default": true,
+        "help_text": "Off hides the section without deleting its content."
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "style",
+    "label": "Style",
+    "expanded": false,
+    "children": [
+      {
+        "type": "group",
+        "name": "background",
+        "label": "Background",
+        "expanded": true,
+        "children": [
+          {
+            "type": "choice",
+            "name": "type",
+            "label": "Background type",
+            "display": "select",
+            "placeholder": "No background",
+            "choices": [
+              [
+                "color",
+                "Color"
+              ],
+              [
+                "image",
+                "Image"
+              ],
+              [
+                "gradient",
+                "Gradient"
+              ]
+            ],
+            "help_text": "Leave empty for no background."
+          },
+          {
+            "type": "color",
+            "name": "color",
+            "label": "Background color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.dark.color",
+                "opacity": "theme.global_colors.dark.opacity"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": null
+            },
+            "help_text": "Defaults to the theme's Dark color (Theme settings > Global colors) until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^color$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "image",
+            "name": "image",
+            "label": "Background image",
+            "resizable": false,
+            "show_loading": false,
+            "default": {
+              "src": "",
+              "alt": ""
+            },
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^image$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "choice",
+            "name": "position",
+            "label": "Image position",
+            "display": "select",
+            "choices": [
+              [
+                "top",
+                "Top"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "bottom",
+                "Bottom"
+              ]
+            ],
+            "default": "center",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^image$"
+                }
+              ]
+            },
+            "help_text": "Which part of the image stays visible when it is cropped."
+          },
+          {
+            "type": "color",
+            "name": "overlay_color",
+            "label": "Overlay color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.dark.color"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": 50
+            },
+            "help_text": "Color and opacity of the layer over the image. Defaults to the theme's Dark color at 50%. The color is also shown behind the image while it loads.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^image$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "color",
+            "name": "gradient_start",
+            "label": "Gradient start color",
+            "show_opacity": false,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.secondary.color"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": 100
+            },
+            "help_text": "Defaults to the theme's Secondary color until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^gradient$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "color",
+            "name": "gradient_end",
+            "label": "Gradient end color",
+            "show_opacity": false,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.dark.color"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": 100
+            },
+            "help_text": "Defaults to the theme's Dark color until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^gradient$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "choice",
+            "name": "gradient_direction",
+            "label": "Gradient direction",
+            "display": "select",
+            "choices": [
+              [
+                "right",
+                "Left to right"
+              ],
+              [
+                "left",
+                "Right to left"
+              ],
+              [
+                "bottom",
+                "Top to bottom"
+              ],
+              [
+                "top",
+                "Bottom to top"
+              ],
+              [
+                "bottom-right",
+                "Top left to bottom right"
+              ],
+              [
+                "top-right",
+                "Bottom left to top right"
+              ]
+            ],
+            "default": "right",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^gradient$"
+                }
+              ]
+            },
+            "help_text": "The direction the gradient runs from the start color to the end color."
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "spacing",
+        "label": "Spacing",
+        "expanded": false,
+        "children": [
+          {
+            "type": "choice",
+            "name": "preset",
+            "label": "Padding",
+            "display": "select",
+            "choices": [
+              [
+                "s",
+                "Small"
+              ],
+              [
+                "m",
+                "Medium"
+              ],
+              [
+                "l",
+                "Large"
+              ]
+            ],
+            "default": "m",
+            "help_text": "Top and bottom padding from Theme settings > Spacing > Section padding. Each preset has its own value per breakpoint.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "false"
+                }
+              ]
+            }
+          },
+          {
+            "type": "boolean",
+            "name": "change_spacing",
+            "label": "Custom spacing",
+            "display": "toggle",
+            "default": false,
+            "help_text": "Off: the padding preset above, the same top and bottom (Theme settings > Spacing > Section padding). On: your own padding per breakpoint for this section."
+          },
+          {
+            "type": "spacing",
+            "name": "desktop",
+            "label": "Desktop & ≤1366.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 100,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 100,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "laptop",
+            "label": "≤1200.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 80,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 80,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "tablet",
+            "label": "≤991.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 60,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 60,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "mobile",
+            "label": "≤767.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 40,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 40,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "content_align",
+        "label": "Content align",
+        "expanded": false,
+        "children": [
+          {
+            "type": "choice",
+            "name": "text_align_desktop",
+            "label": "Text alignment",
+            "display": "select",
+            "choices": [
+              [
+                "left",
+                "Left"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "right",
+                "Right"
+              ]
+            ],
+            "default": "left"
+          },
+          {
+            "type": "choice",
+            "name": "text_align_mobile",
+            "label": "Text alignment (mobile ≤767.98px)",
+            "display": "select",
+            "choices": [
+              [
+                "inherit",
+                "Same as desktop"
+              ],
+              [
+                "left",
+                "Left"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "right",
+                "Right"
+              ]
+            ],
+            "default": "inherit",
+            "help_text": "Inherit uses the desktop alignment."
+          },
+          {
+            "type": "boolean",
+            "name": "custom_width",
+            "label": "Content width: custom",
+            "display": "toggle",
+            "default": false,
+            "help_text": "Turn on to make the content narrower than the container."
+          },
+          {
+            "type": "number",
+            "name": "width",
+            "label": "Custom width",
+            "display": "text",
+            "min": 320,
+            "max": 1920,
+            "step": 10,
+            "suffix": "px",
+            "default": 860,
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.content_align.custom_width",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            },
+            "help_text": "From 320px up to the theme container width (Theme settings → Spacing → Maximum content width). Larger values are capped at the container width."
+          },
+          {
+            "type": "choice",
+            "name": "block_position",
+            "label": "Custom width position",
+            "display": "select",
+            "choices": [
+              [
+                "left",
+                "Left"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "right",
+                "Right"
+              ]
+            ],
+            "default": "center",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.content_align.custom_width",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            },
+            "help_text": "Where the narrower content sits inside the container. The text inside follows Text alignment."
+          }
+        ]
+      }
+    ],
+    "tab": "STYLE"
+  }
+]

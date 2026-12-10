@@ -1,0 +1,1308 @@
+[
+  {
+    "type": "text",
+    "name": "eyebrow",
+    "label": "Eyebrow",
+    "default": "Eyebrow"
+  },
+  {
+    "type": "richtext",
+    "name": "heading",
+    "label": "Heading",
+    "enabled_features": [
+      "block",
+      "standard_emphasis",
+      "link"
+    ],
+    "default": "<h2>Section heading</h2>",
+    "help_text": "Pick the heading level (H1–H6) or Paragraph in the format menu. Use one H1 per page."
+  },
+  {
+    "type": "richtext",
+    "name": "description",
+    "label": "Description",
+    "default": "<p>Add a short description for this section.</p>"
+  },
+  {
+    "type": "choice",
+    "name": "media_type",
+    "label": "Media type",
+    "display": "select",
+    "choices": [
+      [
+        "image",
+        "Image"
+      ],
+      [
+        "video",
+        "Video"
+      ]
+    ],
+    "default": "image"
+  },
+  {
+    "type": "image",
+    "name": "image",
+    "label": "Image",
+    "resizable": false,
+    "show_loading": false,
+    "help_text": "Alt text is required for meaningful images; leave it empty only for decorative images.",
+    "default": {
+      "src": "",
+      "alt": ""
+    },
+    "visibility_rules": "ADVANCED",
+    "advanced_visibility": {
+      "boolean_operator": "AND",
+      "criteria": [
+        {
+          "controlling_field_path": "media_type",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^image$"
+        }
+      ]
+    }
+  },
+  {
+    "type": "choice",
+    "name": "video_source",
+    "label": "Video source",
+    "display": "select",
+    "choices": [
+      [
+        "youtube",
+        "YouTube"
+      ],
+      [
+        "vimeo",
+        "Vimeo"
+      ],
+      [
+        "wistia",
+        "Wistia"
+      ],
+      [
+        "file",
+        "Video file (MP4)"
+      ]
+    ],
+    "default": "youtube",
+    "visibility_rules": "ADVANCED",
+    "advanced_visibility": {
+      "boolean_operator": "AND",
+      "criteria": [
+        {
+          "controlling_field_path": "media_type",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^video$"
+        }
+      ]
+    }
+  },
+  {
+    "type": "text",
+    "name": "youtube_url",
+    "label": "YouTube link",
+    "default": "",
+    "placeholder": "https://www.youtube.com/watch?v=…",
+    "help_text": "A youtube.com or youtu.be link to the video.",
+    "visibility_rules": "ADVANCED",
+    "advanced_visibility": {
+      "boolean_operator": "AND",
+      "criteria": [
+        {
+          "controlling_field_path": "media_type",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^video$"
+        },
+        {
+          "controlling_field_path": "video_source",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^youtube$"
+        }
+      ]
+    }
+  },
+  {
+    "type": "text",
+    "name": "vimeo_url",
+    "label": "Vimeo link",
+    "default": "",
+    "placeholder": "https://vimeo.com/…",
+    "help_text": "A vimeo.com link to the video.",
+    "visibility_rules": "ADVANCED",
+    "advanced_visibility": {
+      "boolean_operator": "AND",
+      "criteria": [
+        {
+          "controlling_field_path": "media_type",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^video$"
+        },
+        {
+          "controlling_field_path": "video_source",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^vimeo$"
+        }
+      ]
+    }
+  },
+  {
+    "type": "text",
+    "name": "wistia_id",
+    "label": "Wistia video ID",
+    "default": "",
+    "help_text": "The video ID from Wistia (the letters and numbers at the end of the video link).",
+    "visibility_rules": "ADVANCED",
+    "advanced_visibility": {
+      "boolean_operator": "AND",
+      "criteria": [
+        {
+          "controlling_field_path": "media_type",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^video$"
+        },
+        {
+          "controlling_field_path": "video_source",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^wistia$"
+        }
+      ]
+    }
+  },
+  {
+    "type": "file",
+    "name": "video_file",
+    "label": "Video file (MP4)",
+    "picker": "file",
+    "default": "",
+    "help_text": "An MP4 file from the HubSpot file manager.",
+    "visibility_rules": "ADVANCED",
+    "advanced_visibility": {
+      "boolean_operator": "AND",
+      "criteria": [
+        {
+          "controlling_field_path": "media_type",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^video$"
+        },
+        {
+          "controlling_field_path": "video_source",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^file$"
+        }
+      ]
+    }
+  },
+  {
+    "type": "choice",
+    "name": "thumbnail_source",
+    "label": "Thumbnail",
+    "display": "select",
+    "choices": [
+      [
+        "auto",
+        "Video's own thumbnail (YouTube only)"
+      ],
+      [
+        "image",
+        "Custom image"
+      ],
+      [
+        "color",
+        "Solid color"
+      ]
+    ],
+    "default": "auto",
+    "help_text": "Shown with a play button until the visitor plays the video; nothing loads from the video host before that. Vimeo, Wistia and MP4 have no automatic thumbnail: they show the solid color unless you pick a custom image.",
+    "visibility_rules": "ADVANCED",
+    "advanced_visibility": {
+      "boolean_operator": "AND",
+      "criteria": [
+        {
+          "controlling_field_path": "media_type",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^video$"
+        }
+      ]
+    }
+  },
+  {
+    "type": "image",
+    "name": "video_thumbnail",
+    "label": "Thumbnail image",
+    "resizable": false,
+    "show_loading": false,
+    "default": {
+      "src": "",
+      "alt": ""
+    },
+    "help_text": "Decorative: the play button names the video.",
+    "visibility_rules": "ADVANCED",
+    "advanced_visibility": {
+      "boolean_operator": "AND",
+      "criteria": [
+        {
+          "controlling_field_path": "media_type",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^video$"
+        },
+        {
+          "controlling_field_path": "thumbnail_source",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^image$"
+        }
+      ]
+    }
+  },
+  {
+    "type": "group",
+    "name": "buttons",
+    "label": "Buttons",
+    "expanded": false,
+    "children": [
+      {
+        "type": "text",
+        "name": "text",
+        "label": "Button text",
+        "default": "Button text"
+      },
+      {
+        "type": "choice",
+        "name": "style",
+        "label": "Style",
+        "display": "select",
+        "choices": [
+          [
+            "primary",
+            "Primary"
+          ],
+          [
+            "secondary",
+            "Secondary"
+          ],
+          [
+            "dark",
+            "Dark"
+          ],
+          [
+            "white",
+            "White"
+          ],
+          [
+            "accent",
+            "Accent"
+          ],
+          [
+            "primary-outline",
+            "Primary outline"
+          ],
+          [
+            "secondary-outline",
+            "Secondary outline"
+          ],
+          [
+            "white-outline",
+            "White outline"
+          ],
+          [
+            "dark-outline",
+            "Dark outline"
+          ],
+          [
+            "text-link",
+            "Text link"
+          ]
+        ],
+        "help_text": "On dark backgrounds, choose a suitable variant (e.g. White or White outline).",
+        "default": "primary"
+      },
+      {
+        "type": "boolean",
+        "name": "arrow",
+        "label": "Show arrow",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Adds an arrow icon after the text. It moves slightly to the right on hover (not with reduced motion)."
+      },
+      {
+        "type": "link",
+        "name": "link",
+        "label": "Link",
+        "show_advanced_rel_options": true,
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "help_text": "The button only shows with button text and a URL."
+      }
+    ],
+    "occurrence": {
+      "min": 0,
+      "default": 1,
+      "sorting_label_field": "buttons.text"
+    },
+    "default": [
+      {
+        "text": "Button text",
+        "style": "primary",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "arrow": false
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "advanced",
+    "label": "Advanced",
+    "expanded": false,
+    "children": [
+      {
+        "type": "text",
+        "name": "section_id",
+        "label": "Section ID (anchor)",
+        "default": "",
+        "help_text": "Without #. Converted to lowercase-with-hyphens."
+      },
+      {
+        "type": "text",
+        "name": "custom_class",
+        "label": "Custom class",
+        "default": "",
+        "help_text": "Extra CSS classes, separated by spaces, without a dot."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_desktop",
+        "label": "Hide on desktop (above 991.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section above 991.98px."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_tablet",
+        "label": "Hide on tablet (768–991.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section from 768px to 991.98px."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_mobile",
+        "label": "Hide on mobile (≤767.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section at 767.98px and below."
+      },
+      {
+        "type": "boolean",
+        "name": "show_section",
+        "label": "Show section",
+        "display": "toggle",
+        "default": true,
+        "help_text": "Off hides the section without deleting its content."
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "style",
+    "label": "Style",
+    "expanded": false,
+    "children": [
+      {
+        "type": "group",
+        "name": "layout",
+        "label": "Layout",
+        "expanded": true,
+        "children": [
+          {
+            "type": "choice",
+            "name": "media_position",
+            "label": "Media position",
+            "display": "select",
+            "choices": [
+              [
+                "left",
+                "Left"
+              ],
+              [
+                "right",
+                "Right"
+              ],
+              [
+                "top",
+                "Top"
+              ]
+            ],
+            "default": "left"
+          },
+          {
+            "type": "choice",
+            "name": "ratio",
+            "label": "Width (text / media)",
+            "display": "select",
+            "choices": [
+              [
+                "50-50",
+                "50 / 50"
+              ],
+              [
+                "60-40",
+                "Text wider (60 / 40)"
+              ],
+              [
+                "40-60",
+                "Media wider (40 / 60)"
+              ]
+            ],
+            "default": "50-50",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.layout.media_position",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^(left|right)$"
+                }
+              ]
+            },
+            "help_text": "Desktop and laptop only. Below 991.98px text and media stack."
+          },
+          {
+            "type": "choice",
+            "name": "mobile_order",
+            "label": "Order when stacked",
+            "display": "select",
+            "choices": [
+              [
+                "media",
+                "Media first"
+              ],
+              [
+                "text",
+                "Text first"
+              ]
+            ],
+            "default": "media",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.layout.media_position",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^(left|right)$"
+                }
+              ]
+            },
+            "help_text": "At 991.98px and below."
+          },
+          {
+            "type": "choice",
+            "name": "box_style",
+            "label": "Style",
+            "display": "select",
+            "choices": [
+              [
+                "plain",
+                "Plain"
+              ],
+              [
+                "card",
+                "Card (text in a panel)"
+              ],
+              [
+                "box",
+                "Background box (media and text in one panel)"
+              ]
+            ],
+            "default": "plain"
+          },
+          {
+            "type": "color",
+            "name": "panel_color",
+            "label": "Panel color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.white.color",
+                "opacity": "theme.global_colors.white.opacity"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": null
+            },
+            "help_text": "Card or box background. Defaults to the theme's White color (Theme settings > Global colors) until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.layout.box_style",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^(card|box)$"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "video",
+        "label": "Video",
+        "expanded": false,
+        "children": [
+          {
+            "type": "color",
+            "name": "thumbnail_color",
+            "label": "Thumbnail color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.dark.color",
+                "opacity": "theme.global_colors.dark.opacity"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": null
+            },
+            "help_text": "Behind the play button when the thumbnail is a solid color (or while an image loads). Defaults to the theme's Dark color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "media_type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^video$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "color",
+            "name": "play_color",
+            "label": "Play button color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.primary.color",
+                "opacity": "theme.global_colors.primary.opacity"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": null
+            },
+            "help_text": "Defaults to the theme's Primary color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "media_type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^video$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "color",
+            "name": "play_hover_color",
+            "label": "Play button hover color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.primary_dark.color",
+                "opacity": "theme.global_colors.primary_dark.opacity"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": null
+            },
+            "help_text": "On hover and keyboard focus. Defaults to the theme's Primary dark color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "media_type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^video$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "color",
+            "name": "play_icon_color",
+            "label": "Play icon color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.white.color",
+                "opacity": "theme.global_colors.white.opacity"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": null
+            },
+            "help_text": "The triangle inside the button. Defaults to the theme's White color. Keep at least 3:1 contrast with the button color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "media_type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^video$"
+                }
+              ]
+            }
+          }
+        ],
+        "visibility_rules": "ADVANCED",
+        "advanced_visibility": {
+          "boolean_operator": "AND",
+          "criteria": [
+            {
+              "controlling_field_path": "media_type",
+              "operator": "MATCHES_REGEX",
+              "controlling_value_regex": "^video$"
+            }
+          ]
+        }
+      },
+      {
+        "type": "group",
+        "name": "background",
+        "label": "Background",
+        "expanded": true,
+        "children": [
+          {
+            "type": "choice",
+            "name": "type",
+            "label": "Background type",
+            "display": "select",
+            "placeholder": "No background",
+            "choices": [
+              [
+                "color",
+                "Color"
+              ],
+              [
+                "image",
+                "Image"
+              ],
+              [
+                "gradient",
+                "Gradient"
+              ]
+            ],
+            "help_text": "Leave empty for no background."
+          },
+          {
+            "type": "color",
+            "name": "color",
+            "label": "Background color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.dark.color",
+                "opacity": "theme.global_colors.dark.opacity"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": null
+            },
+            "help_text": "Defaults to the theme's Dark color (Theme settings > Global colors) until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^color$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "image",
+            "name": "image",
+            "label": "Background image",
+            "resizable": false,
+            "show_loading": false,
+            "default": {
+              "src": "",
+              "alt": ""
+            },
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^image$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "choice",
+            "name": "position",
+            "label": "Image position",
+            "display": "select",
+            "choices": [
+              [
+                "top",
+                "Top"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "bottom",
+                "Bottom"
+              ]
+            ],
+            "default": "center",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^image$"
+                }
+              ]
+            },
+            "help_text": "Which part of the image stays visible when it is cropped."
+          },
+          {
+            "type": "color",
+            "name": "overlay_color",
+            "label": "Overlay color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.dark.color"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": 50
+            },
+            "help_text": "Color and opacity of the layer over the image. Defaults to the theme's Dark color at 50%. The color is also shown behind the image while it loads.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^image$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "color",
+            "name": "gradient_start",
+            "label": "Gradient start color",
+            "show_opacity": false,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.secondary.color"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": 100
+            },
+            "help_text": "Defaults to the theme's Secondary color until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^gradient$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "color",
+            "name": "gradient_end",
+            "label": "Gradient end color",
+            "show_opacity": false,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.dark.color"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": 100
+            },
+            "help_text": "Defaults to the theme's Dark color until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^gradient$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "choice",
+            "name": "gradient_direction",
+            "label": "Gradient direction",
+            "display": "select",
+            "choices": [
+              [
+                "right",
+                "Left to right"
+              ],
+              [
+                "left",
+                "Right to left"
+              ],
+              [
+                "bottom",
+                "Top to bottom"
+              ],
+              [
+                "top",
+                "Bottom to top"
+              ],
+              [
+                "bottom-right",
+                "Top left to bottom right"
+              ],
+              [
+                "top-right",
+                "Bottom left to top right"
+              ]
+            ],
+            "default": "right",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^gradient$"
+                }
+              ]
+            },
+            "help_text": "The direction the gradient runs from the start color to the end color."
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "spacing",
+        "label": "Spacing",
+        "expanded": false,
+        "children": [
+          {
+            "type": "choice",
+            "name": "preset",
+            "label": "Padding",
+            "display": "select",
+            "choices": [
+              [
+                "s",
+                "Small"
+              ],
+              [
+                "m",
+                "Medium"
+              ],
+              [
+                "l",
+                "Large"
+              ]
+            ],
+            "default": "m",
+            "help_text": "Top and bottom padding from Theme settings > Spacing > Section padding. Each preset has its own value per breakpoint.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "false"
+                }
+              ]
+            }
+          },
+          {
+            "type": "boolean",
+            "name": "change_spacing",
+            "label": "Custom spacing",
+            "display": "toggle",
+            "default": false,
+            "help_text": "Off: the padding preset above, the same top and bottom (Theme settings > Spacing > Section padding). On: your own padding per breakpoint for this section."
+          },
+          {
+            "type": "spacing",
+            "name": "desktop",
+            "label": "Desktop & ≤1366.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 100,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 100,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "laptop",
+            "label": "≤1200.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 80,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 80,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "tablet",
+            "label": "≤991.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 60,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 60,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "mobile",
+            "label": "≤767.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 40,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 40,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "content_align",
+        "label": "Content align",
+        "expanded": false,
+        "children": [
+          {
+            "type": "choice",
+            "name": "text_align_desktop",
+            "label": "Text alignment",
+            "display": "select",
+            "choices": [
+              [
+                "left",
+                "Left"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "right",
+                "Right"
+              ]
+            ],
+            "default": "left"
+          },
+          {
+            "type": "choice",
+            "name": "text_align_mobile",
+            "label": "Text alignment (mobile ≤767.98px)",
+            "display": "select",
+            "choices": [
+              [
+                "inherit",
+                "Same as desktop"
+              ],
+              [
+                "left",
+                "Left"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "right",
+                "Right"
+              ]
+            ],
+            "default": "inherit",
+            "help_text": "Inherit uses the desktop alignment."
+          }
+        ]
+      }
+    ],
+    "tab": "STYLE"
+  }
+]

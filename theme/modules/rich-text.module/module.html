@@ -1,0 +1,74 @@
+{# Rich text #}
+{% set s = module.style %}
+{% set bg = s.background %}
+{% set sp = s.spacing %}
+{% set ca = s.content_align %}
+{% set adv = module.advanced %}
+{% set colors = theme.global_colors %}
+{% set has_bg_color = bg.type == "color" %}
+{% set has_bg_image = bg.type == "image" and bg.image.src %}
+{% set has_bg_gradient = bg.type == "gradient" %}
+{% set section_id = (adv.section_id or "")|trim|lower|regex_replace("[^a-z0-9 -]", "")|regex_replace("[ -]+", "-")|regex_replace("^-+|-+$", "") %}
+{% set has_content = module.content and ((module.content or "")|striptags|trim or "<img" in module.content or "<iframe" in module.content or "<table" in module.content) %}
+{% set container_max = theme.spacing.maximum_content_width or 1320 %}
+{% set width_value = ca.width or 860 %}
+{% set content_width = (width_value if width_value < container_max else container_max) if ca.custom_width else 0 %}
+
+{% set bg_hex = "" %}
+{% if has_bg_color %}
+  {% set bg_hex = bg.color.color or colors.dark.color %}
+  {% set bg_alpha = (bg.color.opacity if bg.color.color and bg.color.opacity is number else 100) / 100 %}
+{% elif has_bg_image %}
+  {% set bg_hex = bg.overlay_color.color or colors.dark.color %}
+  {% set bg_alpha = (bg.overlay_color.opacity if bg.overlay_color.opacity is number else 50) / 100 %}
+{% endif %}
+{% if bg_hex %}
+  {% set bg_rgb = bg_hex|convert_rgb|replace(" ", "")|split(",") %}
+  {% set bg_css = bg_hex if bg_alpha >= 1 else "rgba(" ~ (bg_rgb|join(",")) ~ "," ~ bg_alpha ~ ")" %}
+{% elif has_bg_gradient %}
+  {% set grad_start = bg.gradient_start.color or colors.secondary.color %}
+  {% set grad_end = bg.gradient_end.color or colors.dark.color %}
+{% endif %}
+
+{% if adv.show_section and has_content %}
+  {% set classes = ["rich-text", "text-align-" ~ ca.text_align_desktop] %}
+  {% if ca.text_align_mobile != "inherit" %}{% do classes.append("text-align-mobile-" ~ ca.text_align_mobile) %}{% endif %}
+  {% set pad_preset = sp.preset if sp.preset in ["s", "m", "l"] else "m" %}
+  {% if not sp.change_spacing %}{% do classes.append("section-pt-" ~ pad_preset) %}{% do classes.append("section-pb-" ~ pad_preset) %}{% endif %}
+  {% if has_bg_image %}{% do classes.append("has-bg-image") %}{% do classes.append("bg-position-" ~ (bg.position or "center")) %}{% endif %}
+  {% if adv.hide_desktop %}{% do classes.append("hide-desktop") %}{% endif %}
+  {% if adv.hide_tablet %}{% do classes.append("hide-tablet") %}{% endif %}
+  {% if adv.hide_mobile %}{% do classes.append("hide-mobile") %}{% endif %}
+  {% if (adv.custom_class or "")|trim %}{% do classes.append((adv.custom_class or "")|trim|escape_attr) %}{% endif %}
+
+  {% if sp.change_spacing or has_bg_color or has_bg_image or has_bg_gradient or content_width %}
+    {% require_css %}
+    <style>
+    {% scope_css %}
+    {% for row in [["desktop", ""], ["laptop", "1200.98"], ["tablet", "991.98"], ["mobile", "767.98"]] %}
+      {% set tier = row[0] %}
+      {% set decl = [] %}
+      {% if sp.change_spacing %}
+        {% set pad = sp[tier].padding %}
+        {% for side in ["top", "right", "bottom", "left"] %}{% if pad[side].value is number %}{% do decl.append("padding-" ~ side ~ ":" ~ pad[side].value ~ (pad[side].units or "px")) %}{% endif %}{% endfor %}
+      {% endif %}
+      {% if tier == "desktop" and has_bg_color %}{% do decl.append("background-color:" ~ bg_css) %}{% endif %}
+      {% if tier == "desktop" and has_bg_image %}{% do decl.append('background-image:url("' ~ resize_image_url(bg.image.src, 1920) ~ '")') %}{% do decl.append("background-color:" ~ bg_hex) %}{% do decl.append("--overlay-color:" ~ bg_hex) %}{% do decl.append("--overlay-opacity:" ~ bg_alpha) %}{% endif %}
+      {% if tier == "desktop" and has_bg_gradient %}{% do decl.append("background-color:" ~ grad_end) %}{% do decl.append("background-image:linear-gradient(to " ~ (bg.gradient_direction or "right")|replace("-", " ") ~ "," ~ grad_start ~ "," ~ grad_end ~ ")") %}{% endif %}
+      {% if decl %}{% if row[1] %}@media (max-width:{{ row[1] }}px){.rich-text{ {{- decl|join(";") -}} }}{% else %}.rich-text{ {{- decl|join(";") -}} }{% endif %}
+      {% endif %}
+    {% endfor %}
+    {% if content_width %}.rich-text .section-content{max-width:{{ content_width }}px}{% endif %}
+    {% end_scope_css %}
+    </style>
+    {% end_require_css %}
+  {% endif %}
+
+  <section{% if section_id %} id="{{ section_id }}"{% endif %} class="{{ classes|join(' ') }}">
+    <div class="container">
+      <div class="section-content{% if content_width %} content-align-{{ ca.block_position or 'center' }}{% endif %}">
+        <div class="section-description">{% set body_text = module.content %}{% if "<" not in body_text %}<p>{{ body_text|escape_html }}</p>{% else %}{{ body_text|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}{% endif %}</div>
+      </div>
+    </div>
+  </section>
+{% endif %}

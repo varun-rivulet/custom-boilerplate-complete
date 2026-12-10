@@ -1,0 +1,492 @@
+[
+  {
+    "type": "group",
+    "name": "advanced",
+    "label": "Advanced",
+    "expanded": false,
+    "children": [
+      {
+        "type": "text",
+        "name": "section_id",
+        "label": "Section ID (anchor)",
+        "default": "",
+        "help_text": "Without #. Converted to lowercase-with-hyphens."
+      },
+      {
+        "type": "text",
+        "name": "custom_class",
+        "label": "Custom class",
+        "default": "",
+        "help_text": "Extra CSS classes, separated by spaces, without a dot."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_desktop",
+        "label": "Hide on desktop (above 991.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section above 991.98px."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_tablet",
+        "label": "Hide on tablet (768–991.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section from 768px to 991.98px."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_mobile",
+        "label": "Hide on mobile (≤767.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section at 767.98px and below."
+      },
+      {
+        "type": "boolean",
+        "name": "show_section",
+        "label": "Show section",
+        "display": "toggle",
+        "default": true,
+        "help_text": "Off hides the section without deleting its content."
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "style",
+    "label": "Style",
+    "expanded": false,
+    "children": [
+      {
+        "type": "group",
+        "name": "line",
+        "label": "Line",
+        "expanded": true,
+        "children": [
+          {
+            "type": "choice",
+            "name": "thickness",
+            "label": "Thickness",
+            "display": "select",
+            "choices": [
+              [
+                "1",
+                "Thin"
+              ],
+              [
+                "2",
+                "Medium"
+              ],
+              [
+                "4",
+                "Thick"
+              ]
+            ],
+            "default": "1"
+          },
+          {
+            "type": "choice",
+            "name": "line_style",
+            "label": "Line style",
+            "display": "select",
+            "choices": [
+              [
+                "solid",
+                "Solid"
+              ],
+              [
+                "dashed",
+                "Dashed"
+              ],
+              [
+                "dotted",
+                "Dotted"
+              ]
+            ],
+            "default": "solid"
+          },
+          {
+            "type": "color",
+            "name": "line_color",
+            "label": "Line color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.border.color",
+                "opacity": "theme.global_colors.border.opacity"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": null
+            },
+            "help_text": "Defaults to the theme's Border color until you pick another color."
+          },
+          {
+            "type": "choice",
+            "name": "width",
+            "label": "Width",
+            "display": "select",
+            "choices": [
+              [
+                "100",
+                "Full container width"
+              ],
+              [
+                "75",
+                "75%"
+              ],
+              [
+                "50",
+                "50%"
+              ],
+              [
+                "25",
+                "25%"
+              ]
+            ],
+            "default": "100"
+          },
+          {
+            "type": "choice",
+            "name": "align",
+            "label": "Position",
+            "display": "select",
+            "choices": [
+              [
+                "left",
+                "Left"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "right",
+                "Right"
+              ]
+            ],
+            "default": "center",
+            "help_text": "Used when the width is below 100%."
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "spacing",
+        "label": "Spacing",
+        "expanded": false,
+        "children": [
+          {
+            "type": "choice",
+            "name": "preset",
+            "label": "Padding",
+            "display": "select",
+            "choices": [
+              [
+                "s",
+                "Small"
+              ],
+              [
+                "m",
+                "Medium"
+              ],
+              [
+                "l",
+                "Large"
+              ]
+            ],
+            "default": "s",
+            "help_text": "Top and bottom padding from Theme settings > Spacing > Section padding. Each preset has its own value per breakpoint.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "false"
+                }
+              ]
+            }
+          },
+          {
+            "type": "boolean",
+            "name": "change_spacing",
+            "label": "Custom spacing",
+            "display": "toggle",
+            "default": false,
+            "help_text": "Off: the padding preset above, the same top and bottom (Theme settings > Spacing > Section padding). On: your own padding per breakpoint for this section."
+          },
+          {
+            "type": "spacing",
+            "name": "desktop",
+            "label": "Desktop & ≤1366.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 100,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 100,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "laptop",
+            "label": "≤1200.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 80,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 80,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "tablet",
+            "label": "≤991.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 60,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 60,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "mobile",
+            "label": "≤767.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 40,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 40,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "tab": "STYLE"
+  }
+]

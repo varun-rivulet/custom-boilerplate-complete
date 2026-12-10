@@ -1,0 +1,100 @@
+{# CTA banner #}
+{% set s = module.style %}
+{% set bg = s.background %}
+{% set sp = s.spacing %}
+{% set ca = s.content_align %}
+{% set adv = module.advanced %}
+{% set colors = theme.global_colors %}
+{% set has_eyebrow = (module.eyebrow or "")|trim %}
+{% set has_heading = module.heading and (module.heading or "")|striptags|trim %}
+{% set has_description = module.description and ((module.description or "")|striptags|trim or "<img" in module.description or "<iframe" in module.description) %}
+{% set has_bg_color = bg.type == "color" %}
+{% set has_bg_image = bg.type == "image" and bg.image.src %}
+{% set has_bg_gradient = bg.type == "gradient" %}
+{% set section_id = (adv.section_id or "")|trim|lower|regex_replace("[^a-z0-9 -]", "")|regex_replace("[ -]+", "-")|regex_replace("^-+|-+$", "") %}
+{% set lay = s.layout %}
+{% set is_row = lay.layout != "stacked" %}
+{% set is_boxed = lay.boxed %}
+{% set valid_buttons = [] %}
+{% for item in module.buttons %}{% if (item.text or "")|trim and (item.link.url.href or is_in_editor) %}{% do valid_buttons.append(item) %}{% endif %}{% endfor %}
+{% set panel_css = "" %}
+{% if is_boxed %}
+  {% set panel_css_hex = lay.card_color.color or colors.primary_tint.color %}
+  {% set panel_css_alpha = (lay.card_color.opacity if lay.card_color.color and lay.card_color.opacity is number else 100) / 100 %}
+  {% set panel_css_rgb = panel_css_hex|convert_rgb|replace(" ", "")|split(",") %}
+  {% set panel_css = panel_css_hex if panel_css_alpha >= 1 else "rgba(" ~ (panel_css_rgb|join(",")) ~ "," ~ panel_css_alpha ~ ")" %}
+{% endif %}
+
+{% set bg_hex = "" %}
+{% if has_bg_color %}
+  {% set bg_hex = bg.color.color or colors.dark.color %}
+  {% set bg_alpha = (bg.color.opacity if bg.color.color and bg.color.opacity is number else 100) / 100 %}
+{% elif has_bg_image %}
+  {% set bg_hex = bg.overlay_color.color or colors.dark.color %}
+  {% set bg_alpha = (bg.overlay_color.opacity if bg.overlay_color.opacity is number else 50) / 100 %}
+{% endif %}
+{% if bg_hex %}
+  {% set bg_rgb = bg_hex|convert_rgb|replace(" ", "")|split(",") %}
+  {% set bg_css = bg_hex if bg_alpha >= 1 else "rgba(" ~ (bg_rgb|join(",")) ~ "," ~ bg_alpha ~ ")" %}
+{% elif has_bg_gradient %}
+  {% set grad_start = bg.gradient_start.color or colors.secondary.color %}
+  {% set grad_end = bg.gradient_end.color or colors.dark.color %}
+{% endif %}
+
+{% if adv.show_section and (has_eyebrow or has_heading or has_description or valid_buttons) %}
+  {% set classes = ["cta-banner", "text-align-" ~ ca.text_align_desktop] %}
+  {% if ca.text_align_mobile != "inherit" %}{% do classes.append("text-align-mobile-" ~ ca.text_align_mobile) %}{% endif %}
+  {% do classes.append("cta-banner-row" if is_row else "cta-banner-stacked") %}
+  {% set pad_preset = sp.preset if sp.preset in ["s", "m", "l"] else "m" %}
+  {% if not sp.change_spacing %}{% do classes.append("section-pt-" ~ pad_preset) %}{% do classes.append("section-pb-" ~ pad_preset) %}{% endif %}
+  {% if has_bg_image %}{% do classes.append("has-bg-image") %}{% do classes.append("bg-position-" ~ (bg.position or "center")) %}{% endif %}
+  {% if adv.hide_desktop %}{% do classes.append("hide-desktop") %}{% endif %}
+  {% if adv.hide_tablet %}{% do classes.append("hide-tablet") %}{% endif %}
+  {% if adv.hide_mobile %}{% do classes.append("hide-mobile") %}{% endif %}
+  {% if (adv.custom_class or "")|trim %}{% do classes.append((adv.custom_class or "")|trim|escape_attr) %}{% endif %}
+
+  {% if sp.change_spacing or has_bg_color or has_bg_image or has_bg_gradient or panel_css %}
+    {% require_css %}
+    <style>
+    {% scope_css %}
+    {% for row in [["desktop", ""], ["laptop", "1200.98"], ["tablet", "991.98"], ["mobile", "767.98"]] %}
+      {% set tier = row[0] %}
+      {% set decl = [] %}
+      {% if sp.change_spacing %}
+        {% set pad = sp[tier].padding %}
+        {% for side in ["top", "right", "bottom", "left"] %}{% if pad[side].value is number %}{% do decl.append("padding-" ~ side ~ ":" ~ pad[side].value ~ (pad[side].units or "px")) %}{% endif %}{% endfor %}
+      {% endif %}
+      {% if tier == "desktop" and has_bg_color %}{% do decl.append("background-color:" ~ bg_css) %}{% endif %}
+      {% if tier == "desktop" and has_bg_image %}{% do decl.append('background-image:url("' ~ resize_image_url(bg.image.src, 1920) ~ '")') %}{% do decl.append("background-color:" ~ bg_hex) %}{% do decl.append("--overlay-color:" ~ bg_hex) %}{% do decl.append("--overlay-opacity:" ~ bg_alpha) %}{% endif %}
+      {% if tier == "desktop" and has_bg_gradient %}{% do decl.append("background-color:" ~ grad_end) %}{% do decl.append("background-image:linear-gradient(to " ~ (bg.gradient_direction or "right")|replace("-", " ") ~ "," ~ grad_start ~ "," ~ grad_end ~ ")") %}{% endif %}
+      {% if tier == "desktop" and panel_css %}{% do decl.append("--panel-bg:" ~ panel_css) %}{% endif %}
+      {% if decl %}{% if row[1] %}@media (max-width:{{ row[1] }}px){.cta-banner{ {{- decl|join(";") -}} }}{% else %}.cta-banner{ {{- decl|join(";") -}} }{% endif %}
+      {% endif %}
+    {% endfor %}
+    {% end_scope_css %}
+    </style>
+    {% end_require_css %}
+  {% endif %}
+
+  <section{% if section_id %} id="{{ section_id }}"{% endif %} class="{{ classes|join(' ') }}">
+    <div class="container">
+      <div class="cta-banner-inner{% if is_boxed %} cta-banner-panel{% endif %}">
+        {% if has_eyebrow or has_heading or has_description %}
+        <div class="cta-banner-text section-content">
+          {% if has_eyebrow %}<div class="section-eyebrow"><p>{{ module.eyebrow|escape_html }}</p></div>{% endif %}
+          {% if has_heading %}<div class="section-title">{{ module.heading }}</div>{% endif %}
+          {% if has_description %}<div class="section-description">{{ module.description|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}</div>{% endif %}
+        </div>
+        {% endif %}
+      {% if valid_buttons %}
+        <div class="section-buttons btn-group flex flex-wrap items-center">
+          {% for item in valid_buttons %}
+            {% set b_url = item.link.url %}{% set b_href = b_url.href or "" %}{% if b_href and b_url.type == "EMAIL_ADDRESS" and "mailto:" not in b_href %}{% set b_href = "mailto:" ~ b_href %}{% endif %}{% if b_href and b_url.type in ["PHONE", "PHONE_NUMBER"] and "tel:" not in b_href %}{% set b_href = "tel:" ~ b_href %}{% endif %}{% set b_rel = [] %}{% if item.link.open_in_new_tab %}{% do b_rel.append("noopener") %}{% do b_rel.append("noreferrer") %}{% endif %}{% if item.link.no_follow %}{% do b_rel.append("nofollow") %}{% endif %}{% if item.link.sponsored %}{% do b_rel.append("sponsored") %}{% endif %}{% if item.link.user_generated_content %}{% do b_rel.append("ugc") %}{% endif %}
+            <a class="{{ 'text-link' if item.style == 'text-link' else 'btn btn-' ~ item.style }}{% if item.arrow %} has-arrow{% endif %}"{% if b_href %} href="{{ b_href|escape_attr }}"{% endif %}{% if item.link.open_in_new_tab %} target="_blank"{% endif %}{% if b_rel %} rel="{{ b_rel|join(' ') }}"{% endif %}>{{ item.text|escape_html }}{% if item.arrow %}<svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+      </div>
+    </div>
+  </section>
+{% endif %}

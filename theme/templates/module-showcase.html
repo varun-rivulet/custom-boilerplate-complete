@@ -1,0 +1,255 @@
+<!--
+  templateType: page
+  isAvailableForNewContent: true
+  label: Module showcase
+-->
+{% extends "./layouts/base.html" %}
+
+{% block body %}
+  {% dnd_area "main_content" label="Main content" %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/hero", label="Hero – split",
+        eyebrow="Hero – split",
+        heading="<h1>Hero with the image beside the text</h1>",
+        description="<p>Split layout, image right, 50 / 50. Stacks below 991.98px with the text first.</p>",
+        advanced={"section_id": "", "custom_class": "", "hide_desktop": false, "hide_tablet": false, "hide_mobile": false, "show_section": true},
+        image={"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900},
+        buttons=[{"text": "Primary button", "style": "primary", "arrow": false, "link": {"url": {"type": "EXTERNAL", "href": "#"}, "open_in_new_tab": false, "no_follow": false}}, {"text": "Secondary outline", "style": "secondary-outline", "arrow": false, "link": {"url": {"type": "EXTERNAL", "href": "#"}, "open_in_new_tab": false, "no_follow": false}}],
+        style={"layout": {"layout":"split","image_side":"right","ratio":"50-50","mobile_order":"text","box_position":"left","image_position":"center"}, "background": {"type":"","position":"center","gradient_direction":"right"}, "spacing": {"preset": "m", "change_spacing": false}, "content_align": {"text_align_desktop": "left", "text_align_mobile": "inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/media-text", label="Media + Text – image left",
+        eyebrow="Media + Text",
+        heading="<h2>Image left, plain style</h2>",
+        description="<p>Media left, 50 / 50, plain style.</p>",
+        advanced={"section_id": "", "custom_class": "", "hide_desktop": false, "hide_tablet": false, "hide_mobile": false, "show_section": true},
+        media_type="image",
+        image={"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900},
+        buttons=[{"text": "Learn more", "style": "text-link", "arrow": false, "link": {"url": {"type": "EXTERNAL", "href": "#"}, "open_in_new_tab": false, "no_follow": false}}],
+        style={"layout": {"media_position":"left","ratio":"50-50","mobile_order":"media","box_style":"plain"}, "background": {"type":"","position":"center","gradient_direction":"right"}, "spacing": {"preset": "m", "change_spacing": false}, "content_align": {"text_align_desktop": "left", "text_align_mobile": "inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/media-text", label="Media + Text – card",
+        eyebrow="Media + Text",
+        heading="<h2>Image right, text in a card</h2>",
+        description="<p>Media right, text wider (60 / 40), card style.</p>",
+        advanced={"section_id": "", "custom_class": "", "hide_desktop": false, "hide_tablet": false, "hide_mobile": false, "show_section": true},
+        media_type="image",
+        image={"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900},
+        buttons=[{"text": "Primary button", "style": "primary", "arrow": false, "link": {"url": {"type": "EXTERNAL", "href": "#"}, "open_in_new_tab": false, "no_follow": false}}],
+        style={"layout": {"media_position":"right","ratio":"60-40","mobile_order":"media","box_style":"card"}, "background": {"type":"","position":"center","gradient_direction":"right"}, "spacing": {"preset": "m", "change_spacing": false}, "content_align": {"text_align_desktop": "left", "text_align_mobile": "inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/media-text", label="Media + Text – video",
+        eyebrow="Media + Text",
+        heading="<h2>Video on top in a background box</h2>",
+        description="<p>Media top, background box style, YouTube video (Big Buck Bunny, an open Blender Foundation film) with its own thumbnail. Replace it with your own video.</p>",
+        advanced={"section_id": "", "custom_class": "", "hide_desktop": false, "hide_tablet": false, "hide_mobile": false, "show_section": true},
+        media_type="video",
+        video_source="youtube",
+        youtube_url="https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+        thumbnail_source="auto",
+        buttons=[],
+        style={"layout": {"media_position":"top","ratio":"50-50","mobile_order":"media","box_style":"box"}, "background": {"type":"","position":"center","gradient_direction":"right"}, "spacing": {"preset": "m", "change_spacing": false}, "content_align": {"text_align_desktop": "left", "text_align_mobile": "inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {# begin:cards-grid #}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/cards-grid", label="Cards grid – icon, 3 columns, card",
+        eyebrow="Cards grid",
+        heading="<h2>Cards grid – icon, 3 columns, card</h2>",
+        description="<p>Short intro text above the cards.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        cards=[{"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": ""}, "title": "Card title 1", "text": "<p>A short description of this card, two lines or so.</p>", "link_text": "Learn more", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": ""}, "title": "Card title 2", "text": "<p>A short description of this card, two lines or so.</p>", "link_text": "Learn more", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": ""}, "title": "Card title 3", "text": "<p>A short description of this card, two lines or so.</p>", "link_text": "", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}],
+        buttons=[],
+        style={"layout":{"variant":"icon","columns":"3","card_style":"card"},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"left","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/cards-grid", label="Cards grid – image, 4 columns, plain",
+        eyebrow="Cards grid",
+        heading="<h2>Cards grid – image, 4 columns, plain</h2>",
+        description="<p>Short intro text above the cards.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        cards=[{"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "title": "Card title 1", "text": "<p>A short description of this card, two lines or so.</p>", "link_text": "Learn more", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "title": "Card title 2", "text": "<p>A short description of this card, two lines or so.</p>", "link_text": "Learn more", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "title": "Card title 3", "text": "<p>A short description of this card, two lines or so.</p>", "link_text": "", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "title": "Card title 4", "text": "<p>A short description of this card, two lines or so.</p>", "link_text": "", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}],
+        buttons=[],
+        style={"layout":{"variant":"image","columns":"4","card_style":"plain"},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"left","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/cards-grid", label="Cards grid – number, 2 columns, centered",
+        eyebrow="Cards grid",
+        heading="<h2>Cards grid – number, 2 columns, centered</h2>",
+        description="<p>Short intro text above the cards.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        cards=[{"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": ""}, "title": "Card title 1", "text": "<p>A short description of this card, two lines or so.</p>", "link_text": "Learn more", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": ""}, "title": "Card title 2", "text": "<p>A short description of this card, two lines or so.</p>", "link_text": "Learn more", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": ""}, "title": "Card title 3", "text": "<p>A short description of this card, two lines or so.</p>", "link_text": "", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": ""}, "title": "Card title 4", "text": "<p>A short description of this card, two lines or so.</p>", "link_text": "", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}],
+        buttons=[],
+        style={"layout":{"variant":"number","columns":"2","card_style":"card"},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"center","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {# end:cards-grid #}
+    {# begin:slider #}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/slider", label="Slider – testimonials",
+        eyebrow="Slider",
+        description="<p>Short intro text above the slider.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        buttons=[],
+        heading="<h2>Testimonial slider</h2>",
+        mode="testimonial",
+        testimonials=[{"quote": "A short customer quote number 1. It can run over a few lines and stays readable on mobile.", "name": "Customer name 1", "role": "Role, Company", "image": {"src": "", "alt": ""}}, {"quote": "A short customer quote number 2. It can run over a few lines and stays readable on mobile.", "name": "Customer name 2", "role": "Role, Company", "image": {"src": "", "alt": ""}}, {"quote": "A short customer quote number 3. It can run over a few lines and stays readable on mobile.", "name": "Customer name 3", "role": "Role, Company", "image": {"src": "", "alt": ""}}],
+        style={"layout":{"show_arrows":true,"show_dots":true,"card_style":"card"},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"center","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/slider", label="Slider – feature cards",
+        eyebrow="Slider",
+        description="<p>Short intro text above the slider.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        buttons=[],
+        heading="<h2>Feature cards slider</h2>",
+        mode="feature",
+        features=[{"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "title": "Slide title 1", "text": "<p>Short description of this slide.</p>", "link_text": "Learn more", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "title": "Slide title 2", "text": "<p>Short description of this slide.</p>", "link_text": "Learn more", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "title": "Slide title 3", "text": "<p>Short description of this slide.</p>", "link_text": "Learn more", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "title": "Slide title 4", "text": "<p>Short description of this slide.</p>", "link_text": "Learn more", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "title": "Slide title 5", "text": "<p>Short description of this slide.</p>", "link_text": "Learn more", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}, {"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "title": "Slide title 6", "text": "<p>Short description of this slide.</p>", "link_text": "Learn more", "link": {"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}],
+        style={"layout":{"show_arrows":true,"show_dots":true,"card_style":"card"},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"center","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/slider", label="Slider – logos",
+        eyebrow="Slider",
+        description="<p>Short intro text above the slider.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        buttons=[],
+        heading="<h2>Logo slider</h2>",
+        mode="logo",
+        logos=[{"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": "Logo 1", "width": 160, "height": 40}, "link": {"url": {"type": "EXTERNAL", "href": ""}, "open_in_new_tab": false, "no_follow": false}}, {"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": "Logo 2", "width": 160, "height": 40}, "link": {"url": {"type": "EXTERNAL", "href": ""}, "open_in_new_tab": false, "no_follow": false}}, {"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": "Logo 3", "width": 160, "height": 40}, "link": {"url": {"type": "EXTERNAL", "href": ""}, "open_in_new_tab": false, "no_follow": false}}, {"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": "Logo 4", "width": 160, "height": 40}, "link": {"url": {"type": "EXTERNAL", "href": ""}, "open_in_new_tab": false, "no_follow": false}}, {"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": "Logo 5", "width": 160, "height": 40}, "link": {"url": {"type": "EXTERNAL", "href": ""}, "open_in_new_tab": false, "no_follow": false}}, {"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": "Logo 6", "width": 160, "height": 40}, "link": {"url": {"type": "EXTERNAL", "href": ""}, "open_in_new_tab": false, "no_follow": false}}, {"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": "Logo 7", "width": 160, "height": 40}, "link": {"url": {"type": "EXTERNAL", "href": ""}, "open_in_new_tab": false, "no_follow": false}}, {"image": {"src": get_asset_url("../images/logo-placeholder.svg"), "alt": "Logo 8", "width": 160, "height": 40}, "link": {"url": {"type": "EXTERNAL", "href": ""}, "open_in_new_tab": false, "no_follow": false}}],
+        style={"layout":{"show_arrows":true,"show_dots":false,"card_style":"card"},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"center","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {# end:slider #}
+    {# begin:accordion #}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/accordion", label="Accordion – default",
+        eyebrow="Accordion",
+        description="<p>Short intro text above the accordion.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        buttons=[],
+        heading="<h2>Default accordion</h2>",
+        entries=[{"title": "Accordion title 1", "stat": "", "image": {"src": "", "alt": ""}, "content": "<p>Content of item 1. Add the text that opens under the title.</p><ul><li>First point</li><li>Second point</li></ul>"}, {"title": "Accordion title 2", "stat": "", "image": {"src": "", "alt": ""}, "content": "<p>Content of item 2. Add the text that opens under the title.</p><ul><li>First point</li><li>Second point</li></ul>"}, {"title": "Accordion title 3", "stat": "", "image": {"src": "", "alt": ""}, "content": "<p>Content of item 3. Add the text that opens under the title.</p><ul><li>First point</li><li>Second point</li></ul>"}, {"title": "Accordion title 4", "stat": "", "image": {"src": "", "alt": ""}, "content": "<p>Content of item 4. Add the text that opens under the title.</p><ul><li>First point</li><li>Second point</li></ul>"}],
+        style={"layout":{"variant":"default","item_style":"lines","width":"narrow","one_open":true,"first_open":true},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"left","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/accordion", label="Accordion – stat, cards",
+        eyebrow="Accordion",
+        description="<p>Short intro text above the accordion.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        buttons=[],
+        heading="<h2>Stat accordion</h2>",
+        entries=[{"title": "Accordion title 1", "stat": "98%", "image": {"src": "", "alt": ""}, "content": "<p>Content of item 1. Add the text that opens under the title.</p><ul><li>First point</li><li>Second point</li></ul>"}, {"title": "Accordion title 2", "stat": "24/7", "image": {"src": "", "alt": ""}, "content": "<p>Content of item 2. Add the text that opens under the title.</p><ul><li>First point</li><li>Second point</li></ul>"}, {"title": "Accordion title 3", "stat": "5x", "image": {"src": "", "alt": ""}, "content": "<p>Content of item 3. Add the text that opens under the title.</p><ul><li>First point</li><li>Second point</li></ul>"}],
+        style={"layout":{"variant":"stat","item_style":"card","width":"full","one_open":false,"first_open":true},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"left","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/accordion", label="Accordion – image",
+        eyebrow="Accordion",
+        description="<p>Short intro text above the accordion.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        buttons=[],
+        heading="<h2>Image accordion</h2>",
+        entries=[{"title": "Accordion title 1", "stat": "", "image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "content": "<p>Content of item 1. Add the text that opens under the title.</p><ul><li>First point</li><li>Second point</li></ul>"}, {"title": "Accordion title 2", "stat": "", "image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "content": "<p>Content of item 2. Add the text that opens under the title.</p><ul><li>First point</li><li>Second point</li></ul>"}, {"title": "Accordion title 3", "stat": "", "image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "content": "<p>Content of item 3. Add the text that opens under the title.</p><ul><li>First point</li><li>Second point</li></ul>"}],
+        style={"layout":{"variant":"image","item_style":"lines","width":"full","one_open":false,"first_open":true},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"left","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {# end:accordion #}
+    {# begin:form-section #}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/form-section", label="Form section – split, form right",
+        eyebrow="Form section",
+        description="<p>Tell visitors what happens after they send the form. Pick a HubSpot form in the module settings: the showcase has no form selected.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        form_title="Get in touch",
+        heading="<h2>Form on the right</h2>",
+        style={"layout":{"layout":"split","form_side":"right","ratio":"50-50","mobile_order":"text","form_card":true},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"left","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/form-section", label="Form section – full-width, two columns",
+        eyebrow="Form section",
+        description="<p>Tell visitors what happens after they send the form. Pick a HubSpot form in the module settings: the showcase has no form selected.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        form_title="Get in touch",
+        heading="<h2>Full-width form</h2>",
+        style={"layout":{"layout":"wide","form_side":"right","ratio":"50-50","mobile_order":"text","form_card":true},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"left","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {# end:form-section #}
+    {# begin:rich-text #}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/rich-text", label="Rich text – narrow",
+        content="<h2>Rich text module</h2><p>Free text with <a href=\"#\">a link</a>, <strong>bold</strong> and <em>italic</em> text.</p><ul><li>First point</li><li>Second point</li></ul><h3>Subheading</h3><p>Another paragraph under a subheading.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        style={"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"left","text_align_mobile":"inherit","custom_width":true,"width":760,"block_position":"center"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {# end:rich-text #}
+    {# begin:cta-banner #}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/cta-banner", label="CTA banner – row, boxed",
+        eyebrow="",
+        description="<p>One short sentence that tells visitors what happens next.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        buttons=[{"text":"Primary button","style":"primary","arrow":false,"link":{"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}},{"text":"Secondary outline","style":"secondary-outline","arrow":false,"link":{"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}],
+        heading="<h2>Row banner in a card</h2>",
+        style={"layout":{"layout":"row","boxed":true},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"left","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/cta-banner", label="CTA banner – stacked, centered",
+        eyebrow="",
+        description="<p>One short sentence that tells visitors what happens next.</p>",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        buttons=[{"text":"Primary button","style":"primary","arrow":false,"link":{"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}},{"text":"Secondary outline","style":"secondary-outline","arrow":false,"link":{"url":{"type":"EXTERNAL","href":"#"},"open_in_new_tab":false,"no_follow":false}}],
+        heading="<h2>Stacked banner</h2>",
+        style={"layout":{"layout":"stacked","boxed":false},"background":{"type":"","position":"center","gradient_direction":"right"},"spacing":{"preset":"m","change_spacing":false},"content_align":{"text_align_desktop":"center","text_align_mobile":"inherit"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {# end:cta-banner #}
+    {# begin:divider #}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/divider", label="Divider – full width",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        style={"line":{"thickness":"1","line_style":"solid","width":"100","align":"center"},"spacing":{"preset":"s","change_spacing":false}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/divider", label="Divider – dashed, 50%",
+        advanced={"section_id":"","custom_class":"","hide_desktop":false,"hide_tablet":false,"hide_mobile":false,"show_section":true},
+        style={"line":{"thickness":"2","line_style":"dashed","width":"50","align":"center"},"spacing":{"preset":"s","change_spacing":false}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {# end:divider #}
+  {% end_dnd_area %}
+{% endblock body %}

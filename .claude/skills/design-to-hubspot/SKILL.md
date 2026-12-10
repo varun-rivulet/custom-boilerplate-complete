@@ -53,7 +53,7 @@ Update the existing modules (`header`, `header-simple`, `footer`) to match the d
 ## 6. Modules, one design section at a time
 1. List every section of every in-scope page. For each: reuse the **Base Module** if it fits, else a module from `library/` (see `library/README.md`), else build a new one.
 2. **Show the field plan for approval before building a new module:** module name, layout options, extra fields (image position, card color, columns…). Every module keeps the Base Module groups (content, background, spacing, alignment, show/hide).
-3. Install a library module by `library/README.md`. Build a new one by the README "Base Module clone checklist" (copy base-module, rename class, no module.js code, CSS in the one `main.css` section in page order with its media queries, only the five breakpoints).
+3. In the complete theme every Phase 4 module is already in `theme/modules`: remove the ones the design does not need. In the minimal theme, install a library module by `library/README.md`. Build a new one by the README "Base Module clone checklist" (copy base-module, rename class, no module.js code, CSS in the one `main.css` section in page order with its media queries, only the five breakpoints).
 4. Use the Utilities classes (`flex`, `grid`, `items-center`…) in the HTML instead of repeating declarations.
 5. Anything reusable → also copy to `library/<name>/` and update the library index.
 6. **Build rules (from a client QA report, 2026-12-01). Apply while building, not after:**
@@ -71,7 +71,7 @@ Update the existing modules (`header`, `header-simple`, `footer`) to match the d
 Build each in-scope page as a page template or a page using the modules, with content from the design (real text; never invented stats, quotes or logos). Images from the design go through the image fields (alt text, no size controls).
 
 ## 8. Upload and accuracy check
-1. Upload from the repo root: `hs cms upload theme custom-boilerplate --account=<portal id>` (exclude any `undefined/` folder). HubSpot serves pre-rendered pages: republish pages after module HTML changes.
+1. Upload from the repo root: `hs cms upload theme custom-boilerplate-complete --account=<portal id>` (exclude any `undefined/` folder). HubSpot serves pre-rendered pages: republish pages after module HTML changes.
 2. Screenshot each page at 1920, 1440, 1366, 1024, 767, 600 and 390 (Playwright; headless Chromium, `executablePath` to the installed Chrome/Chromium if the harness build is missing). Scroll the page once first so lazy images load.
 3. Compare each against its design frame / PDF page. Tolerance 4–5px (baseline C7). Check: layout, spacing, font size and weight, colors, image crops, button styles, alignment, no horizontal scroll, keyboard focus visible.
 4. Run the **QA checklist** with measurements (computed styles / bounding boxes, not by eye) before handing over. Each item failed at least once in a real QA report:

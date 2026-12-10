@@ -1,5 +1,7 @@
 # Module library
 
+In the complete theme (custom-boilerplate-complete) the modules below are already installed in `theme/`; this folder keeps the clean copies and the test hooks.
+
 Modules that are not part of the boilerplate theme but are ready to reuse. This folder lives outside `theme/`: it is never uploaded to HubSpot and nothing here affects a build until a module is installed.
 
 ## Index

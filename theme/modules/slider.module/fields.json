@@ -1,0 +1,1374 @@
+[
+  {
+    "type": "text",
+    "name": "eyebrow",
+    "label": "Eyebrow",
+    "default": "Eyebrow"
+  },
+  {
+    "type": "richtext",
+    "name": "heading",
+    "label": "Heading",
+    "enabled_features": [
+      "block",
+      "standard_emphasis",
+      "link"
+    ],
+    "default": "<h2>Section heading</h2>",
+    "help_text": "Pick the heading level (H1–H6) or Paragraph in the format menu. Use one H1 per page."
+  },
+  {
+    "type": "richtext",
+    "name": "description",
+    "label": "Description",
+    "default": "<p>Add a short description for this section.</p>"
+  },
+  {
+    "type": "choice",
+    "name": "mode",
+    "label": "Slider type",
+    "display": "select",
+    "choices": [
+      [
+        "testimonial",
+        "Testimonials (one at a time)"
+      ],
+      [
+        "feature",
+        "Feature cards"
+      ],
+      [
+        "logo",
+        "Logos"
+      ]
+    ],
+    "default": "feature",
+    "help_text": "Choose the type first: only the matching slides below are shown."
+  },
+  {
+    "type": "group",
+    "name": "testimonials",
+    "label": "Testimonials",
+    "expanded": false,
+    "children": [
+      {
+        "type": "text",
+        "name": "quote",
+        "label": "Quote",
+        "default": "A short customer quote goes here.",
+        "long": true
+      },
+      {
+        "type": "text",
+        "name": "name",
+        "label": "Name",
+        "default": "Customer name"
+      },
+      {
+        "type": "text",
+        "name": "role",
+        "label": "Role / company",
+        "default": "Role, Company"
+      },
+      {
+        "type": "image",
+        "name": "image",
+        "label": "Photo",
+        "resizable": false,
+        "show_loading": false,
+        "help_text": "Optional round photo next to the name. Leave the alt text empty (decorative): the name is already written next to it.",
+        "default": {
+          "src": "",
+          "alt": ""
+        }
+      }
+    ],
+    "occurrence": {
+      "min": 0,
+      "max": 12,
+      "default": 3,
+      "sorting_label_field": "testimonials.name"
+    },
+    "default": [
+      {
+        "quote": "A short customer quote goes here.",
+        "name": "Customer name 1",
+        "role": "Role, Company",
+        "image": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "quote": "A short customer quote goes here.",
+        "name": "Customer name 2",
+        "role": "Role, Company",
+        "image": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "quote": "A short customer quote goes here.",
+        "name": "Customer name 3",
+        "role": "Role, Company",
+        "image": {
+          "src": "",
+          "alt": ""
+        }
+      }
+    ],
+    "visibility_rules": "ADVANCED",
+    "advanced_visibility": {
+      "boolean_operator": "AND",
+      "criteria": [
+        {
+          "controlling_field_path": "mode",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^testimonial$"
+        }
+      ]
+    }
+  },
+  {
+    "type": "group",
+    "name": "features",
+    "label": "Feature slides",
+    "expanded": false,
+    "children": [
+      {
+        "type": "image",
+        "name": "image",
+        "label": "Image",
+        "resizable": false,
+        "show_loading": false,
+        "help_text": "Alt text is required for meaningful images; leave it empty only for decorative images.",
+        "default": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "type": "text",
+        "name": "title",
+        "label": "Title",
+        "default": "Slide title"
+      },
+      {
+        "type": "richtext",
+        "name": "text",
+        "label": "Text",
+        "default": "<p>Short description of this slide.</p>",
+        "enabled_features": [
+          "standard_emphasis",
+          "link"
+        ]
+      },
+      {
+        "type": "text",
+        "name": "link_text",
+        "label": "Link text",
+        "default": "",
+        "help_text": "The link only shows with link text and a URL."
+      },
+      {
+        "type": "link",
+        "name": "link",
+        "label": "Link",
+        "show_advanced_rel_options": true,
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      }
+    ],
+    "occurrence": {
+      "min": 0,
+      "max": 12,
+      "default": 4,
+      "sorting_label_field": "features.title"
+    },
+    "default": [
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "title": "Slide title 1",
+        "text": "<p>Short description of this slide.</p>",
+        "link_text": "",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "title": "Slide title 2",
+        "text": "<p>Short description of this slide.</p>",
+        "link_text": "",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "title": "Slide title 3",
+        "text": "<p>Short description of this slide.</p>",
+        "link_text": "",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "title": "Slide title 4",
+        "text": "<p>Short description of this slide.</p>",
+        "link_text": "",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      }
+    ],
+    "visibility_rules": "ADVANCED",
+    "advanced_visibility": {
+      "boolean_operator": "AND",
+      "criteria": [
+        {
+          "controlling_field_path": "mode",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^feature$"
+        }
+      ]
+    }
+  },
+  {
+    "type": "group",
+    "name": "logos",
+    "label": "Logos",
+    "expanded": false,
+    "children": [
+      {
+        "type": "image",
+        "name": "image",
+        "label": "Logo",
+        "resizable": false,
+        "show_loading": false,
+        "help_text": "Write the company name as alt text: it is the logo's accessible name (and the link name when you add a link).",
+        "default": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "type": "link",
+        "name": "link",
+        "label": "Link",
+        "show_advanced_rel_options": true,
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "help_text": "Optional. The link only works when the logo has alt text."
+      }
+    ],
+    "occurrence": {
+      "min": 0,
+      "max": 20,
+      "default": 6,
+      "sorting_label_field": "logos.image"
+    },
+    "default": [
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      }
+    ],
+    "visibility_rules": "ADVANCED",
+    "advanced_visibility": {
+      "boolean_operator": "AND",
+      "criteria": [
+        {
+          "controlling_field_path": "mode",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "^logo$"
+        }
+      ]
+    }
+  },
+  {
+    "type": "group",
+    "name": "buttons",
+    "label": "Buttons",
+    "expanded": false,
+    "children": [
+      {
+        "type": "text",
+        "name": "text",
+        "label": "Button text",
+        "default": "Button text"
+      },
+      {
+        "type": "choice",
+        "name": "style",
+        "label": "Style",
+        "display": "select",
+        "choices": [
+          [
+            "primary",
+            "Primary"
+          ],
+          [
+            "secondary",
+            "Secondary"
+          ],
+          [
+            "dark",
+            "Dark"
+          ],
+          [
+            "white",
+            "White"
+          ],
+          [
+            "accent",
+            "Accent"
+          ],
+          [
+            "primary-outline",
+            "Primary outline"
+          ],
+          [
+            "secondary-outline",
+            "Secondary outline"
+          ],
+          [
+            "white-outline",
+            "White outline"
+          ],
+          [
+            "dark-outline",
+            "Dark outline"
+          ],
+          [
+            "text-link",
+            "Text link"
+          ]
+        ],
+        "help_text": "On dark backgrounds, choose a suitable variant (e.g. White or White outline).",
+        "default": "primary"
+      },
+      {
+        "type": "boolean",
+        "name": "arrow",
+        "label": "Show arrow",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Adds an arrow icon after the text. It moves slightly to the right on hover (not with reduced motion)."
+      },
+      {
+        "type": "link",
+        "name": "link",
+        "label": "Link",
+        "show_advanced_rel_options": true,
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "help_text": "The button only shows with button text and a URL."
+      }
+    ],
+    "occurrence": {
+      "min": 0,
+      "default": 0,
+      "sorting_label_field": "buttons.text"
+    },
+    "default": []
+  },
+  {
+    "type": "group",
+    "name": "advanced",
+    "label": "Advanced",
+    "expanded": false,
+    "children": [
+      {
+        "type": "text",
+        "name": "section_id",
+        "label": "Section ID (anchor)",
+        "default": "",
+        "help_text": "Without #. Converted to lowercase-with-hyphens."
+      },
+      {
+        "type": "text",
+        "name": "custom_class",
+        "label": "Custom class",
+        "default": "",
+        "help_text": "Extra CSS classes, separated by spaces, without a dot."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_desktop",
+        "label": "Hide on desktop (above 991.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section above 991.98px."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_tablet",
+        "label": "Hide on tablet (768–991.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section from 768px to 991.98px."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_mobile",
+        "label": "Hide on mobile (≤767.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section at 767.98px and below."
+      },
+      {
+        "type": "boolean",
+        "name": "show_section",
+        "label": "Show section",
+        "display": "toggle",
+        "default": true,
+        "help_text": "Off hides the section without deleting its content."
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "style",
+    "label": "Style",
+    "expanded": false,
+    "children": [
+      {
+        "type": "group",
+        "name": "layout",
+        "label": "Slider",
+        "expanded": true,
+        "children": [
+          {
+            "type": "boolean",
+            "name": "show_arrows",
+            "label": "Show arrows",
+            "display": "toggle",
+            "default": true
+          },
+          {
+            "type": "boolean",
+            "name": "show_dots",
+            "label": "Show dots",
+            "display": "toggle",
+            "default": true
+          },
+          {
+            "type": "choice",
+            "name": "card_style",
+            "label": "Card style",
+            "display": "select",
+            "choices": [
+              [
+                "card",
+                "Card (panel)"
+              ],
+              [
+                "plain",
+                "Plain (no panel)"
+              ]
+            ],
+            "default": "card",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "mode",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^feature$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "color",
+            "name": "card_color",
+            "label": "Card color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.white.color",
+                "opacity": "theme.global_colors.white.opacity"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": null
+            },
+            "help_text": "Defaults to the theme's White color until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "mode",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^feature$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "number",
+            "name": "slides_desktop",
+            "label": "Slides per view: desktop",
+            "display": "text",
+            "min": 1,
+            "max": 8,
+            "step": 1,
+            "help_text": "Leave empty for the default (feature 3, logo 6).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "mode",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^(feature|logo)$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "number",
+            "name": "slides_large_laptop",
+            "label": "Slides per view: ≤1366.98px",
+            "display": "text",
+            "min": 1,
+            "max": 8,
+            "step": 1,
+            "help_text": "Leave empty for the default (feature 3, logo 5).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "mode",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^(feature|logo)$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "number",
+            "name": "slides_laptop",
+            "label": "Slides per view: ≤1200.98px",
+            "display": "text",
+            "min": 1,
+            "max": 8,
+            "step": 1,
+            "help_text": "Leave empty for the default (feature 3, logo 4).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "mode",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^(feature|logo)$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "number",
+            "name": "slides_tablet",
+            "label": "Slides per view: ≤991.98px",
+            "display": "text",
+            "min": 1,
+            "max": 8,
+            "step": 1,
+            "help_text": "Leave empty for the default (feature 2, logo 3).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "mode",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^(feature|logo)$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "number",
+            "name": "slides_mobile",
+            "label": "Slides per view: ≤767.98px",
+            "display": "text",
+            "min": 1,
+            "max": 8,
+            "step": 1,
+            "help_text": "Leave empty for the default (feature 1, logo 2).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "mode",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^(feature|logo)$"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "background",
+        "label": "Background",
+        "expanded": true,
+        "children": [
+          {
+            "type": "choice",
+            "name": "type",
+            "label": "Background type",
+            "display": "select",
+            "placeholder": "No background",
+            "choices": [
+              [
+                "color",
+                "Color"
+              ],
+              [
+                "image",
+                "Image"
+              ],
+              [
+                "gradient",
+                "Gradient"
+              ]
+            ],
+            "help_text": "Leave empty for no background."
+          },
+          {
+            "type": "color",
+            "name": "color",
+            "label": "Background color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.dark.color",
+                "opacity": "theme.global_colors.dark.opacity"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": null
+            },
+            "help_text": "Defaults to the theme's Dark color (Theme settings > Global colors) until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^color$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "image",
+            "name": "image",
+            "label": "Background image",
+            "resizable": false,
+            "show_loading": false,
+            "default": {
+              "src": "",
+              "alt": ""
+            },
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^image$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "choice",
+            "name": "position",
+            "label": "Image position",
+            "display": "select",
+            "choices": [
+              [
+                "top",
+                "Top"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "bottom",
+                "Bottom"
+              ]
+            ],
+            "default": "center",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^image$"
+                }
+              ]
+            },
+            "help_text": "Which part of the image stays visible when it is cropped."
+          },
+          {
+            "type": "color",
+            "name": "overlay_color",
+            "label": "Overlay color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.dark.color"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": 50
+            },
+            "help_text": "Color and opacity of the layer over the image. Defaults to the theme's Dark color at 50%. The color is also shown behind the image while it loads.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^image$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "color",
+            "name": "gradient_start",
+            "label": "Gradient start color",
+            "show_opacity": false,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.secondary.color"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": 100
+            },
+            "help_text": "Defaults to the theme's Secondary color until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^gradient$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "color",
+            "name": "gradient_end",
+            "label": "Gradient end color",
+            "show_opacity": false,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.dark.color"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": 100
+            },
+            "help_text": "Defaults to the theme's Dark color until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^gradient$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "choice",
+            "name": "gradient_direction",
+            "label": "Gradient direction",
+            "display": "select",
+            "choices": [
+              [
+                "right",
+                "Left to right"
+              ],
+              [
+                "left",
+                "Right to left"
+              ],
+              [
+                "bottom",
+                "Top to bottom"
+              ],
+              [
+                "top",
+                "Bottom to top"
+              ],
+              [
+                "bottom-right",
+                "Top left to bottom right"
+              ],
+              [
+                "top-right",
+                "Bottom left to top right"
+              ]
+            ],
+            "default": "right",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^gradient$"
+                }
+              ]
+            },
+            "help_text": "The direction the gradient runs from the start color to the end color."
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "spacing",
+        "label": "Spacing",
+        "expanded": false,
+        "children": [
+          {
+            "type": "choice",
+            "name": "preset",
+            "label": "Padding",
+            "display": "select",
+            "choices": [
+              [
+                "s",
+                "Small"
+              ],
+              [
+                "m",
+                "Medium"
+              ],
+              [
+                "l",
+                "Large"
+              ]
+            ],
+            "default": "m",
+            "help_text": "Top and bottom padding from Theme settings > Spacing > Section padding. Each preset has its own value per breakpoint.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "false"
+                }
+              ]
+            }
+          },
+          {
+            "type": "boolean",
+            "name": "change_spacing",
+            "label": "Custom spacing",
+            "display": "toggle",
+            "default": false,
+            "help_text": "Off: the padding preset above, the same top and bottom (Theme settings > Spacing > Section padding). On: your own padding per breakpoint for this section."
+          },
+          {
+            "type": "spacing",
+            "name": "desktop",
+            "label": "Desktop & ≤1366.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 100,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 100,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "laptop",
+            "label": "≤1200.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 80,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 80,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "tablet",
+            "label": "≤991.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 60,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 60,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "mobile",
+            "label": "≤767.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 40,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 40,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "content_align",
+        "label": "Content align",
+        "expanded": false,
+        "children": [
+          {
+            "type": "choice",
+            "name": "text_align_desktop",
+            "label": "Text alignment",
+            "display": "select",
+            "choices": [
+              [
+                "left",
+                "Left"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "right",
+                "Right"
+              ]
+            ],
+            "default": "center"
+          },
+          {
+            "type": "choice",
+            "name": "text_align_mobile",
+            "label": "Text alignment (mobile ≤767.98px)",
+            "display": "select",
+            "choices": [
+              [
+                "inherit",
+                "Same as desktop"
+              ],
+              [
+                "left",
+                "Left"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "right",
+                "Right"
+              ]
+            ],
+            "default": "inherit",
+            "help_text": "Inherit uses the desktop alignment."
+          }
+        ]
+      }
+    ],
+    "tab": "STYLE"
+  }
+]

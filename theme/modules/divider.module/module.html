@@ -1,0 +1,53 @@
+{# Divider #}
+{% set s = module.style %}
+{% set bg = s.background %}
+{% set sp = s.spacing %}
+{% set ca = s.content_align %}
+{% set adv = module.advanced %}
+{% set colors = theme.global_colors %}
+{% set section_id = (adv.section_id or "")|trim|lower|regex_replace("[^a-z0-9 -]", "")|regex_replace("[ -]+", "-")|regex_replace("^-+|-+$", "") %}
+{% set ln = s.line %}
+{% set thickness = ln.thickness if ln.thickness in ["1", "2", "4"] else "1" %}
+{% set line_style = ln.line_style if ln.line_style in ["solid", "dashed", "dotted"] else "solid" %}
+{% set line_width = ln.width if ln.width in ["25", "50", "75", "100"] else "100" %}
+{% set line_color = "" %}
+{% if ln.line_color.color %}
+  {% set line_hex = ln.line_color.color %}
+  {% set line_alpha = (ln.line_color.opacity if ln.line_color.opacity is number else 100) / 100 %}
+  {% set line_rgb = line_hex|convert_rgb|replace(" ", "")|split(",") %}
+  {% set line_color = line_hex if line_alpha >= 1 else "rgba(" ~ (line_rgb|join(",")) ~ "," ~ line_alpha ~ ")" %}
+{% endif %}
+
+
+{% if adv.show_section %}
+  {% set classes = ["divider", "divider-thickness-" ~ thickness, "divider-style-" ~ line_style, "divider-width-" ~ line_width, "divider-align-" ~ (ln.align or "center")] %}
+  {% set pad_preset = sp.preset if sp.preset in ["s", "m", "l"] else "s" %}
+  {% if not sp.change_spacing %}{% do classes.append("section-pt-" ~ pad_preset) %}{% do classes.append("section-pb-" ~ pad_preset) %}{% endif %}
+  {% if adv.hide_desktop %}{% do classes.append("hide-desktop") %}{% endif %}
+  {% if adv.hide_tablet %}{% do classes.append("hide-tablet") %}{% endif %}
+  {% if adv.hide_mobile %}{% do classes.append("hide-mobile") %}{% endif %}
+  {% if (adv.custom_class or "")|trim %}{% do classes.append((adv.custom_class or "")|trim|escape_attr) %}{% endif %}
+  {% if sp.change_spacing or line_color %}
+    {% require_css %}
+    <style>
+    {% scope_css %}
+    {% for row in [["desktop", ""], ["laptop", "1200.98"], ["tablet", "991.98"], ["mobile", "767.98"]] %}
+      {% set tier = row[0] %}
+      {% set decl = [] %}
+      {% if sp.change_spacing %}
+        {% set pad = sp[tier].padding %}
+        {% for side in ["top", "right", "bottom", "left"] %}{% if pad[side].value is number %}{% do decl.append("padding-" ~ side ~ ":" ~ pad[side].value ~ (pad[side].units or "px")) %}{% endif %}{% endfor %}
+      {% endif %}
+      {% if tier == "desktop" and line_color %}{% do decl.append("--divider-color:" ~ line_color) %}{% endif %}
+      {% if decl %}{% if row[1] %}@media (max-width:{{ row[1] }}px){.divider{ {{- decl|join(";") -}} }}{% else %}.divider{ {{- decl|join(";") -}} }{% endif %}
+      {% endif %}
+    {% endfor %}
+    {% end_scope_css %}
+    </style>
+    {% end_require_css %}
+  {% endif %}
+
+  <div{% if section_id %} id="{{ section_id }}"{% endif %} class="{{ classes|join(' ') }}">
+    <div class="container"><hr class="divider-line"></div>
+  </div>
+{% endif %}

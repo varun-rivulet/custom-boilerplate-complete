@@ -21,6 +21,22 @@ Read first: `CLAUDE.md` (project rules), `library/README.md` (ready-made modules
 
 A reusable HubSpot theme you can clone for each new client. You re-skin it by changing theme settings only (colors, fonts and spacing), with no code edits. The full README and the client clone checklist come in Phase 7. This file covers the foundation (Phase 2) and the Base Module clone checklist (Phase 3).
 
+## Complete theme (this copy)
+
+This folder is the complete version of the boilerplate: every Phase 4 module is installed in `theme/modules` and its CSS is in `theme/css/main.css`. Upload it under its own name so it never overwrites the minimal theme: `hs cms upload theme custom-boilerplate-complete --account=<portal ID>`. The "Module showcase" page template shows every module variant. The Form Section needs a form picked in the editor.
+
+| Module | Variants |
+| --- | --- |
+| Hero | Split / Boxed |
+| Media + Text | Image or video, left / right / top, plain / card / background box |
+| Cards Grid | Icon / Image / Number, 2 / 3 / 4 columns |
+| Slider | Testimonials / Feature cards / Logos |
+| Accordion | Default / Stat / Image (native details, no JS) |
+| Form Section | Split (form left or right) / Full-width two-column form |
+| Rich Text | Free text, optional custom width |
+| CTA Banner | Row / Stacked, boxed or not |
+| Divider | Thickness, style, color, width, position |
+
 ## Folder layout
 
 ```
@@ -33,10 +49,10 @@ theme/                 everything that uploads to HubSpot (and nothing else)
   js/main.js           theme JS: slider init with a data-* init guard
   js/swiper.min.js     vendor file
   images/              placeholder logo and theme screenshot
-  modules/             base-module (clone template), header, header-simple and footer (global)
+  modules/             base-module (clone template), header, header-simple, footer, hero, media-text, cards-grid, slider, accordion, form-section, rich-text, cta-banner, divider
   templates/           layouts/base.html, page, landing page, blog listing, blog post, partials, system pages
 docs/                  internal docs (never uploaded)
-library/               modules that are not in the theme but ready to reuse (never uploaded, see library/README.md)
+library/               clean copies of Hero and Media + Text and their test hooks (never uploaded; the modules are already installed in theme/)
 ```
 
 `.hsignore` keeps `docs/`, `CLAUDE.md` and this README out of uploads. `.gitignore` keeps `hubspot.config.yml` (CLI credentials) out of git.
