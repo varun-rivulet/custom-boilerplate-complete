@@ -60,13 +60,13 @@
       },
       {
         "type": "text",
-        "name": "name",
+        "name": "author_name",
         "label": "Name",
         "default": "Customer name"
       },
       {
         "type": "text",
-        "name": "role",
+        "name": "author_role",
         "label": "Role / company",
         "default": "Role, Company"
       },
@@ -87,13 +87,13 @@
       "min": 0,
       "max": 12,
       "default": 3,
-      "sorting_label_field": "testimonials.name"
+      "sorting_label_field": "testimonials.author_name"
     },
     "default": [
       {
         "quote": "A short customer quote goes here.",
-        "name": "Customer name 1",
-        "role": "Role, Company",
+        "author_name": "Customer name 1",
+        "author_role": "Role, Company",
         "image": {
           "src": "",
           "alt": ""
@@ -101,8 +101,8 @@
       },
       {
         "quote": "A short customer quote goes here.",
-        "name": "Customer name 2",
-        "role": "Role, Company",
+        "author_name": "Customer name 2",
+        "author_role": "Role, Company",
         "image": {
           "src": "",
           "alt": ""
@@ -110,8 +110,8 @@
       },
       {
         "quote": "A short customer quote goes here.",
-        "name": "Customer name 3",
-        "role": "Role, Company",
+        "author_name": "Customer name 3",
+        "author_role": "Role, Company",
         "image": {
           "src": "",
           "alt": ""

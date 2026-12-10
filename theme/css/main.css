@@ -277,18 +277,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:not([tabin
 .accordion .accordion-summary::-webkit-details-marker{display:none}
 .accordion .accordion-title{flex:1 1 auto;font-family:var(--h5-font);font-synthesis:var(--h5-synth);font-size:var(--fs-h5);font-weight:var(--h5-weight);line-height:var(--lh-h5);color:var(--h5-color);transition:color .3s ease}
 .accordion .accordion-summary:hover .accordion-title{color:var(--color-primary-dark)}
-.accordion .accordion-stat{flex:0 0 auto;min-width:calc(var(--space-paragraph) * 5);font-family:var(--h3-font);font-synthesis:var(--h3-synth);font-size:var(--fs-h3);font-weight:var(--h3-weight);line-height:var(--lh-h3);color:var(--color-primary)}
+.accordion .accordion-stat{flex:0 0 calc(var(--space-paragraph) * 7);font-family:var(--h3-font);font-synthesis:var(--h3-synth);font-size:var(--fs-h3);font-weight:var(--h3-weight);line-height:var(--lh-h3);color:var(--color-primary)}
 .accordion .accordion-icon{flex:0 0 auto;width:var(--space-paragraph);height:var(--space-paragraph);color:var(--scheme-heading);background:linear-gradient(currentColor,currentColor) center / 100% 2px no-repeat,linear-gradient(currentColor,currentColor) center / 2px 100% no-repeat}
 .accordion .accordion-item[open] .accordion-icon{background-size:100% 2px,0 0}
 .accordion .accordion-panel{padding-bottom:var(--grid-gap)}
 .accordion .accordion-panel.has-media{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start;gap:var(--grid-gap)}
 .accordion .accordion-media img{display:block;width:100%;aspect-ratio:3 / 2;object-fit:cover}
-.accordion-variant-stat .accordion-content{padding-left:calc(var(--space-paragraph) * 5 + var(--grid-gap))}
-@media (max-width:767.98px){.accordion .accordion-panel.has-media{grid-template-columns:minmax(0,1fr)}.accordion-variant-stat .accordion-content{padding-left:0}.accordion .accordion-stat{min-width:0}}
+.accordion-variant-stat .accordion-content{padding-left:calc(var(--space-paragraph) * 7 + var(--grid-gap))}
+@media (max-width:767.98px){.accordion .accordion-panel.has-media{grid-template-columns:minmax(0,1fr)}.accordion-variant-stat .accordion-content{padding-left:0}.accordion .accordion-stat{flex:0 0 calc(var(--space-paragraph) * 5.5)}}
 @media (prefers-reduced-motion:reduce){.accordion .accordion-title{transition:none}}
 
 {# Form section #}
 .form-section .form-section-form{min-width:0}
+.form-section .legal-consent-container{margin-bottom:var(--form-field-gap)}
 .form-section-wide .hs-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--grid-gap)}
 .form-section-wide .hs-form > :is(.hs_submit,.legal-consent-container,.hs-richtext,.hs_error_rollup,fieldset[class*="form-columns-2"],fieldset[class*="form-columns-3"],input[type="hidden"],noscript){grid-column:1 / -1}
 @media (max-width:767.98px){.form-section-wide .hs-form{grid-template-columns:minmax(0,1fr)}}
@@ -336,7 +337,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:not([tabin
 @media (max-width:767.98px){.btn,.hs-button{padding:var(--btn-pad-mobile)}}
 
 {# Forms #}
-.hs-form fieldset{max-width:none}
+form.hs-form fieldset{max-width:none}
 .form-title{margin:0 0 var(--space-heading-content);font-family:var(--form-title-font);font-synthesis:var(--form-title-synth);font-size:var(--form-title-size);font-weight:var(--form-title-weight);color:var(--form-title-color)}
 .hs-form .hs-form-field{margin-bottom:var(--form-field-gap)}
 .hs-form label{display:block;margin-bottom:var(--form-label-gap);font-weight:var(--fw-medium);color:var(--form-label-color)}

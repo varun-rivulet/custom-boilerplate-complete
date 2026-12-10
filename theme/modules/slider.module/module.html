@@ -99,12 +99,12 @@
                 {% if mode == "testimonial" %}
                   <figure class="slider-quote">
                     <blockquote class="slider-quote-text"><p>{{ sl.quote|escape_html }}</p></blockquote>
-                    {% if (sl.name or "")|trim or (sl.role or "")|trim or sl.image.src %}
+                    {% if (sl.author_name or "")|trim or (sl.author_role or "")|trim or sl.image.src %}
                     <figcaption class="slider-author flex items-center gap-md">
                       {% if sl.image.src %}{% set simg = sl.image %}<div class="slider-author-photo">{% set simg_max = 240 %}{% set simg_big = simg.width and simg.width > simg_max %}{% set simg_w = simg_max if simg_big else simg.width %}{% set simg_h = (simg.height * simg_max / simg.width)|round|int if simg_big and simg.height else simg.height %}<img src="{{ resize_image_url(simg.src, simg_max) if simg_big else simg.src }}" alt="{{ simg.alt|escape_attr }}"{% if simg_w %} width="{{ simg_w }}"{% endif %}{% if simg_h %} height="{{ simg_h }}"{% endif %} loading="lazy"></div>{% endif %}
                       <div class="slider-author-text">
-                        {% if (sl.name or "")|trim %}<div class="slider-author-name">{{ sl.name|escape_html }}</div>{% endif %}
-                        {% if (sl.role or "")|trim %}<div class="slider-author-role">{{ sl.role|escape_html }}</div>{% endif %}
+                        {% if (sl.author_name or "")|trim %}<div class="slider-author-name">{{ sl.author_name|escape_html }}</div>{% endif %}
+                        {% if (sl.author_role or "")|trim %}<div class="slider-author-role">{{ sl.author_role|escape_html }}</div>{% endif %}
                       </div>
                     </figcaption>
                     {% endif %}
