@@ -15,6 +15,8 @@ const getSlideCounts = (el, mode) => {
   });
 };
 
+const setVisibleSlidesFocusable = (swiper) => swiper.slides.forEach((slide) => { slide.inert = !slide.classList.contains('swiper-slide-visible'); });
+
 const initSliders = (root = document) => {
   if (typeof Swiper === 'undefined') return;
   root.querySelectorAll('[data-slider]').forEach((el) => {
@@ -29,6 +31,8 @@ const initSliders = (root = document) => {
       watchOverflow: true,
       spaceBetween: gap,
       a11y: { enabled: true },
+      watchSlidesProgress: true,
+      on: { init: setVisibleSlidesFocusable, slideChange: setVisibleSlidesFocusable, transitionEnd: setVisibleSlidesFocusable, breakpoint: setVisibleSlidesFocusable, resize: setVisibleSlidesFocusable },
       speed: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300,
       ...tierOptions(mobile),
       breakpoints: {

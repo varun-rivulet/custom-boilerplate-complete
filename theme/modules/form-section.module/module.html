@@ -40,7 +40,7 @@
   {% set grad_end = bg.gradient_end.color or colors.dark.color %}
 {% endif %}
 
-{% if adv.show_section and (has_eyebrow or has_heading or has_description or has_form) %}
+{% if adv.show_section and (has_eyebrow or has_heading or has_description or has_form or is_in_editor) %}
   {% set classes = ["form-section", "text-align-" ~ ca.text_align_desktop] %}
   {% if ca.text_align_mobile != "inherit" %}{% do classes.append("text-align-mobile-" ~ ca.text_align_mobile) %}{% endif %}
   {% do classes.append("form-section-wide" if is_wide else "form-section-split") %}
