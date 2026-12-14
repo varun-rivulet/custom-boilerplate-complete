@@ -15,6 +15,7 @@ module.exports = {
   SITE_URL: 'https://51597413.hs-sites-na2.com',
   THEME_FOLDER: 'custom-boilerplate-complete',
   FILE_FOLDER: '/QA',
+  BLOG_NAME: process.env.QA_BLOG_NAME || qaName('Blog'),
   SLUG_PREFIX: 'qa-auto-',
   WIDTHS: [1440, 1366, 1200, 991, 767, 360],
   REPO_ROOT: path.resolve(__dirname, '..'),
