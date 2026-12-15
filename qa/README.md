@@ -4,7 +4,7 @@ Automated sandbox testing for the theme. One command uploads the theme, seeds QA
 
 ## Setup (once)
 
-1. Private App in the test portal (51597413) with the scopes `content`, `forms` and `files`. Put its token in `.env` at the repo root: `HUBSPOT_QA_TOKEN=...`. `.env` is gitignored and hsignored; the harness never prints the token.
+1. A HubSpot service key for the test portal (51597413) with the scopes `content`, `forms` and `files`. Put its token in `.env` at the repo root: `SERVICE_KEY_TOKEN=...`. `.env` is gitignored and hsignored; the harness never prints the token.
 2. `cd qa && npm install`. Playwright uses an installed Chromium; if none is found, run `npx playwright install chromium`. For `qa:cross` also run `npx playwright install firefox webkit` once.
 3. Manual portal setup (no public API exists for these):
    - Navigation menu "QA – Menu" with sub-items (incl. a no-URL parent, a new-tab item and the QA – Base Module page), selected in the global Header, plus a header button.

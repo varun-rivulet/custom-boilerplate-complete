@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { autoName, qaName, THEME_FOLDER, FILE_FOLDER, SLUG_PREFIX, REFERENCE_PAGE_SLUG, CACHE_DIR } = require('../config');
+const { autoName, qaName, BLOG_NAME, THEME_FOLDER, FILE_FOLDER, SLUG_PREFIX, REFERENCE_PAGE_SLUG, CACHE_DIR } = require('../config');
 const { generateImages } = require('../lib/images');
 const { buildSections, LIST_UL, LIST_OL } = require('./sections');
 const { extractSample, buildLayout } = require('./layout');
@@ -118,9 +118,9 @@ const seed = async (hs, writer, { build, log }) => {
   }
 
   const blogs = await hs.listBlogs();
-  const blog = blogs.find((b) => b.name === qaName('Blog'));
+  const blog = blogs.find((b) => b.name === BLOG_NAME);
   if (!blog) {
-    result.blocked.push({ what: 'blog posts', reason: `No blog named "${qaName('Blog')}" (setup step: create it with the custom-boilerplate templates).` });
+    result.blocked.push({ what: 'blog posts', reason: `No blog named "${BLOG_NAME}" (setup step: create it with the custom-boilerplate templates).` });
   } else {
     result.blog = { id: blog.id, name: blog.name, slug: blog.slug, absoluteUrl: blog.absoluteUrl };
     const author = await writer.upsertAuthor({ fullName: autoName('Author'), displayName: autoName('Author'), slug: 'qa-auto-author', bio: 'QA test author.', language: 'en' });
@@ -136,7 +136,7 @@ const seed = async (hs, writer, { build, log }) => {
         useFeaturedImage: true,
         featuredImage: result.images.featured.url,
         featuredImageAltText: `QA featured image ${i + 1}`,
-        postBody: `<p>QA post ${i + 1} body with a <a href="https://example.com/">link</a>.</p><h2>Lists</h2>${LIST_UL}${LIST_OL}`,
+        postBody: `<p>QA post ${i + 1} body with a <a href="https://example.com/">link</a>.</p><h2>Lists</h2>${LIST_UL}${LIST_OL}<h3>More detail</h3><p>QA sub-section text.</p><h2>Summary</h2><p>QA closing text.</p>`,
       };
       try {
         const post = await writer.upsertPost(body);

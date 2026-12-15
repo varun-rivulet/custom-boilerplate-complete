@@ -98,7 +98,7 @@
             {% set img_big = img.width and img.width > img_max %}
             {% set img_w = img_max if img_big else img.width %}
             {% set img_h = (img.height * img_max / img.width)|round|int if img_big and img.height else img.height %}
-            <img src="{{ resize_image_url(img.src, img_max) if img_big else img.src }}" alt="{{ img.alt|escape_attr }}"{% if img_w %} width="{{ img_w }}"{% endif %}{% if img_h %} height="{{ img_h }}"{% endif %} loading="lazy">
+            <img src="{{ resize_image_url(img.src, img_max) if img_big else img.src }}" alt="{{ ((img.alt or "")|trim or ("" if ".svg" not in (img.src or "")|lower else img.src|split("?")|first|split("/")|last|replace(".svg","")|replace(".SVG","")|replace("%20"," ")|replace("-"," ")|replace("_"," ")|trim|capitalize))|escape_attr }}"{% if img_w %} width="{{ img_w }}"{% endif %}{% if img_h %} height="{{ img_h }}"{% endif %} loading="lazy">
           </div>
         {% endif %}
       </div>

@@ -9,11 +9,6 @@
     "type": "richtext",
     "name": "heading",
     "label": "Heading",
-    "enabled_features": [
-      "block",
-      "standard_emphasis",
-      "link"
-    ],
     "default": "<h2>Section heading</h2>",
     "help_text": "Pick the heading level (H1–H6) or Paragraph in the format menu. Use one H1 per page."
   },
@@ -215,7 +210,7 @@
             "name": "type",
             "label": "Background type",
             "display": "select",
-            "placeholder": "No background",
+            "placeholder": "Select",
             "choices": [
               [
                 "color",
@@ -468,8 +463,8 @@
                 "Large"
               ]
             ],
-            "default": "m",
-            "help_text": "Top and bottom padding from Theme settings > Spacing > Section padding. Each preset has its own value per breakpoint.",
+            "placeholder": "Global default",
+            "help_text": "Top and bottom padding from Theme settings > Spacing > Section padding. Each preset has its own value per breakpoint. Leave empty to use the theme default (Medium).",
             "visibility_rules": "ADVANCED",
             "advanced_visibility": {
               "boolean_operator": "AND",
