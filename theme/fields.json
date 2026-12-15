@@ -5096,7 +5096,7 @@
                 "default": {
                   "opacity": 100
                 },
-                "help_text": "Also used for required marks and error messages."
+                "help_text": "Also used for required marks."
               }
             ]
           },
@@ -5135,6 +5135,30 @@
                 "default": {
                   "opacity": 100
                 }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "error",
+        "label": "Error",
+        "children": [
+          {
+            "type": "group",
+            "name": "text",
+            "label": "Text",
+            "children": [
+              {
+                "type": "color",
+                "name": "color",
+                "label": "Color",
+                "default": {
+                  "color": "#DC2626",
+                  "opacity": 100
+                },
+                "help_text": "Form error messages and the border of an invalid field. Red by default."
               }
             ]
           }

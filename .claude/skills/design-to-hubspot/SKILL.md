@@ -50,6 +50,8 @@ Add `--comments="..."` for font substitutions and deviations from the design. Lo
 ## 5. Header and Footer
 Update the existing modules (`header`, `header-simple`, `footer`) to match the design through their fields and the Website header / footer settings. Only change module HTML/CSS where the design needs a structure the fields cannot give.
 
+**No Mega menu in the design?** Remove it so no unused fields or CSS ship: header `fields.json` (the Mega choice in `menu_type`, `mega_columns`; drop the Menu style field when only Simple is left), header `module.html` (the Mega branch, `data-mega`), `main.css` (`.site-header-nav-mega`, `.site-header-mega*` and their media-query lines), `main.js` (`isMega`, `syncMega`, `data-mega`), the Drop-down menus help texts in theme `fields.json` that mention the mega menu, and the Mega header checks in `qa/`. The Simple dropdown and its styling stay whenever the menu has sub-items.
+
 ## 6. Modules, one design section at a time
 1. List every section of every in-scope page. For each: reuse the **Base Module** if it fits, else a module from `library/` (see `library/README.md`), else build a new one.
 2. **Show the field plan for approval before building a new module:** module name, layout options, extra fields (image position, card color, columns…). Every module keeps the Base Module groups (content, background, spacing, alignment, show/hide).
@@ -66,6 +68,9 @@ Update the existing modules (`header`, `header-simple`, `footer`) to match the d
    - **Narrow card rows:** at ≤1200.98 (1024!) collapsed / side-by-side cards must still wrap titles between words. Use a smaller title size or a different layout, never `overflow-wrap:anywhere`.
    - **Overlaps:** an overlap made with a negative `margin-top` % grows with width, but image heights grow differently. Use a fixed overlap and check every width from 576 to 767, not only 390.
    - **Link columns** (footer, mega) must not wrap labels at 1024: reduce column gaps at ≤1200.98.
+
+7. **Field rules for every module:** every rich text field uses the full toolbar (no `enabled_features`); the Background type placeholder is "Select"; the Padding preset has no default (empty = the theme default); never put a built-in class in the Custom class field or style by a custom class name; form errors use Theme settings > Forms > Error (red).
+8. **No two button variants that look the same.** Map each distinct button in the design to one of the 9 variants. If two variants would look identical (for example Primary = Dark, or an outline variant equal to its filled twin), delete one from: the theme buttons group, `btn_keys` in `main.css`, every module's button style choices, `cta.style` in Header and Header – Simple, and the Forms submit button style.
 
 ## 7. Pages
 Build each in-scope page as a page template or a page using the modules, with content from the design (real text; never invented stats, quotes or logos). Images from the design go through the image fields (alt text, no size controls).

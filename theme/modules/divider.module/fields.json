@@ -198,8 +198,8 @@
                 "Large"
               ]
             ],
-            "default": "s",
-            "help_text": "Top and bottom padding from Theme settings > Spacing > Section padding. Each preset has its own value per breakpoint.",
+            "placeholder": "Global default",
+            "help_text": "Top and bottom padding from Theme settings > Spacing > Section padding. Each preset has its own value per breakpoint. Leave empty to use the theme default (Small).",
             "visibility_rules": "ADVANCED",
             "advanced_visibility": {
               "boolean_operator": "AND",

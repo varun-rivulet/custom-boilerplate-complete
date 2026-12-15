@@ -150,7 +150,7 @@
         {% endif %}
         </div>
         {% endif %}
-        {% if has_image %}<div class="split-media section-media img-radius"><img src="{{ img_src }}" alt="{{ img.alt|escape_attr }}"{% if img_w %} width="{{ img_w }}"{% endif %}{% if img_h %} height="{{ img_h }}"{% endif %} loading="lazy"></div>{% endif %}
+        {% if has_image %}<div class="split-media section-media img-radius"><img src="{{ img_src }}" alt="{{ ((img.alt or "")|trim or ("" if ".svg" not in (img.src or "")|lower else img.src|split("?")|first|split("/")|last|replace(".svg","")|replace(".SVG","")|replace("%20"," ")|replace("-"," ")|replace("_"," ")|trim|capitalize))|escape_attr }}"{% if img_w %} width="{{ img_w }}"{% endif %}{% if img_h %} height="{{ img_h }}"{% endif %} loading="lazy"></div>{% endif %}
         {% if has_video %}
           {% set video_title = (module.heading or "")|striptags|trim or "Video" %}
           <div class="split-media section-media"><div class="media-text-video relative overflow-hidden" data-video data-video-type="{{ 'file' if module.video_source == 'file' else 'iframe' }}" data-video-src="{{ video_src|escape_attr }}" data-video-title="{{ video_title|escape_attr }}">
