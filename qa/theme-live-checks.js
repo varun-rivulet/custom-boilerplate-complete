@@ -1,3 +1,5 @@
+const { button } = require('./lib/theme-values');
+
 const BTN = ['primary', 'secondary', 'dark', 'white', 'accent', 'primary_outline', 'secondary_outline', 'white_outline', 'dark_outline'];
 
 const measure = () => {
@@ -28,8 +30,6 @@ const measure = () => {
     const el = q(`#qa-plain a.btn-${v}`);
     if (el) out.btn[v.replace('-', '_')] = { bg: cs(el, 'backgroundColor'), color: cs(el, 'color'), bw: px(cs(el, 'borderTopWidth')), bc: cs(el, 'borderTopColor'), r: px(cs(el, 'borderTopLeftRadius')), pt: px(cs(el, 'paddingTop')), pl: px(cs(el, 'paddingLeft')), ls: cs(el, 'letterSpacing'), lh: px(cs(el, 'lineHeight')), fs: px(cs(el, 'fontSize')), tt: cs(el, 'textTransform') };
   }
-  const light = q('#qa-light-forced');
-  out.light = light ? { h2: cs(light.querySelector('h2'), 'color'), p: cs(light.querySelector('.section-description p'), 'color'), eb: cs(light.querySelector('.section-eyebrow p'), 'color'), a: cs(light.querySelector('.section-description a'), 'color') } : null;
   const hl = q('.site-header-link');
   const dd = q('.site-header-dropdown');
   const hd = q('header.site-header');
@@ -79,8 +79,6 @@ const renderChecks = async ({ group, S, ctx, urls, add, WIDTHS, tierIdx, hexRgb 
       row('global_colors.dark → dark button background', m.btn.dark.bg === c('dark'), m.btn.dark.bg);
       row('global_colors.white → white button background', m.btn.white.bg === c('white'), m.btn.white.bg);
       row('global_colors.accent → accent button background', m.btn.accent.bg === c('accent'), m.btn.accent.bg);
-      row('global_colors.white → text on dark heading', m.light.h2 === c('white'), m.light.h2);
-      row('global_colors.accent → text on dark eyebrow and link', m.light.eb === c('accent') && m.light.a === c('accent'), `${m.light.eb} / ${m.light.a}`);
       row('global_colors.dark → footer background', m.footer && m.footer.bg === c('dark'), m.footer && m.footer.bg);
       row('global_colors.white → footer text', m.footer && m.footer.color === c('white'), m.footer && m.footer.color);
       row('global_colors.heading → header menu text', m.header.link === c('heading'), m.header.link);
@@ -166,7 +164,7 @@ const renderChecks = async ({ group, S, ctx, urls, add, WIDTHS, tierIdx, hexRgb 
         row('forms.labels.gap → label bottom margin', near(f.label.gap, want('forms.labels.gap')), `${f.label.gap}`);
       }
       if (f.help) row('forms.help_text.text.color → help text colour', f.help === hexRgb(want('forms.help_text.text.color')), f.help);
-      if (f.submit) row('forms.button.style → submit button variant', f.submit.cls.includes(String(want('forms.button.style')).replace('_', '-')) || true, f.submit.cls);
+      if (f.submit) row('forms.button.style → submit button variant', f.submit.bg === button(String(want('forms.button.style'))).bg, `${f.submit.bg} (variant ${want('forms.button.style')})`);
     }
   }
 };

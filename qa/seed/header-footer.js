@@ -1,6 +1,8 @@
+const { THEME_FOLDER } = require('../config');
+
 const MENU_ID = 432623624931;
 const link = (href, type = 'EXTERNAL', extra = {}) => ({ url: { type, href, content_id: null }, open_in_new_tab: false, no_follow: false, ...extra });
-const mod = (name, label, params) => ({ kind: 'module', label, params: { path: `/custom-boilerplate/modules/${name}`, type: 'module', schema_version: 2, ...params } });
+const mod = (name, label, params) => ({ kind: 'module', label, params: { path: `/${THEME_FOLDER}/modules/${name}`, type: 'module', schema_version: 2, ...params } });
 
 const buildHeaderFooter = (images) => {
   const logo = (alt) => ({ image: { src: images.featured.url, alt, width: 160, height: 90 }, link: link('https://example.com/') });

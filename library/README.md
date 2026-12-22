@@ -20,7 +20,7 @@ Shared by both: `_shared/split-layout.css` (the "Split layout" section of main.c
 3. Add `<name>/<name>.css` to `theme/css/main.css` in page-display order, each section followed by its own media queries (CSS rules in CLAUDE.md).
 4. If the folder has a `<name>.js`, add it to `theme/js/main.js` after the other init functions (the init guard and `data-*` hook are already in the snippet).
 5. Check the module against the new design (Figma): colors, spacing and fonts come from theme settings; adjust the module, not the tokens.
-6. Upload with `hs cms upload theme custom-boilerplate --account=<portal id>` and check every variant on a test page.
+6. Upload with `hs cms upload theme <theme folder> --account=<portal id>` (`custom-boilerplate-complete` for this copy, `<client-name>-website` for a client project) and check every variant on a test page.
 
 The Hero and Media + Text modules rely on the utility classes in the "Utilities" section of main.css (`flex`, `grid`, `items-center`, `relative`, and so on), which stay in the boilerplate.
 

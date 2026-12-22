@@ -88,6 +88,8 @@ const main = async () => {
   const counts = results.reduce((a, r) => ({ ...a, [r.status]: (a[r.status] || 0) + 1 }), {});
   log(`done: ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', ')}`);
   log(`report: ${reportPath}`);
+  if (counts.BLOCKED) log(`${counts.BLOCKED} checks could not run (BLOCKED): see the report`);
+  if (counts.FAIL) process.exitCode = 1;
 };
 
 main().catch((err) => {

@@ -31,6 +31,8 @@ SERVICE_KEY_TOKEN=<your token>
 
 Create the empty file with `New-Item .env` (Windows) or `touch .env` (Mac). Never commit, print or share the token.
 
+This token is for building in the client's dev portal. The QA harness (`npm run qa`) runs only in the boilerplate's own test portal and stops with "Portal guard" when `.env` holds any other portal's token. To run it, use a boilerplate copy whose `.env` has the test portal's token (`qa/README.md`, Setup).
+
 **5. Install the QA tools** (Playwright and Lighthouse):
 
 | Windows (PowerShell) | Mac (Terminal) |
@@ -59,7 +61,7 @@ A reusable HubSpot theme you can clone for each new client. You re-skin it by ch
 
 ## Complete theme (this copy)
 
-This folder is the complete version of the boilerplate: every Phase 4 module is installed in `theme/modules` and its CSS is in `theme/css/main.css`. Upload it under its own name so it never overwrites the minimal theme: `hs cms upload theme custom-boilerplate-complete --account=<portal ID>`. The "Module showcase" page template shows every module variant. The Form Section needs a form picked in the editor.
+This folder is the complete version of the boilerplate: every Phase 4 module is installed in `theme/modules` and its CSS is in `theme/css/main.css`. Upload the boilerplate itself under its own name so it never overwrites the minimal theme (a client project uses `<client-name>-website`, step 7): `hs cms upload theme custom-boilerplate-complete --account=<portal ID>`. The "Module showcase" page template shows every module variant. The Form Section needs a form picked in the editor.
 
 | Module | Variants |
 | --- | --- |
@@ -133,7 +135,7 @@ Theme settings → **Global colors** holds the 16 palette colors: Primary, Text,
 - Narrow pages (blog post, system pages) use `.container-narrow`, which is 65% of the maximum content width (858px at the default 1320px). There is no separate setting.
 
 How modules use them:
-- Light backgrounds use the text style colors (Text → H1–H6, Body, Links, Eyebrow). The Base Module's **Text color: Dark** uses the same values.
+- Light backgrounds use the text style colors (Text → H1–H6, Body, Links, Eyebrow).
 - Text always uses the **Text** colors, on every background (there is no Text on dark backgrounds group and no Auto / Dark / Light text option). Buttons keep the variant the editor selected. On dark backgrounds, choose a suitable button variant (e.g. White or White outline).
 - **Website header** and **Website footer** set the header and footer colors. The footer uses its text color for headings and icons and the same color at 25% opacity for dividers; links (incl. social icons), the description and the copyright have their own colors that follow the text color until you change them. Header menu links grow a bar from the left on hover; drop-down links get the Link hover text and background colors.
 - **Tables** (Theme settings → Tables) style tables in rich text (Base Module description, blog posts, HubSpot rich text): header row text and background, body text, border color and width, cell padding and optional striped rows. Wide tables in the Base Module and blog posts scroll sideways inside their own box on small screens.
@@ -167,7 +169,7 @@ No Mega menu in the design? Remove it with its fields and CSS (checklist: `.clau
 
 **Sticky header:** a toggle in the Style tab of Header and Header – Simple (default off). HubSpot wraps the header partial in its own `<div>`, so `position: sticky` on `.site-header` alone would only stick inside that wrapper. `layouts/base.html` therefore wraps the header block in `<div class="site-header-wrap">`; `js/main.js` adds `.is-sticky` to it (CSS: `position: sticky; top: 0; z-index: 100`) and sets `--site-header-height`, which `html` uses as `scroll-padding-top` so anchor links don't land under the header. While sticky, an open mobile menu scrolls inside the remaining screen height. The header stays in the page flow, so content never hides under it.
 
-**Header animations (the only animated part of the theme).** Menu links show a 2px bar that grows from the left on hover, focus, open parent and the active page (.25s). The Simple dropdown and the Mega panel fade in with an 8px slide down (.25s). With the Mega menu, the page behind fades to a dark overlay (a click on it closes the menu). On mobile (up to 991.98px) the menu is a full-width panel that slides in from the left (.35s) with the page scroll locked, and the menu icon crossfades to the close icon. All of it is switched off for visitors who prefer reduced motion. The CSS is in `css/main.css` (Website header section), the behaviour in `js/main.js`.
+**Header animations (the only animated part of the theme).** Menu links show a 2px bar that grows from the left on hover, focus, open parent and the active page (.25s). The Simple dropdown and the Mega panel unroll from the header's bottom edge (.25s) and roll up on close (.2s); level 3 slides out sideways from its item. With the Mega menu, the page behind fades to a dark overlay (a click on it closes the menu). On mobile (up to 991.98px) the menu is a full-width panel that slides in from the left (.35s) with the page scroll locked, and the menu icon crossfades to the close icon. All of it is switched off for visitors who prefer reduced motion. The CSS is in `css/main.css` (Website header section), the behaviour in `js/main.js`.
 
 ## Footer
 
@@ -238,7 +240,7 @@ Every new module starts as a copy of `theme/modules/base-module.module/`. The ex
 10. **Test**:
    - backgrounds: a light picked color, a dark picked color, a picked color at 50% opacity, an image with an overlay, and a gradient (text keeps the normal colors; pick button variants that stay readable);
    - every breakpoint: desktop, ≤1366.98, ≤1200.98, ≤991.98, ≤767.98, ≤575.98, down to 360px wide, with no horizontal scroll;
-   - keyboard: every link, button and control can be reached with Tab and shows a visible focus style, with Text color Dark and Light.
+   - keyboard: every link, button and control can be reached with Tab and shows a visible focus style.
 
 ## Sandbox test checklist
 
@@ -274,18 +276,18 @@ Do not merge any phase branch (`phase-2-foundation`, `phase-3-base-module` and l
 
 Most checks run automatically: `cd qa && npm run qa` uploads the theme, seeds "QA –" content in the test portal, republishes it, runs Playwright and rewrites the status table below. Setup, safety rules and the manual portal steps are in `qa/README.md`.
 
-0. **Delete the old theme folder first:** in the test portal's Design Manager, delete the folder named "Custom Boilerplate" (left over from an earlier upload from another folder). Test only the `custom-boilerplate` theme folder.
+0. **Delete the old theme folder first:** in the test portal's Design Manager, delete the folder named "Custom Boilerplate" (left over from an earlier upload from another folder). Test only the `custom-boilerplate-complete` theme folder.
 
 2. **Font fields:** check how HubSpot reports a font field's `variant` (for example `"500"` or `"regular"`), so `--h1-weight`, `--body-weight` and `--btn-weight` output real numbers, and that only the Inter weights in use load. Check that the upload accepts `font_set: "ADOBE"` on Global fonts → Secondary, that the editor shows it without resetting it, and that text styles following it output `"peridot-pe-variable", sans-serif`.
 3. **Viewport meta:** check that `standard_header_includes` outputs `<meta name="viewport">`. If it doesn't, add it to `layouts/base.html` after the charset.
 4. **New form editor:** check forms built in HubSpot's new form editor, not only legacy `.hs-form` markup, against the global form styling (labels, help and error text in the Forms colors, input boxes, focus, error icon, form title).
 5. **Link field:** check the `url.type` values HubSpot returns for phone links (`PHONE` or `PHONE_NUMBER`) and whether `url.href` already includes `mailto:` / `tel:`. The Base Module only adds the prefix when it is missing, so `mailto:mailto:` should never appear.
 6. **scope_css:** custom padding (and its media queries) and the background image apply only to that module instance, not to other Base Modules on the page.
-7. **Overlay color:** the Base Module overlay is a color picker with opacity. It starts as the theme's Dark color at 50%. Check that `--overlay-opacity` is a decimal (for example `0.5`), that the overlay color also shows behind the image while it loads, and that Auto text color follows the picked overlay color and opacity.
-8. **Secondary font loads and is used:** on a page, landing page, blog listing, blog post and a system page (404), the Adobe Fonts kit (`use.typekit.net/kwi4rat.css`) loads with status 200 and DevTools → Network → Font shows the Peridot font file. DevTools → Elements → Computed on body text shows the rendered font "peridot-pe-variable"; headings show Inter. If the font doesn't load, add the portal's domains (including the preview domain) to the kit in Adobe Fonts. **404 part: MANUAL – needs a Starter+ portal (plan limitation).** System page templates can't be set in the free test portal (Settings has no System pages option), so the theme's 404 template is checked by hand in a Starter+ portal: Settings → Content → Pages → System pages → 404 = `custom-boilerplate/templates/system/404.html`.
+7. **Overlay color:** the Base Module overlay is a color picker with opacity. It starts as the theme's Dark color at 50%. Check that `--overlay-opacity` is a decimal (for example `0.5`) and that the overlay color also shows behind the image while it loads.
+8. **Secondary font loads and is used:** on a page, landing page, blog listing, blog post and a system page (404), the Adobe Fonts kit (`use.typekit.net/kwi4rat.css`) loads with status 200 and DevTools → Network → Font shows the Peridot font file. DevTools → Elements → Computed on body text shows the rendered font "peridot-pe-variable"; headings show Inter. If the font doesn't load, add the portal's domains (including the preview domain) to the kit in Adobe Fonts. **404 part: MANUAL – needs a Starter+ portal (plan limitation).** System page templates can't be set in the free test portal (Settings has no System pages option), so the theme's 404 template is checked by hand in a Starter+ portal: Settings → Content → Pages → System pages → 404 = `custom-boilerplate-complete/templates/system/404.html`.
 9. **Spacing field value shape:** turn on "Custom spacing" in a Base Module and set all four sides at each breakpoint. Check that the values arrive as `padding.top.value` / `padding.top.units` (and the same for right, bottom and left), and that the scoped CSS outputs each side at the right breakpoint. Also check that a side left empty keeps the value from the larger breakpoint.
 10. **Text on every background:** text keeps the normal Text colors on light, dark, image and gradient backgrounds (no light-text switch). Every button (including a form's submit button) keeps the variant selected in its style field. A visible keyboard focus outline should show on every link and button.
-11. **Image type with no image:** set Background type to Image without choosing an image. The section should have no background and use dark text (Auto), with no broken `background-image` in the CSS.
+11. **Image type with no image:** set Background type to Image without choosing an image. The section should have no background and the normal Text colors, with no broken `background-image` in the CSS.
 12. **H1 and image radius:** at 1440px an H1 is 85px; at 360px it is 47px and nothing overflows horizontally. A Base Module image and a blog post featured image get the Image radius; the header logo does not.
 13. **Background color picker inheritance:** add a Base Module, set Background type Color and don't touch the picker. It should show the theme's Dark color. Change Dark in Global colors: the module follows it. Then pick another color: it keeps that color. If HubSpot rejects `theme.global_colors.dark.color` in `inherited_value` (or the `{"color": null, "opacity": null}` default) on upload, remove `inherited_value`, set the default to `{"color": "", "opacity": 100}` and rely on the HubL fallback.
 14. **Colors with opacity and gradients:** a background color below 100% opacity outputs `rgba(r,g,b,0.5)` in the CSS, and gradients render with the end color as the solid fallback.

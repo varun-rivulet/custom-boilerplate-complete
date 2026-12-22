@@ -1,5 +1,7 @@
+const { THEME_FOLDER } = require('../config');
+
 const link = (href) => ({ url: { type: 'EXTERNAL', href, content_id: null }, open_in_new_tab: false, no_follow: false });
-const mod = (name, label, params) => ({ kind: 'module', label, params: { path: `/custom-boilerplate/modules/${name}`, type: 'module', schema_version: 2, ...params } });
+const mod = (name, label, params) => ({ kind: 'module', label, params: { path: `/${THEME_FOLDER}/modules/${name}`, type: 'module', schema_version: 2, ...params } });
 
 const common = (key, opts = {}) => ({
   eyebrow: `QA ${key}`,

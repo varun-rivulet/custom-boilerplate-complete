@@ -1,6 +1,8 @@
 const path = require('path');
 const { near } = require('./helpers');
+const { sectionPad } = require('../lib/theme-values');
 
+const NO_FILL = 'rgba(0, 0, 0, 0)';
 const BADGE = 'hs-cmsf-branding, #hs-cmsf-branding, [class*="cmsf-branding"]';
 
 const resolveVar = (page, name, scopeSel) => page.evaluate(({ name, scopeSel }) => {
@@ -12,6 +14,9 @@ const resolveVar = (page, name, scopeSel) => page.evaluate(({ name, scopeSel }) 
   probe.remove();
   return v;
 }, { name, scopeSel });
+
+// A submenu row with an arrow paints its hover background on the row, not on the link inside it.
+const paint = (el) => { const row = el.closest('.site-header-subitem-row') || el; return { c: getComputedStyle(el).color, bg: getComputedStyle(row).backgroundColor }; };
 
 const runMenuSettings = async ({ open, add, shots, baseUrl, hfUrl }) => {
   const safe = async (check, name, fn) => {
@@ -42,9 +47,9 @@ const runMenuSettings = async ({ open, add, shots, baseUrl, hfUrl }) => {
     add(17, 'Drop-down border style follows Theme settings (border field style)', geo.style && geo.style === (geo.styleVar || 'solid') ? 'PASS' : 'FAIL', `${geo.style} (setting ${geo.styleVar})`, baseUrl);
 
     const lvl2 = page.locator('.site-header-item.is-open .site-header-dropdown a.site-header-sublink').first();
-    const before = await lvl2.evaluate((el) => ({ c: getComputedStyle(el).color, bg: getComputedStyle(el).backgroundColor }));
+    const before = await lvl2.evaluate(paint);
     await lvl2.hover(); await page.waitForTimeout(450);
-    const after = await lvl2.evaluate((el) => ({ c: getComputedStyle(el).color, bg: getComputedStyle(el).backgroundColor }));
+    const after = await lvl2.evaluate(paint);
     add(17, 'Level 2 hover: hover text + hover background from Theme settings', after.c === hoverText && after.bg === hoverBg && before.bg !== after.bg ? 'PASS' : 'FAIL', JSON.stringify({ before, after, want: { c: hoverText, bg: hoverBg } }), baseUrl);
 
     const sub = page.locator('.site-header-item.is-open .site-header-subitem.has-children').first();
@@ -54,8 +59,8 @@ const runMenuSettings = async ({ open, add, shots, baseUrl, hfUrl }) => {
       add(17, 'Level 3 (Simple): flyout opens beside its level-2 item on hover, inside the viewport', fly.vis === 'visible' && fly.op === '1' && fly.touches <= 2 && fly.inView ? 'PASS' : 'FAIL', JSON.stringify(fly), baseUrl);
       const lvl3 = sub.locator('.site-header-flyout a.site-header-sublink').first();
       await lvl3.hover(); await page.waitForTimeout(450);
-      const l3 = await lvl3.evaluate((el) => ({ c: getComputedStyle(el).color, bg: getComputedStyle(el).backgroundColor }));
-      const parentRow = await sub.evaluate((el) => getComputedStyle(el.querySelector(':scope > .site-header-subitem-row > *')).backgroundColor);
+      const l3 = await lvl3.evaluate(paint);
+      const parentRow = await sub.evaluate((el) => getComputedStyle(el.querySelector(':scope > .site-header-subitem-row')).backgroundColor);
       add(17, 'Level 3 hover: hover colors; its level-2 parent stays highlighted', l3.c === hoverText && l3.bg === hoverBg && parentRow === hoverBg ? 'PASS' : 'FAIL', JSON.stringify({ l3, parentRow }), baseUrl);
       await page.screenshot({ path: path.join(shots, 'menu-simple-level3-hover-1440.png'), clip: { x: 0, y: 0, width: 1440, height: 360 } });
 
@@ -119,14 +124,13 @@ const runMenuSettings = async ({ open, add, shots, baseUrl, hfUrl }) => {
       await mega.scrollIntoViewIfNeeded();
       await mega.locator('.site-header-item.has-children').first().hover(); await page.waitForTimeout(500);
       const hoverText = await resolveVar(page, '--header-dd-hover-text');
-      const hoverBg = await resolveVar(page, '--header-dd-hover-bg');
       const heading = mega.locator('.site-header-item.is-open a.site-header-mega-heading').first();
       await heading.hover(); await page.waitForTimeout(450);
       const h = await heading.evaluate((el) => ({ c: getComputedStyle(el).color, bg: getComputedStyle(el).backgroundColor }));
       const link = mega.locator('.site-header-item.is-open a.site-header-mega-link').first();
       await link.hover(); await page.waitForTimeout(450);
       const l = await link.evaluate((el) => ({ c: getComputedStyle(el).color, bg: getComputedStyle(el).backgroundColor }));
-      add(17, 'Mega: column heading and link hover use the hover colors', h.c === hoverText && h.bg === hoverBg && l.c === hoverText && l.bg === hoverBg ? 'PASS' : 'FAIL', JSON.stringify({ h, l, want: { c: hoverText, bg: hoverBg } }), hfUrl);
+      add(17, 'Mega: column heading and link hover change the text color only', h.c === hoverText && h.bg === NO_FILL && l.c === hoverText && l.bg === NO_FILL ? 'PASS' : 'FAIL', JSON.stringify({ h, l, want: { c: hoverText, bg: NO_FILL } }), hfUrl);
       const box = await mega.boundingBox();
       await page.screenshot({ path: path.join(shots, 'menu-mega-hover-1440.png'), clip: { x: 0, y: Math.max(0, box.y), width: 1440, height: 420 } });
       const arrow = await mega.locator('.site-header-cta .btn.has-arrow .btn-arrow').count();
@@ -134,7 +138,7 @@ const runMenuSettings = async ({ open, add, shots, baseUrl, hfUrl }) => {
     } else add(17, 'Mega hover states', 'BLOCKED', 'no Mega header on the Header/Footer variants page', hfUrl);
     add(20, 'Header button arrow option renders (Header – Simple)', simpleArrow >= 1 ? 'PASS' : 'FAIL', `${simpleArrow} Header – Simple with arrow`, hfUrl);
     const minimal = await page.evaluate(() => { const f = [...document.querySelectorAll('footer.site-footer')].find((x) => /QA minimal/.test(x.textContent)); return f ? { cls: f.className, pt: getComputedStyle(f).paddingTop } : null; });
-    add(18, 'Footer padding preset Small (section-pt-s / section-pb-s)', minimal && /section-pt-s/.test(minimal.cls) && near(parseFloat(minimal.pt), 72) ? 'PASS' : 'FAIL', JSON.stringify(minimal), hfUrl);
+    add(18, 'Footer padding preset Small (section-pt-s / section-pb-s)', minimal && /section-pt-s/.test(minimal.cls) && near(parseFloat(minimal.pt), sectionPad('small', 1440)) ? 'PASS' : 'FAIL', JSON.stringify(minimal), hfUrl);
     await page.close();
   });
 
@@ -176,8 +180,8 @@ const runMenuSettings = async ({ open, add, shots, baseUrl, hfUrl }) => {
       const tf = await a.locator('.btn-arrow').evaluate((el) => getComputedStyle(el).transform);
       add(20, 'Button arrow slides 4px on hover', /matrix\(1, 0, 0, 1, 4, 0\)/.test(tf) ? 'PASS' : 'FAIL', tf, baseUrl);
       if (r.footer) {
-        const fOk = r.footer.link === r.footer.wantLink && r.footer.social === r.footer.wantLink && r.footer.socialBorder === r.footer.wantLink && r.footer.desc === r.footer.wantDesc && r.footer.copy === r.footer.wantCopy && r.footer.wantLink === r.footer.text && r.footer.wantDesc === r.footer.text && r.footer.wantCopy === r.footer.text;
-        add(18, 'Footer link (incl. social icons and their border), description and copyright colors follow Theme settings (default = footer text)', fOk ? 'PASS' : 'FAIL', JSON.stringify(r.footer), baseUrl);
+        const fOk = r.footer.link === r.footer.wantLink && r.footer.social === r.footer.wantLink && r.footer.socialBorder === r.footer.wantLink && r.footer.desc === r.footer.wantDesc && r.footer.copy === r.footer.wantCopy;
+        add(18, 'Footer link (incl. social icons and their border), description and copyright colors follow Theme settings', fOk ? 'PASS' : 'FAIL', JSON.stringify(r.footer), baseUrl);
       }
     }
     add(6, `Padding presets Small / Large ${at}`, near(r.presetS, r.padS) && near(r.presetL, r.padL) ? 'PASS' : 'FAIL', `S ${r.presetS} want ${r.padS}; L ${r.presetL} want ${r.padL}`, baseUrl);

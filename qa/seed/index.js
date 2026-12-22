@@ -59,7 +59,7 @@ const loadSample = async (hs, log) => {
     log(`reference page not usable (${err.message}); using cached layout sample`);
   }
   if (fs.existsSync(cacheFile)) return JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
-  throw new Error(`No layout sample: /${REFERENCE_PAGE_SLUG} (read-only reference) not found and no cache.`);
+  throw new Error(`No layout sample: /${REFERENCE_PAGE_SLUG} (read-only reference) not found and no cached copy. Create it once: qa/README.md, Setup step 3.`);
 };
 
 const PAGE_DEFS = [
@@ -120,7 +120,7 @@ const seed = async (hs, writer, { build, log }) => {
   const blogs = await hs.listBlogs();
   const blog = blogs.find((b) => b.name === BLOG_NAME);
   if (!blog) {
-    result.blocked.push({ what: 'blog posts', reason: `No blog named "${BLOG_NAME}" (setup step: create it with the custom-boilerplate templates).` });
+    result.blocked.push({ what: 'blog posts', reason: `No blog named "${BLOG_NAME}" (setup step: create it with the ${THEME_FOLDER} templates).` });
   } else {
     result.blog = { id: blog.id, name: blog.name, slug: blog.slug, absoluteUrl: blog.absoluteUrl };
     const author = await writer.upsertAuthor({ fullName: autoName('Author'), displayName: autoName('Author'), slug: 'qa-auto-author', bio: 'QA test author.', language: 'en' });

@@ -4,9 +4,10 @@ const { launch } = require('../lib/browser');
 const { SITE_URL, WIDTHS } = require('../config');
 const { runHeaderFooter } = require('./header-footer');
 const { runMenuSettings } = require('./menu-settings');
-const { hexToRgb, px, near, TIERS, SIZES, h1Size, parseButtonVars } = require('./helpers');
+const theme = require('../lib/theme-values');
+const { hexToRgb, px, near, parseButtonVars } = require('./helpers');
 
-const DARK_HEADING = hexToRgb('#0F172A');
+const HEADING_COLOR = theme.color('text.h2.font');
 const IGNORED_REQUESTS = [/\/_hcms\/perf/, /\/favicon\.ico/, /track\.hubspot|hs-analytics|hs-banner|hscollectedforms|hsadspixel|usemessages|hs-scripts/];
 
 const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }) => {
@@ -77,7 +78,6 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
   {
     const baseUrl = pageUrl(basePage);
     const ALL_W = [1920, 1440, 1366, 1200, 991, 767, 360];
-    const tierOf = (w) => (w >= 1367 ? 0 : w >= 1201 ? 1 : w >= 992 ? 2 : w >= 768 ? 3 : 4);
     for (const w of ALL_W) {
       const { page } = await open(baseUrl, w);
       const r = await page.evaluate(() => {
@@ -101,7 +101,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
           overflow: document.documentElement.scrollWidth - window.innerWidth,
         };
       });
-      const sz = (k) => SIZES[k][tierOf(w)];
+      const sz = (k) => theme.fontSize(k, w);
       const ok = (c) => (c ? 'PASS' : 'FAIL');
       const at = `@${w}px`;
       add('variants', `Hide on desktop (>991.98) ${at}`, ok(r.hideD === (w <= 991)), `visible ${r.hideD}`, baseUrl);
@@ -112,7 +112,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
       add('variants', `Text align right, mobile center ${at}`, ok(r.alignRight === (w <= 767 ? 'center' : 'right')), r.alignRight, baseUrl);
       add('variants', `Text align center, mobile left ${at}`, ok(r.alignCM === (w <= 767 ? 'left' : 'center')), r.alignCM, baseUrl);
       add('variants', `Heading H3–H6 and paragraph sizes ${at}`, ok(r.h3 === sz('h3') && r.h4 === sz('h4') && r.h5 === sz('h5') && r.h6 === sz('h6') && r.p === sz('p')), JSON.stringify({ h3: r.h3, h4: r.h4, h5: r.h5, h6: r.h6, p: r.p }), baseUrl);
-      add('variants', `Page H1 renders ${at}`, ok(r.pageH1 && Math.abs(r.pageH1 - h1Size(w)) < 1), `${r.pageH1}px`, baseUrl);
+      add('variants', `Page H1 renders ${at}`, ok(r.pageH1 && Math.abs(r.pageH1 - theme.fontSize('h1', w)) < 1), `${r.pageH1}px`, baseUrl);
       add('variants', `Empty parts and invalid buttons render nothing ${at}`, ok(r.emptyBits && !r.emptyBits.eyebrow && !r.emptyBits.desc && r.emptyBits.btns === 0 && !r.emptyBits.emptyBox.length), JSON.stringify(r.emptyBits), baseUrl);
       add('variants', `Only buttons: no heading or eyebrow ${at}`, ok(r.onlyButtons && r.onlyButtons.heads === 0 && !r.onlyButtons.eyebrow && r.onlyButtons.btns === 2), JSON.stringify(r.onlyButtons), baseUrl);
       add('variants', `Image: alt, lazy, resized ≤2× container ${at}`, ok(r.image && r.image.alt === 'QA wide image' && r.image.loading === 'lazy' && r.image.natural <= r.image.cw * 2 + 2), JSON.stringify(r.image), baseUrl);
@@ -123,7 +123,8 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
       const rtHover = await hoverOf('#qa-plain .section-description a');
       const tl = await hoverOf('#qa-plain a.text-link');
       const fl = await hoverOf('.site-footer-list a');
-      const sub = await cs('.site-header-sublink, .site-header-mega-link');
+      const SUB_ROW = '.site-header-subitem-row, .site-header-subitem > a.site-header-sublink, .site-header-mega-link';
+      const sub = { ...(await cs(SUB_ROW)), deco: (await cs('.site-header-sublink, .site-header-mega-link')).deco };
       const fadeOk = (x) => x.before.td.startsWith('0.3s') && /color/.test(x.before.tp) && x.before.te === 'ease';
       const linkOk = rt.deco === 'underline' && rtHover.after.deco === 'underline' && fadeOk(rtHover) && rtHover.after.color !== rtHover.before.color
         && tl.before.deco === 'none' && tl.after.deco === 'none' && fadeOk(tl) && tl.after.color !== tl.before.color
@@ -131,7 +132,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
         && sub.deco === 'none' && sub.td.startsWith('0.3s');
       add('links', `Links: rich text always underlined, standalone/footer/submenu no underline, .3s color fade ${at}`, ok(linkOk), JSON.stringify({ rt, rtHover, tl, fl, sub }), baseUrl);
       const social = page.locator('.site-footer-social a').first();
-      const sState = () => social.evaluate((el) => { const c = getComputedStyle(el); const b = getComputedStyle(el, '::before'); const r = el.getBoundingClientRect(); return { color: c.color, border: c.borderTopColor, radius: c.borderTopLeftRadius, w: Math.round(r.width), h: Math.round(r.height), fill: b.backgroundColor, tf: b.transform, td: b.transitionDuration, te: b.transitionTimingFunction, to: b.transformOrigin, bg: getComputedStyle([...document.querySelectorAll('.site-footer')].pop()).backgroundColor, outline: c.outlineStyle }; });
+      const sState = () => social.evaluate((el) => { const c = getComputedStyle(el); const b = getComputedStyle(el, '::before'); const r = el.getBoundingClientRect(); return { color: c.color, border: c.borderTopColor, radius: c.borderTopLeftRadius, w: Math.round(r.width), h: Math.round(r.height), fill: b.backgroundColor, tf: b.transform, td: b.transitionDuration, te: b.transitionTimingFunction, to: b.transformOrigin, fillH: parseFloat(b.height), bg: getComputedStyle([...document.querySelectorAll('.site-footer')].pop()).backgroundColor, outline: c.outlineStyle }; });
       const lumOf = (css) => { const m = css.match(/[\d.]+/g).map(Number); const l = m.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
       const ratio = (a, b2) => { const x = lumOf(a); const y = lumOf(b2); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
       await social.scrollIntoViewIfNeeded();
@@ -141,8 +142,8 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
       await page.evaluate(() => document.activeElement.blur()); await social.hover(); await page.waitForTimeout(450);
       const sHover = await sState(); await page.mouse.move(0, 0);
       const sweep = (x) => /matrix\(1, 0, 0, 1, 0, 0\)/.test(x.tf);
-      const socialOk = s0.w === s0.h && s0.radius !== '0px' && s0.td.startsWith('0.3s') && s0.te === 'ease' && /bottom/.test(s0.to) === false ? true : false;
-      const oriOk = s0.to.endsWith('px') ? true : true;
+      const socialOk = s0.w === s0.h && s0.radius !== '0px' && s0.td.startsWith('0.3s') && s0.te === 'ease';
+      const oriOk = s0.fillH > 0 && near(px(s0.to.split(' ')[1]), s0.fillH);
       const rest = ratio(s0.color, s0.bg); const hov = ratio(sHover.color, sHover.fill); const foc = ratio(sFocus.color, sFocus.fill);
       add('footer-social', `Social icons: circle, bottom-to-top fill .3s ease on hover and focus, icon contrast ≥3:1 ${at}`, ok(socialOk && oriOk && !sweep(s0) && sweep(sHover) && sweep(sFocus) && sFocus.outline !== 'none' && rest >= 3 && hov >= 3 && foc >= 3), JSON.stringify({ s0, sHover, sFocus, rest: +rest.toFixed(2), hov: +hov.toFixed(2), foc: +foc.toFixed(2) }), baseUrl);
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -150,7 +151,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       add('footer-social', `Social icons: reduced motion has no sweep transition ${at}`, ok(sRm.td === '0s'), sRm.td, baseUrl);
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      const rm = { rt: await cs('#qa-plain .section-description a'), fl: await cs('.site-footer-list a'), sub: await cs('.site-header-sublink, .site-header-mega-link') };
+      const rm = { rt: await cs('#qa-plain .section-description a'), fl: await cs('.site-footer-list a'), sub: await cs(SUB_ROW) };
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       add('links', `Links: reduced motion turns the color fade off ${at}`, ok(rm.rt.td === '0s' && rm.fl.td === '0s' && rm.sub.td === '0s'), JSON.stringify(rm), baseUrl);
       await page.close();
@@ -176,7 +177,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
         const { page } = await open(url, width);
         await page.evaluate(axeSource);
         const res = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
-        const stress = (n) => /^#qa-(plain|dark-color|auto-|gradient-)/.test(n.target.join(' ')) || /btn-white-outline/.test(n.target.join(' '));
+        const stress = (n) => /^#qa-(plain|dark-color|picker-default|auto-|gradient-)/.test(n.target.join(' ')) || /btn-white-outline/.test(n.target.join(' '));
         const stressRows = res.violations.filter((v) => v.id === 'color-contrast').map((v) => ({ ...v, nodes: v.nodes.filter(stress) })).filter((v) => v.nodes.length);
         res.violations = res.violations.map((v) => (v.id === 'color-contrast' ? { ...v, nodes: v.nodes.filter((n) => !stress(n)) } : v)).filter((v) => v.nodes.length);
         const hard = res.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
@@ -204,16 +205,21 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
     add(3, 'Viewport meta present', meta.viewport ? 'PASS' : 'FAIL', meta.viewport || 'missing', baseUrl);
     add('noindex', 'QA page is noindex', /noindex/.test(meta.robots || '') ? 'PASS' : 'FAIL', meta.robots || 'missing', baseUrl);
 
-    const kit = fontResponses.find((f) => /use\.typekit\.net\/.*\.css/.test(f.url));
+    const headingFamily = theme.value('text.h1.font').font;
+    const bodyFamily = theme.value('text.body_font.font').font;
     const fonts = await page.evaluate(() => ({
       loaded: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family.replace(/"/g, '')}|${f.weight}|${f.style}`),
       body: getComputedStyle(document.querySelector('#qa-h1-heading p') || document.body).fontFamily,
       heading: getComputedStyle(document.querySelector('#qa-h1-heading h1') || document.body).fontFamily,
     }));
-    const interWeights = [...new Set(fonts.loaded.filter((f) => /^Inter\|/.test(f)).map((f) => f.split('|')[1]))];
-    const peridot = fonts.loaded.some((f) => /peridot/i.test(f));
-    add(8, 'Adobe kit + Peridot loaded, body uses Peridot, headings use Inter (page)', kit && kit.status === 200 && peridot && /peridot/i.test(fonts.body) && /Inter/.test(fonts.heading) ? 'PASS' : 'FAIL', `kit ${kit ? kit.status : 'not requested'}; loaded: ${fonts.loaded.join(', ')}; body: ${fonts.body}; h1: ${fonts.heading}`, baseUrl);
-    add(2, 'Only used Inter weights load', interWeights.length === 1 && interWeights[0] === '500' ? 'PASS' : 'FAIL', `Inter weights: ${interWeights.join(', ') || 'none'}`, baseUrl);
+    const isLoaded = (family) => fonts.loaded.some((f) => f.split('|')[0] === family);
+    add(8, `Theme fonts load: headings use ${headingFamily}, body uses ${bodyFamily} (page)`, theme.kitLoaded(fontResponses) && isLoaded(headingFamily) && isLoaded(bodyFamily) && fonts.body.includes(bodyFamily) && fonts.heading.includes(headingFamily) ? 'PASS' : 'FAIL', `Adobe kit ${theme.needsKit ? theme.kitUrl : 'not needed'}, loaded ${theme.kitLoaded(fontResponses)}; loaded: ${fonts.loaded.join(', ')}; body: ${fonts.body}; h1: ${fonts.heading}`, baseUrl);
+    const primary = theme.value('global_fonts.primary');
+    if (primary.font_set === 'GOOGLE') {
+      const used = theme.usedWeights(primary.font);
+      const got = [...new Set(fonts.loaded.filter((f) => f.split('|')[0] === primary.font).map((f) => f.split('|')[1]))];
+      add(2, `Only used ${primary.font} weights load`, got.length && got.every((w) => used.includes(w)) ? 'PASS' : 'FAIL', `loaded: ${got.join(', ') || 'none'}; used: ${used.join(', ')}`, baseUrl);
+    }
 
     const cssHref = await page.evaluate(() => { const l = [...document.querySelectorAll('link[rel=stylesheet]')].find((x) => /template_main/.test(x.href)); return l && l.href; });
     const css = cssHref ? await (await fetch(cssHref)).text() : '';
@@ -247,7 +253,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
       if (!info) { add('seed', `Section ${s.key} rendered`, 'FAIL', 'section not found on page', baseUrl); continue; }
       const e = s.expect;
       if (e.text) {
-        const ok = !/text-color-/.test(info.cls) && info.heading === DARK_HEADING;
+        const ok = !/text-color-/.test(info.cls) && info.heading === HEADING_COLOR;
         const checkNo = s.key.startsWith('auto-') || s.key === 'dark-10' || s.key.startsWith('gradient') ? 14 : s.key === 'image-empty' ? 11 : s.key === 'picker-default' ? 13 : 10;
         add(checkNo, `Text keeps the normal style on ${s.key}`, ok ? 'PASS' : 'FAIL', `class: ${info.cls}; heading ${info.heading}; eyebrow ${info.eyebrow}; link ${info.link}`, baseUrl);
       }
@@ -263,25 +269,26 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
     }
 
     const btnSections = sections.filter((s) => s.expect.buttons).map((s) => s.key);
-    const darkLink = hexToRgb('#334155');
+    const textLink = theme.color('text.links.font');
     for (const key of btnSections) {
       const btns = await page.evaluate((sel) => [...document.querySelectorAll(`${sel} .section-buttons > a`)].map((b) => { const c = getComputedStyle(b); return { cls: b.className, color: c.color, bg: c.backgroundColor, border: c.borderTopColor, radius: c.borderRadius, size: c.fontSize, lh: c.lineHeight, pad: c.padding, light: !!b.closest('.text-color-light') }; }), `#qa-${key}`);
       const problems = [];
       for (const b of btns) {
         const variant = (b.cls.match(/btn-([a-z-]+)/) || [])[1];
-        if (!variant) { const want = darkLink; if (b.color !== want) problems.push(`text-link ${b.color} want ${want}`); continue; }
+        if (!variant) { if (b.color !== textLink) problems.push(`text-link ${b.color} want ${textLink}`); continue; }
         const v = btnVars[variant];
         if (!v) { problems.push(`no CSS vars for ${variant}`); continue; }
         const wantText = v.text === 'inherit' ? null : hexToRgb(v.text);
         if (b.bg !== hexToRgb(v.bg)) problems.push(`${variant} bg ${b.bg} want ${hexToRgb(v.bg)}`);
         if (wantText && b.color !== wantText) problems.push(`${variant} text ${b.color} want ${wantText}`);
         if (b.border !== hexToRgb(v.border)) problems.push(`${variant} border ${b.border} want ${hexToRgb(v.border)}`);
-        if (b.radius !== '24px' || b.size !== '16px' || b.lh !== '18.4px' || b.pad !== '10px 24px') problems.push(`${variant} metrics radius ${b.radius} size ${b.size} lh ${b.lh} pad ${b.pad}`);
+        const want = theme.button(variant);
+        if (b.radius !== `${want.radius}px` || b.size !== `${want.size}px` || !near(px(b.lh), want.lineHeight) || b.pad !== want.pad) problems.push(`${variant} metrics radius ${b.radius} size ${b.size} lh ${b.lh} pad ${b.pad}`);
       }
       add(key === 'plain' ? 20 : 10, `Buttons keep their selected variant (${key})`, btns.length === 10 && !problems.length ? 'PASS' : 'FAIL', `${btns.length} buttons; ${problems.join('; ') || 'all match'}`, baseUrl);
     }
     const gap = await page.evaluate(() => getComputedStyle(document.querySelector('#qa-plain .section-buttons')).columnGap);
-    add(20, 'Button gap follows Spacing → Button gap', gap === '16px' ? 'PASS' : 'FAIL', gap, baseUrl);
+    add(20, 'Button gap follows Spacing → Button gap', gap === `${theme.value('spacing.button_gap')}px` ? 'PASS' : 'FAIL', gap, baseUrl);
     await page.hover('#qa-plain .btn-primary');
     await page.waitForTimeout(450);
     const hover = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('#qa-plain .btn-primary')); return { bg: c.backgroundColor, color: c.color, border: c.borderTopColor, radius: c.borderRadius }; });
@@ -299,8 +306,10 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
     const wide = images.find((i) => i.where === 'qa-wide-image');
     if (wide) {
       const maxSet = Math.max(0, ...wide.srcset.split(',').map((s) => parseInt((s.trim().split(' ')[1] || '0'), 10)));
-      add('img-resize', 'Wide image capped at 2× container (2640 × 990)', wide.w === '2640' && wide.h === '990' ? 'PASS' : 'FAIL', `width ${wide.w} height ${wide.h}; largest srcset ${maxSet}w; src ${String(wide.src).split('?')[1] || ''}`, baseUrl);
-      add(12, 'Base Module image has the image radius and lazy loading', wide.radius === '4px' && wide.loading === 'lazy' ? 'PASS' : 'FAIL', `radius ${wide.radius} loading ${wide.loading}`, baseUrl);
+      const wantW = Math.min(4000, theme.value('spacing.maximum_content_width') * 2);
+      const wantH = wantW * 1500 / 4000;
+      add('img-resize', `Wide image capped at 2× container (${wantW} × ${Math.round(wantH)})`, wide.w === String(wantW) && near(px(wide.h), wantH, 1) ? 'PASS' : 'FAIL', `width ${wide.w} height ${wide.h}; largest srcset ${maxSet}w; src ${String(wide.src).split('?')[1] || ''}`, baseUrl);
+      add(12, 'Base Module image has the image radius and lazy loading', wide.radius === `${theme.value('spacing.image_radius')}px` && wide.loading === 'lazy' ? 'PASS' : 'FAIL', `radius ${wide.radius} loading ${wide.loading}`, baseUrl);
     } else add('img-resize', 'Wide image present', 'FAIL', 'no image in #qa-wide-image', baseUrl);
     const logo = images.find((i) => i.where === 'header');
     add(12, 'Header logo has no image radius, loads eagerly', logo && logo.radius === '0px' && logo.loading === 'eager' ? 'PASS' : 'FAIL', logo ? `radius ${logo.radius} loading ${logo.loading} ${logo.w}x${logo.h}` : 'no logo', baseUrl);
@@ -338,8 +347,9 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
       if (!left.lvl2Ol || left.lvl2Ol.type !== 'lower-alpha') problems.push(`ol level 2 ${left.lvl2Ol && left.lvl2Ol.type}`);
       if (!left.lvl3Ol || left.lvl3Ol.type !== 'lower-roman') problems.push(`ol level 3 ${left.lvl3Ol && left.lvl3Ol.type}`);
       if (left.pMargin !== '0px') problems.push(`p in li margin ${left.pMargin}`);
-      if (left.liGap !== '8px') problems.push(`li gap ${left.liGap}`);
-      if (left.lvl2Ul && left.lvl2Ul.mb !== '8px') problems.push(`nested list margin ${left.lvl2Ul.mt}/${left.lvl2Ul.mb}`);
+      const itemGap = theme.value('spacing.elements.paragraph') / 2;
+      if (!near(px(left.liGap), itemGap)) problems.push(`li gap ${left.liGap}`);
+      if (left.lvl2Ul && !near(px(left.lvl2Ul.mb), itemGap)) problems.push(`nested list margin ${left.lvl2Ul.mt}/${left.lvl2Ul.mb}`);
       add('lists', 'Lists (left): outside markers, nesting styles, p margins, spacing', problems.length ? 'FAIL' : 'PASS', problems.join('; ') || `text offset ${left.textOffset}px, ul pad ${left.topUl.pad}, ol pad ${left.topOl.pad}`, baseUrl);
       const wrapOk = left.wrappers >= 2 && left.wrapperTypes.every((t) => t === 'none');
       add('lists', 'li starting with a nested list gets data-list-only (HubL regex) and no marker', wrapOk ? 'PASS' : 'FAIL', `wrappers ${left.wrappers}; types ${left.wrapperTypes.join(',')}; nested margin-top ${left.wrapperNestedMt.join(',')}`, baseUrl);
@@ -366,11 +376,9 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
         btnPad: (() => { const b = document.querySelector('#qa-plain .btn-primary'); return b ? getComputedStyle(b).padding : null; })(),
       };
     });
-    const tier = TIERS[w];
     const sizeProblems = [];
-    if (!near(t.h1, h1Size(w))) sizeProblems.push(`h1 ${t.h1} want ${h1Size(w).toFixed(2)}`);
-    for (const k of Object.keys(SIZES)) if (!near(t[k], SIZES[k][tier])) sizeProblems.push(`${k} ${t[k]} want ${SIZES[k][tier]}`);
-    add(w === 1440 || w === 360 ? 12 : 'type', `Type sizes at ${w}px (H1 fluid, H2–H6, body)`, sizeProblems.length ? 'FAIL' : 'PASS', sizeProblems.join('; ') || `h1 ${t.h1.toFixed(1)}`, baseUrl);
+    for (const k of [...theme.HEADINGS, 'p']) if (!near(t[k], theme.fontSize(k, w))) sizeProblems.push(`${k} ${t[k]} want ${theme.fontSize(k, w)}`);
+    add(w === 1440 || w === 360 ? 12 : 'type', `Type sizes at ${w}px (H1–H6, body)`, sizeProblems.length ? 'FAIL' : 'PASS', sizeProblems.join('; ') || `h1 ${t.h1.toFixed(1)}`, baseUrl);
     add('scroll', `No horizontal scroll at ${w}px (Base Module)`, t.scroll ? 'FAIL' : 'PASS', t.scroll ? `scrollWidth ${t.scrollW}; ${t.wide.join(', ')}` : '', baseUrl);
     const spA = sections.find((s) => s.key === 'spacing-a');
     const spB = sections.find((s) => s.key === 'spacing-b');
@@ -380,9 +388,9 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
       const wl = t.widthLeft; const wc = t.widthCenter; const wr = t.widthRight;
       const ok = wl && near(wl.w, 600, 1) && near(wl.left, 0, 1) && wc && near(wc.left, wc.right, 1) && wr && near(wr.right, 0, 1);
       add('width', 'Content width 600 with left / center / right position', ok ? 'PASS' : 'FAIL', JSON.stringify({ left: wl, center: wc, right: wr }), baseUrl);
-      add(6, 'Default section padding (Medium) on a section without custom spacing', t.plain && near(t.plain[0], 100) ? 'PASS' : 'FAIL', `${t.plain}`, baseUrl);
+      add(6, 'Default section padding (Medium) on a section without custom spacing', t.plain && near(t.plain[0], theme.sectionPad('medium', w)) ? 'PASS' : 'FAIL', `${t.plain}`, baseUrl);
     }
-    if (w === 767 || w === 1440) add(20, `Button padding at ${w}px`, t.btnPad === (w === 767 ? '8px 20px' : '10px 24px') ? 'PASS' : 'FAIL', t.btnPad, baseUrl);
+    if (w === 767 || w === 1440) add(20, `Button padding at ${w}px`, t.btnPad === (w === 767 ? theme.button('primary').padMobile : theme.button('primary').pad) ? 'PASS' : 'FAIL', t.btnPad, baseUrl);
     await page.screenshot({ path: path.join(shots, `base-module-${w}.png`), fullPage: true });
     if (w === 1440 || w === 360) {
       for (const key of ['lists-left', 'lists-center']) {
@@ -403,7 +411,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
         items: items.length,
         withChildren: items.filter((li) => li.classList.contains('has-children')).length,
         leafProblems: items.filter((li) => !li.classList.contains('has-children') && (li.querySelector('.site-header-dropdown') || li.querySelector('[data-header-sub-toggle]'))).length,
-        labelToggles: document.querySelectorAll('.site-header-label-toggle').length,
+        labelToggles: document.querySelectorAll('.site-header-nav .is-label + [data-header-sub-toggle]').length,
         newTab: [...document.querySelectorAll('.site-header-nav a[target=_blank]')].map((a) => a.getAttribute('rel')),
         current: [...document.querySelectorAll('.site-header-nav [aria-current=page]')].map((a) => a.textContent.trim()),
         cta: !!document.querySelector('.site-header-cta a.btn'),
@@ -415,7 +423,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
     add(17, 'Header button shown', h.cta ? 'PASS' : 'BLOCKED', h.cta ? '' : 'No header button set (manual: global Header content)', baseUrl);
     add(17, 'Current page link has aria-current="page"', h.current.length ? 'PASS' : 'BLOCKED', h.current.join(', ') || 'QA – Base Module is not in the menu (manual: QA – Menu)', baseUrl);
     add(17, 'New-tab menu item has target and rel', h.newTab.length ? (h.newTab.every((r) => /noopener/.test(r || '')) ? 'PASS' : 'FAIL') : 'BLOCKED', h.newTab.join(', ') || 'no new-tab item in the menu', baseUrl);
-    add(17, 'No-URL parent renders as a toggle button', h.labelToggles ? 'PASS' : 'BLOCKED', `${h.labelToggles} label toggles`, baseUrl);
+    add(17, 'No-URL parent renders as a label with a submenu toggle', h.labelToggles ? 'PASS' : 'BLOCKED', `${h.labelToggles} label toggles`, baseUrl);
     if (!h.withChildren) {
       add(17, `Dropdown behaviour (${h.mode})`, 'BLOCKED', 'Menu has no sub-items (manual: select QA – Menu in the global Header)', baseUrl);
     } else {
@@ -469,10 +477,10 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
         const after = await bar();
         add(17, 'Menu link hover: underline bar grows from the left (.25s)', /matrix\(0, 0, 0, 1/.test(before.tf) && /matrix\(1, 0, 0, 1/.test(after.tf) && before.dur === '0.25s' && before.h === '2px' ? 'PASS' : 'FAIL', JSON.stringify({ before, after }), baseUrl);
         await page.mouse.move(5, 600); await page.waitForTimeout(500);
-        const ddAnim = await dd.evaluate((el) => { const c = getComputedStyle(el); return { op: c.opacity, vis: c.visibility, tf: c.transform, dur: c.transitionDuration }; });
+        const ddAnim = await dd.evaluate((el) => { const c = getComputedStyle(el); return { vis: c.visibility, anim: c.animationName, dur: c.animationDuration }; });
         await item.hover(); await page.waitForTimeout(450);
-        const ddOpen = await dd.evaluate((el) => { const c = getComputedStyle(el); return { op: c.opacity, vis: c.visibility, tf: c.transform }; });
-        add(17, `Dropdown (${h.mode}) fades and slides 8px down (.25s)`, ddAnim.op === '0' && ddAnim.vis === 'hidden' && /matrix\(1, 0, 0, 1, 0, -8\)/.test(ddAnim.tf) && ddAnim.dur.startsWith('0.25s') && ddOpen.op === '1' && ddOpen.vis === 'visible' ? 'PASS' : 'FAIL', JSON.stringify({ ddAnim, ddOpen }), baseUrl);
+        const ddOpen = await dd.evaluate((el) => { const c = getComputedStyle(el); return { vis: c.visibility, op: c.opacity, anim: c.animationName, dur: c.animationDuration, clip: c.clipPath, content: el.firstElementChild && getComputedStyle(el.firstElementChild).animationName }; });
+        add(17, `Dropdown (${h.mode}) unrolls from the header (.25s), rolls up on close (.2s), is not clipped when open`, ddAnim.vis === 'hidden' && ddAnim.anim === 'site-header-roll-up' && ddAnim.dur === '0.2s' && ddOpen.vis === 'visible' && ddOpen.op === '1' && ddOpen.anim === 'site-header-roll-down' && ddOpen.dur === '0.25s' && ddOpen.clip === 'none' && ddOpen.content === 'site-header-slide-down' ? 'PASS' : 'FAIL', JSON.stringify({ ddAnim, ddOpen }), baseUrl);
         if (h.mode === 'mega') {
           const ov = await page.locator('.site-header-overlay').evaluate((el) => { const c = getComputedStyle(el); return { op: c.opacity, vis: c.visibility, bg: c.backgroundColor }; });
           await page.mouse.click(5, 700); await page.waitForTimeout(700);
@@ -480,22 +488,32 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
           add(17, 'Mega menu: page overlay fades in and a click on it closes the menu', ov.op === '1' && ov.vis === 'visible' && ovClosed === 'hidden' ? 'PASS' : 'FAIL', JSON.stringify({ ov, ovClosed }), baseUrl);
         }
         await page.emulateMedia({ reducedMotion: 'reduce' });
-        const rm = await page.evaluate(() => ({ link: getComputedStyle(document.querySelector('a.site-header-link'), '::after').transitionDuration, dd: getComputedStyle(document.querySelector('.site-header-dropdown')).transitionDuration }));
+        const rm = await page.evaluate(() => ({ link: getComputedStyle(document.querySelector('a.site-header-link'), '::after').transitionDuration, dd: getComputedStyle(document.querySelector('.site-header-dropdown')).transitionDuration, anim: getComputedStyle(document.querySelector('.site-header-dropdown')).animationName }));
         await page.emulateMedia({ reducedMotion: 'no-preference' });
-        add(17, 'Reduced motion: header transitions are off', rm.link === '0s' && rm.dd === '0s' ? 'PASS' : 'FAIL', JSON.stringify(rm), baseUrl);
+        add(17, 'Reduced motion: header transitions and the dropdown animation are off', rm.link === '0s' && rm.dd === '0s' && rm.anim === 'none' ? 'PASS' : 'FAIL', JSON.stringify(rm), baseUrl);
       }
     }
     if (await page.locator('[data-header-toggle]').count()) {
       const runs = async (open) => {
         await page.setViewportSize({ width: 1200, height: 900 }); await page.waitForTimeout(700);
-        await page.evaluate(() => { window.__tr = []; document.addEventListener('transitionrun', (e) => { if (e.target.closest && e.target.closest('.site-header, .site-header-overlay')) window.__tr.push(e.propertyName + '@' + e.target.className); }, true); });
+        // A transition that starts and is cancelled before the next paint is never seen, so count only those still running in a frame.
+        await page.evaluate(() => {
+          window.__tr = [];
+          if (window.__trSampler) return;
+          window.__trSampler = true;
+          const sample = () => {
+            document.getAnimations().filter((a) => a.transitionProperty && a.effect.target.closest('.site-header, .site-header-overlay')).forEach((a) => window.__tr.push(`${a.transitionProperty}@${a.effect.target.getAttribute('class')}`));
+            requestAnimationFrame(sample);
+          };
+          sample();
+        });
         await page.setViewportSize({ width: 900, height: 900 }); await page.waitForTimeout(60);
         if (open) { await page.evaluate(() => document.querySelector('[data-header-toggle]').click()); await page.waitForTimeout(700); await page.evaluate(() => { window.__tr = []; }); }
                 await page.setViewportSize({ width: 1200, height: 900 }); await page.waitForTimeout(60);
         await page.setViewportSize({ width: 900, height: 900 }); await page.waitForTimeout(60);
         await page.setViewportSize({ width: 1200, height: 900 }); await page.waitForTimeout(60);
-        const trList = await page.evaluate(() => window.__tr); const during = trList.length;
         await page.waitForTimeout(400);
+        const trList = await page.evaluate(() => [...new Set(window.__tr)]); const during = trList.length;
         const cleared = await page.evaluate(() => !document.documentElement.classList.contains('is-resizing'));
         return { open, during, trList, cleared };
       };
@@ -555,7 +573,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
     else {
       add(18, 'Header/footer print no literal "null" for empty fields', f.nullText.length ? 'FAIL' : 'PASS', f.nullText.join(', ') || '', baseUrl);
       add(18, 'Footer year and mailto:/tel: prefixes', f.text.includes(year) && !f.doubled ? 'PASS' : 'FAIL', `year ${f.text.includes(year)}; hrefs ${f.hrefs.join(', ')}`, baseUrl);
-      add(18, 'Footer colours (default white on Dark) and focus outline', f.bg === hexToRgb('#0B1F3A') && f.color === hexToRgb('#FFFFFF') && /solid/.test(f.focusOutline || '') ? 'PASS' : 'FAIL', `${f.bg} / ${f.color}; focus ${f.focusOutline}`, baseUrl);
+      add(18, 'Footer colours follow Theme settings, focus outline shows', f.bg === theme.color('footer.background.color') && f.color === theme.color('footer.text.color') && /solid/.test(f.focusOutline || '') ? 'PASS' : 'FAIL', `${f.bg} / ${f.color}; focus ${f.focusOutline}`, baseUrl);
       add(18, 'Footer menu columns, social links and legal links present', f.columns && f.social && f.legal ? 'PASS' : 'INFO', `columns ${f.columns} (no heading ${f.columnsNoHeading}); social ${f.social} (${f.socialNames.join(', ')}); legal ${f.legal}${f.columns && f.social && f.legal ? '' : ' (the site footer has no link URLs set, so its links stay hidden live; the full footer content is tested on the Header Footer page)'}`, baseUrl);
     }
     for (const w of [1440, 991, 767, 360]) {
@@ -611,7 +629,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
     if (!f.found) add(4, 'Form renders', 'FAIL', f.frame ? 'Form renders inside an iframe: theme CSS cannot style it' : 'no form markup found', url);
     else {
       add(4, `Form renders (${f.kind})`, 'PASS', '', url);
-      const styled = f.inputBorder === hexToRgb('#64748B') && f.submitRadius === '24px';
+      const styled = f.inputBorder === theme.cssColor(theme.value('forms.fields.border.border').top) && f.submitRadius === `${theme.button(theme.value('forms.button.style')).radius}px`;
       add(4, 'Form follows theme form settings (input border, submit button style)', styled ? 'PASS' : 'FAIL', JSON.stringify(f), url);
       const submit = page.locator('input[type=submit], button[type=submit]').first();
       await submit.click(); await page.waitForTimeout(800);
@@ -654,10 +672,11 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
         hOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
-    add(8, 'Blog post: body column is 65% of the content width (858px)', b.narrowWidth && near(b.narrowWidth, 858, 2) ? 'PASS' : 'FAIL', `${b.narrowWidth}px`, post.url);
-    add(12, 'Blog featured image has the image radius', b.imgRadius === '4px' ? 'PASS' : 'FAIL', `${b.imgRadius}`, post.url);
+    const narrow = Math.round(theme.value('spacing.maximum_content_width') * 0.65);
+    add(8, `Blog post: body column is 65% of the content width (${narrow}px)`, b.narrowWidth && near(b.narrowWidth, narrow, 2) ? 'PASS' : 'FAIL', `${b.narrowWidth}px`, post.url);
+    add(12, 'Blog featured image has the image radius', b.imgRadius === `${theme.value('spacing.image_radius')}px` ? 'PASS' : 'FAIL', `${b.imgRadius}`, post.url);
     add('lists', 'Blog post body: data-list-only on list-only items', b.wrappers >= 2 ? 'PASS' : 'FAIL', `${b.wrappers} wrappers`, post.url);
-    add(8, 'Blog post: Adobe kit and Peridot body font', fontResponses.some((r) => /use\.typekit\.net/.test(r.url) && r.status === 200) && /peridot/i.test(b.bodyFont) ? 'PASS' : 'FAIL', b.bodyFont, post.url);
+    add(8, 'Blog post: theme fonts load, body font from Theme settings', theme.kitLoaded(fontResponses) && b.bodyFont.includes(theme.value('text.body_font.font').font) ? 'PASS' : 'FAIL', b.bodyFont, post.url);
     add('blog-toc', 'Blog post: table of contents lists every H2/H3, links resolve, sits beside the body', b.tocShown && b.tocLinks === b.tocHeads && b.tocLinks >= 2 && b.tocTargets && b.tocBesideBody ? 'PASS' : 'FAIL', JSON.stringify({ shown: b.tocShown, links: b.tocLinks, heads: b.tocHeads, targets: b.tocTargets, beside: b.tocBesideBody, position: b.tocSticky }), post.url);
     add('blog-related', 'Blog post: related posts (max 3, not the current post)', b.related && b.relatedCount <= 3 && !b.selfInRelated ? 'PASS' : b.related ? 'FAIL' : 'INFO', b.related ? `${b.relatedCount} cards` : 'none shown (blog has fewer than 2 posts)', post.url);
     add(8, 'Blog post: meta line has date and reading time, no horizontal scroll', /min read/.test(b.meta) && b.hOverflow <= 0 ? 'PASS' : 'FAIL', `${b.meta.replace(/\s+/g, ' ').trim()}; overflow ${b.hOverflow}px`, post.url);
@@ -674,7 +693,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
 
   if (seeded.blog && seeded.blog.absoluteUrl) {
     const { page, fontResponses, statusOk, status } = await open(seeded.blog.absoluteUrl, 1440);
-    add(8, 'Blog listing loads with the Adobe kit', statusOk && fontResponses.some((r) => /use\.typekit\.net/.test(r.url) && r.status === 200) ? 'PASS' : 'FAIL', `status ${status}`, seeded.blog.absoluteUrl);
+    add(8, 'Blog listing loads with the theme fonts', statusOk && theme.kitLoaded(fontResponses) ? 'PASS' : 'FAIL', `status ${status}`, seeded.blog.absoluteUrl);
     await page.screenshot({ path: path.join(shots, 'blog-listing-1440.png'), fullPage: true });
     const l = await page.evaluate(() => {
       const cards = [...document.querySelectorAll('.blog-listing-grid .blog-card')];
@@ -698,8 +717,8 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
   {
     const url = `${SITE_URL}/qa-auto-missing-${Date.now()}`;
     const { page, status, fontResponses } = await open(url, 1440, { expectStatus: 404 });
-    const theme = await page.evaluate(() => !!document.querySelector('.system-page'));
-    add(8, '404 page uses the theme 404 template and the Adobe kit', status === 404 && theme && fontResponses.some((r) => /use\.typekit\.net/.test(r.url)) ? 'PASS' : theme ? 'FAIL' : 'MANUAL', theme ? `status ${status}` : `status ${status}; theme 404 template not in use. MANUAL – needs a Starter+ portal (plan limitation): system page templates can't be set in this portal.`, url);
+    const ownTemplate = await page.evaluate(() => !!document.querySelector('.system-page'));
+    add(8, '404 page uses the theme 404 template and fonts', status === 404 && ownTemplate && theme.kitLoaded(fontResponses) ? 'PASS' : ownTemplate ? 'FAIL' : 'MANUAL', ownTemplate ? `status ${status}` : `status ${status}; theme 404 template not in use. MANUAL – needs a Starter+ portal (plan limitation): system page templates can't be set in this portal.`, url);
     await page.screenshot({ path: path.join(shots, '404-1440.png'), fullPage: true });
     await page.close();
   }

@@ -1,6 +1,6 @@
 ---
 name: design-to-hubspot
-description: Turn a design (Figma link, PDF, screenshots or existing HTML) into this HubSpot theme: theme settings, then Header/Footer, then modules with editor fields. Use when the user asks to update the boilerplate from a design, build pages or modules from a Figma/PDF/HTML, or start a new client project from a design.
+description: "Turn a design (Figma link, PDF, screenshots or existing HTML) into this HubSpot theme: theme settings, then Header/Footer, then modules with editor fields. Use when the user asks to update the boilerplate from a design, build pages or modules from a Figma/PDF/HTML, or start a new client project from a design."
 ---
 
 # Design → HubSpot
@@ -11,6 +11,7 @@ CLAUDE.md wins over everything here.
 1. **Design source:** Figma link (a frame/page link with `node-id`), or PDF / screenshots in `Design/`, or existing HTML. Several are fine.
 2. **HubSpot portal ID** (dev/sandbox only). Every `hs` command gets `--account=<portal id>`; never the account name, never the CLI default. Check the CLI is logged in to that portal first; stop if not. Never touch a live client portal without an explicit yes.
 3. **Pages in scope** and the project name.
+4. **Theme folder** (the upload name in HubSpot): `<client-name>-website` for a client project, `custom-boilerplate-complete` only for the boilerplate itself. Use the same name on every upload.
 
 Source check: Figma connected and the link opens (one test call) → exact values. Otherwise PDF/screenshots/HTML → measured values; say so in one line and mark every number "measured, please confirm". Nothing to see → stop and ask. Never guess a design you cannot see.
 
@@ -76,7 +77,7 @@ Update the existing modules (`header`, `header-simple`, `footer`) to match the d
 Build each in-scope page as a page template or a page using the modules, with content from the design (real text; never invented stats, quotes or logos). Images from the design go through the image fields (alt text, no size controls).
 
 ## 8. Upload and accuracy check
-1. Upload from the repo root: `hs cms upload theme custom-boilerplate-complete --account=<portal id>` (exclude any `undefined/` folder). HubSpot serves pre-rendered pages: republish pages after module HTML changes.
+1. Upload from the repo root: `hs cms upload theme <theme folder> --account=<portal id>` (exclude any `undefined/` folder). HubSpot serves pre-rendered pages: republish pages after module HTML changes.
 2. Screenshot each page at 1920, 1440, 1366, 1024, 767, 600 and 390 (Playwright; headless Chromium, `executablePath` to the installed Chrome/Chromium if the harness build is missing). Scroll the page once first so lazy images load.
 3. Compare each against its design frame / PDF page. Tolerance 4–5px (baseline C7). Check: layout, spacing, font size and weight, colors, image crops, button styles, alignment, no horizontal scroll, keyboard focus visible.
 4. Run the **QA checklist** with measurements (computed styles / bounding boxes, not by eye) before handing over. Each item failed at least once in a real QA report:

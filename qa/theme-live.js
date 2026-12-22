@@ -7,6 +7,7 @@ const { createClient } = require('./lib/hubspot');
 const { createWriter } = require('./lib/writer');
 const { seed, republish } = require('./seed');
 const { launch } = require('./lib/browser');
+const { kitUrl } = require('./lib/theme-values');
 
 const FIELDS = path.join(REPO_ROOT, 'theme', 'fields.json');
 const BACKUP = path.join(__dirname, '.state', 'fields.json.real');
@@ -198,7 +199,7 @@ const main = async () => {
         const usedW = [...new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].map((k) => FONT_WEIGHTS[k]))].sort();
         add(group, 'global_fonts.primary → Google font loaded (self-served @font-face, font-display swap)', lora.length && lora.every((x) => /font-display:\s*swap/.test(x) && /_hcms\/googlefonts\/Lora\//.test(x)) ? 'PASS' : 'FAIL', `${lora.length} faces`, 1440);
         add(group, 'global_fonts.primary → only the used weights are loaded', loraW.length && loraW.every((w) => usedW.includes(w)) ? 'PASS' : 'FAIL', `loaded ${loraW.join(',')}; used by headings ${usedW.join(',')}`, 1440);
-        add(group, 'global_fonts.secondary → Adobe kit link kept, no @font-face for the Adobe family', html.includes('use.typekit.net/kwi4rat.css') && !faces.some((x) => /qa-adobe-test/.test(x)) ? 'PASS' : 'FAIL', '', 1440);
+        add(group, 'global_fonts.secondary → Adobe kit link kept, no @font-face for the Adobe family', (!kitUrl || html.includes(kitUrl)) && !faces.some((x) => /qa-adobe-test/.test(x)) ? 'PASS' : 'FAIL', '', 1440);
         await pg.close();
       }
       const S = {}; for (const [f, c] of Object.entries(changes)) S[f] = c;
@@ -227,6 +228,7 @@ const main = async () => {
   log(JSON.stringify(by));
   log(`rows: ${outFile}`);
   if (failed) { console.error(`[theme-live] ERROR: ${failed.message}`); process.exit(1); }
+  if (rows.some((r) => r.status === 'FAIL')) process.exitCode = 1;
 };
 
 if (process.argv.includes('--restore')) {

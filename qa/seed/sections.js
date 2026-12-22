@@ -1,3 +1,5 @@
+const { value } = require('../lib/theme-values');
+
 const LIST_UL = '<ul><li>item</li><li>item</li><li>item</li><li><ul><li>item</li><li>item</li><li>item</li><li><p>this is p in <strong>li</strong></p></li></ul></li></ul>';
 const LIST_OL = LIST_UL.replace(/<(\/?)ul>/g, '<$1ol>');
 const TABLE_SMALL = '<table><thead><tr><th>Plan</th><th>Seats</th><th>Price</th></tr></thead><tbody><tr><td>Starter</td><td>1</td><td>$10</td></tr><tr><td>Team</td><td>5</td><td>$40</td></tr><tr><td>Business</td><td>20</td><td>$120</td></tr><tr><td>Enterprise</td><td>Unlimited</td><td>Contact us</td></tr></tbody></table>';
@@ -46,7 +48,7 @@ const buildSections = (images) => {
     section('auto-secondary', 'Auto on #334155', { background: { type: 'color', color: color('#334155') }, expect: { text: 'light' } }),
     section('auto-muted', 'Auto on #64748B', { background: { type: 'color', color: color('#64748B') }, expect: { text: 'light' } }),
     section('auto-accent', 'Auto on #F59E0B', { background: { type: 'color', color: color('#F59E0B') }, expect: { text: 'dark' } }),
-    section('picker-default', 'Colour type, picker untouched', { background: { type: 'color' }, expect: { text: 'light', bg: '#0B1F3A' } }),
+    section('picker-default', 'Colour type, picker untouched', { background: { type: 'color' }, expect: { text: 'light', bg: value('global_colors.dark').color } }),
     section('image-top', 'Image background, position top', { background: { type: 'image', image: img('background'), position: 'top', overlay_color: color('#0B1F3A', 50) }, expect: { image: true, position: 'top', overlay: 0.5 } }),
     section('image-center', 'Image background, position center', { background: { type: 'image', image: img('background'), position: 'center', overlay_color: color('#0B1F3A', 50) }, expect: { image: true, position: 'center', overlay: 0.5 } }),
     section('image-bottom', 'Image background, position bottom', { background: { type: 'image', image: img('background'), position: 'bottom', overlay_color: color('#0B1F3A', 50) }, expect: { image: true, position: 'bottom', overlay: 0.5 } }),

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { REPO_ROOT } = require('./config');
+const { REPO_ROOT, REPORTS_DIR } = require('./config');
 
 const flatten = (fields, trail, out) => {
   for (const f of fields || []) {
@@ -22,6 +22,7 @@ if (require.main === module) {
   const by = {};
   rows.forEach((r) => { by[r.scope] = (by[r.scope] || 0) + 1; });
   console.log(JSON.stringify(by));
-  fs.writeFileSync(path.join(__dirname, 'reports', 'field-matrix.json'), JSON.stringify(rows, null, 1));
+  fs.mkdirSync(REPORTS_DIR, { recursive: true });
+  fs.writeFileSync(path.join(REPORTS_DIR, 'field-matrix.json'), JSON.stringify(rows, null, 1));
   console.log('fields', rows.length, 'no help', rows.filter((r) => !r.hasHelp).length, 'no default', rows.filter((r) => !r.hasDefault).length);
 }

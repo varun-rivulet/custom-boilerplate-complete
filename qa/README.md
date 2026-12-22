@@ -6,12 +6,13 @@ Automated sandbox testing for the theme. One command uploads the theme, seeds QA
 
 1. A HubSpot service key for the test portal (51597413) with the scopes `content`, `forms` and `files`. Put its token in `.env` at the repo root: `SERVICE_KEY_TOKEN=...`. `.env` is gitignored and hsignored; the harness never prints the token.
 2. `cd qa && npm install`. Playwright uses an installed Chromium; if none is found, run `npx playwright install chromium`. For `qa:cross` also run `npx playwright install firefox webkit` once.
-3. Manual portal setup (no public API exists for these):
+3. Manual portal setup, after uploading the theme once (`hs cms upload theme custom-boilerplate-complete --account=51597413`):
+   - Reference page: a website page on the theme's "Page" template with the slug `qa-base-module` and one Base Module in its main content area. Save it; a draft is enough. The harness only reads it, to copy HubSpot's layout format. Without it (and without a cached copy in `.cache/`) the first run stops with "No layout sample".
    - Navigation menu "QA – Menu" with sub-items (incl. a no-URL parent, a new-tab item and the QA – Base Module page), selected in the global Header, plus a header button.
    - Global Header – Simple: a header button.
    - Global Footer: menu columns (one without a heading), social links (incl. "Other"), legal links, contact items.
-   - Blog "QA – Blog" using the custom-boilerplate listing and post templates.
-   - Settings → Website → Pages → System pages: 404 template = `custom-boilerplate/templates/system/404.html`.
+   - Blog "QA – Blog" using the custom-boilerplate-complete listing and post templates.
+   - Settings → Website → Pages → System pages: 404 template = `custom-boilerplate-complete/templates/system/404.html`.
 
 ## Run
 
@@ -35,7 +36,7 @@ Runs on Base Module, Form, Landing, one blog post and the blog listing, each at 
 - Performance is INFO only: scores vary between runs and HubSpot's own scripts affect it.
 - Every failing audit is tagged by cause from its URLs or nodes: `theme` (theme CSS/JS, images, fonts, our markup), `hubspot` (HubSpot scripts and injected markup), `hubspot form markup` (HubSpot form HTML, styled by the theme), `third-party`, or `unattributed` (page-level metrics with no URL). Only `theme` items are ours to fix.
 
-The report is written to `qa/reports/<timestamp>/report.md` with screenshots (gitignored). The README "Sandbox test checklist" status block (between the `qa-status` markers) is rewritten each run.
+The report is written to `qa/reports/<timestamp>/report.md` with screenshots (gitignored). The command exits with code 1 when any check is FAIL (0 otherwise); BLOCKED checks could not run and are listed in the report. The README "Sandbox test checklist" status block (between the `qa-status` markers) is rewritten each run.
 
 ## Visual review (after every run)
 
@@ -72,7 +73,7 @@ Each run writes `<meta name="qa-build" content="<commit>-<time>">` into every QA
 ## Files
 
 - `config.js`: portal, site URL, `QA_PREFIX`, widths.
-- `lib/`: API client (`hubspot.js`), write guard, `.env` loader, Chromium launcher, test image generator.
+- `lib/`: API client (`hubspot.js`), expected values read from `theme/fields.json` (`theme-values.js`), write guard, `.env` loader, Chromium launcher, test image generator.
 - `seed/`: Base Module section specs with expected results (`sections.js`), layout builder, seeding and republishing.
 - `tests/`: Playwright checks, grouped by README sandbox check number; `tests/lighthouse.js`: Lighthouse run and audit attribution.
 - `report.js`: report and README status block.
@@ -82,4 +83,4 @@ Each run writes `<meta name="qa-build" content="<commit>-<time>">` into every QA
 Regular runs (`npm run qa`) use the API and headless Playwright only. Checks 2, 13, 17, 17b and 19 need the HubSpot editor. They were done once on 2026-11-23. The report shows `EDITOR CHECK DUE` when `theme/fields.json`, a module `fields.json`, the header/footer modules, the partials or `base.html` change. Then re-run the editor checks once (with changed, non-default header/footer content), and record it with `node run.js --mark-editor-done`. If the harness code itself changes, read the full report, not only the summary.
 
 ## Theme settings live check (theme-live)
-`node theme-live.js [group ...]` (groups: global_colors, spacing, text, text_on_dark, buttons_group, forms, header, footer, fonts; no group = all). For each group it writes a temporary theme/fields.json with non-default values (a unique colour per colour field, +3 steps for numbers, the other option for choices), uploads it, republishes the QA pages, checks that every value reaches the served CSS and checks the rendered elements at 1920, 1440, 1366, 1200, 991, 767 and 360. It always restores the real fields.json (try/finally, copy kept in .state/fields.json.real; `node theme-live.js --restore` restores by hand) and uploads it again. Run `node theme-live.js --baseline` after a normal `npm run qa` first. Values saved in the portal's theme editor override the defaults: those fields show NOT APPLIED or FAIL (never a false pass) and must be reset in the theme editor to be tested (HubSpot has no per-field reset for number fields: use the "..." menu → Reset to default, then Publish theme). The `fonts` group changes the primary Google family (Lora), the weight and colour of every text style and the Adobe family name: it checks the CSS variables, the rendered family/weight/colour, that HubSpot serves only the used Google weights (self-served @font-face, font-display swap) and that the Adobe kit link stays; for Adobe only the family name and fallback are checked. A number that collides with another changed value in the static count is verified by the rendered rows instead. Never commit while a run is in progress.
+`node theme-live.js [group ...]` (groups: global_colors, spacing, text, buttons_group, forms, header, footer, fonts; no group = all). For each group it writes a temporary theme/fields.json with non-default values (a unique colour per colour field, +3 steps for numbers, the other option for choices), uploads it, republishes the QA pages, checks that every value reaches the served CSS and checks the rendered elements at 1920, 1440, 1366, 1200, 991, 767 and 360. It always restores the real fields.json (try/finally, copy kept in .state/fields.json.real; `node theme-live.js --restore` restores by hand) and uploads it again. Run `node theme-live.js --baseline` after a normal `npm run qa` first. Values saved in the portal's theme editor override the defaults: those fields show NOT APPLIED or FAIL (never a false pass) and must be reset in the theme editor to be tested (HubSpot has no per-field reset for number fields: use the "..." menu → Reset to default, then Publish theme). The `fonts` group changes the primary Google family (Lora), the weight and colour of every text style and the Adobe family name: it checks the CSS variables, the rendered family/weight/colour, that HubSpot serves only the used Google weights (self-served @font-face, font-display swap) and that the Adobe kit link stays; for Adobe only the family name and fallback are checked. A number that collides with another changed value in the static count is verified by the rendered rows instead. Never commit while a run is in progress.
