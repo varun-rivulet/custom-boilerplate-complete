@@ -78,9 +78,11 @@ Build each in-scope page as a page template or a page using the modules, with co
 
 ## 8. Upload and accuracy check
 1. Upload from the repo root: `hs cms upload theme <theme folder> --account=<portal id>` (exclude any `undefined/` folder). HubSpot serves pre-rendered pages: republish pages after module HTML changes.
-2. Screenshot each page at 1920, 1440, 1366, 1024, 767, 600 and 390 (Playwright; headless Chromium, `executablePath` to the installed Chrome/Chromium if the harness build is missing). Scroll the page once first so lazy images load.
-3. Compare each against its design frame / PDF page. Tolerance 4–5px (baseline C7). Check: layout, spacing, font size and weight, colors, image crops, button styles, alignment, no horizontal scroll, keyboard focus visible.
-4. Run the **QA checklist** with measurements (computed styles / bounding boxes, not by eye) before handing over. Each item failed at least once in a real QA report:
+2. Run the design QA script on every page (details: `qa/README.md`, "Design QA"). It takes the screenshots at 1920, 1440, 1366, 1024, 767, 600 and 390, measures the page and compares it with the design. It is read only and needs no HubSpot token; this is not `npm run qa`.
+   - Write `Design/design-qa.json` (gitignored) with each page URL and its design frames: Figma frame links, PDF pages with the design width, or PNG pictures. Then, in `qa/`: `npm run design -- --config=../Design/design-qa.json`.
+   - Figma without `FIGMA_TOKEN` in `.env`: save the frame as REST JSON through the Figma connector (`exportAsync` with `JSON_REST_V1`) and use `figmaJson`. Never ask for the token in the chat.
+3. Read `report.md` and every side-by-side picture. Fix each FAIL. BLOCKED and MANUAL rows are not passes: compare those by eye. Tolerance 5px for position, distance and size (baseline C7, 4–5px); font size, weight, line height and color must match. Also check by eye: image crops, icons, hover styles, keyboard focus visible.
+4. Go through the **QA checklist** before handing over. The script covers text styles, headings, broken words, horizontal scroll and console errors; measure the rest (computed styles / bounding boxes, not by eye). Each item failed at least once in a real QA report:
    - Each text role: font size, weight and line height = its Figma text style (body, intro, eyebrows, labels, card titles).
    - Headings: one H1, no skipped levels.
    - Header: open every dropdown / mega panel at 1366 and 1024: fully inside the viewport. Keyboard focus visible.

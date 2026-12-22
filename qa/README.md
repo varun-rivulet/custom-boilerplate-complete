@@ -38,6 +38,66 @@ Runs on Base Module, Form, Landing, one blog post and the blog listing, each at 
 
 The report is written to `qa/reports/<timestamp>/report.md` with screenshots (gitignored). The command exits with code 1 when any check is FAIL (0 otherwise); BLOCKED checks could not run and are listed in the report. The README "Sandbox test checklist" status block (between the `qa-status` markers) is rewritten each run.
 
+## Design QA (page against Figma, PDF or picture)
+
+`design-qa.js` opens a page, measures it and compares it with the design. It is read only: it uploads and publishes nothing, and it needs no HubSpot token. It works on any page address you give it, or on a local HTML file.
+
+```
+cd qa
+npm run design -- --url=<page> --figma="<link to one frame>"
+npm run design -- --url=<page> --pdf=../Design/home.pdf --pdf-page=1 --width=1440
+npm run design -- --url=<page> --image=../Design/home.png --width=1440
+npm run design -- --config=../Design/design-qa.json --page="Home"
+npm run design:test     # self-test on a local sample page
+```
+
+What each design source gives:
+
+| Source | Compared by the script | By eye |
+|---|---|---|
+| Figma | text, letter case, font, size, weight, line height, letter spacing, text color, wrapping, position, distance to the text above, boxes (buttons, cards, fields, sections: size, radius, background, border), image size and place | gradients, see-through colors, icons, image crops |
+| PDF | text, font, size, weight (when the font name has it), line height, text color, background behind text, wrapping, position, distance to the text above | boxes, images, icons |
+| PNG picture | nothing | side-by-side pictures only |
+
+Every page is also opened at 1920, 1440, 1366, 1024, 767, 600 and 390 for a screenshot and these checks: horizontal scroll, words split over two lines, images that do not load, and once per page one H1, heading order and console errors.
+
+**Figma access** (one of two ways):
+
+1. `FIGMA_TOKEN=...` in `.env` (a Figma personal access token that can only read file content). The answer is kept in `.cache/figma`, because View and Collab seats get very few requests a month; add `--refresh` after a design change.
+2. `"figmaJson": "home.json"` in the config (or `--figma-json=`): the frame saved in the format of the Figma REST API. In a Figma plugin this is `node.exportAsync({ format: "JSON_REST_V1" })`. Add `"image": "home.png"` to see the design in the side-by-side pictures.
+
+**PDF:** the PDF page is scaled to `width`. Give the width the design was made for, or every size will be wrong. Outlined text cannot be read and is reported as BLOCKED.
+
+**Config** (paths are relative to the config file; keep it in `/Design/`, which is gitignored, because it holds client links):
+
+```json
+{
+  "pages": [
+    {
+      "name": "Home",
+      "url": "https://example.com/",
+      "frames": [
+        { "figma": "https://www.figma.com/design/FILE/Name?node-id=12-345" },
+        { "pdf": "home-mobile.pdf", "page": 1, "width": 390 }
+      ],
+      "map": { "Text in the design": ".css-selector-on-the-page" },
+      "skipText": ["Lorem ipsum"],
+      "ignore": [".chat-widget"]
+    }
+  ],
+  "tolerance": { "layout": 5 }
+}
+```
+
+- `map`: the page has other wording on purpose; compare the style with the text inside this selector.
+- `skipText`: leave design texts that contain these words out.
+- `ignore`: hide these elements before measuring. HubSpot's cookie banner and chat are always hidden.
+- `tolerance`: `layout` (position, distance, box and image size) is 5px. Text styles are stricter: font size 0.6px, line height 1px, letter spacing 0.5px, radius 1px, weight exact, color 8 of 255 per channel (24 for text color read from a PDF).
+
+**Result:** `reports/design-<time>/report.md`, `report.html` and `results.json`, with numbered side-by-side pictures. FAIL = different from the design, BLOCKED = could not be measured, MANUAL = compare by eye. Exit code 0 = no FAIL, 1 = at least one FAIL, 2 = the script could not run. Position mistakes are measured from the text above, so one wrong margin is not repeated for the rest of the page.
+
+If no Chromium is found, set `CHROMIUM_PATH` to an installed Chrome.
+
 ## Visual review (after every run)
 
 Rule checks don't catch layout problems, so every run ends with a human (or Claude) reading the screenshots in `reports/<time>/screenshots/` and reporting visual issues separately from rule failures. Review at every width that was captured:
@@ -77,6 +137,7 @@ Each run writes `<meta name="qa-build" content="<commit>-<time>">` into every QA
 - `seed/`: Base Module section specs with expected results (`sections.js`), layout builder, seeding and republishing.
 - `tests/`: Playwright checks, grouped by README sandbox check number; `tests/lighthouse.js`: Lighthouse run and audit attribution.
 - `report.js`: report and README status block.
+- `design-qa.js`, `design/`: design QA (Figma and PDF readers, page measuring, comparison, report, self-test).
 
 ## Editor-only checks
 

@@ -170,6 +170,7 @@ FOOTER DECISIONS (approved)
 
 DESIGN TO HUBSPOT (approved 2026-11-27)
 - A new project or a design change (Figma link, PDF, screenshots or HTML) follows the project skill .claude/skills/design-to-hubspot/SKILL.md: ask for the design source and the HubSpot portal ID, extract and clean the values, get the token set approved, update theme settings, Header/Footer, modules (library first, then clone the Base Module), upload, compare screenshots with the design. Design assets go to the portal File Manager in <Client> Assets/Images and <Client> Assets/Videos (photos WebP, logos/icons SVG, transparency PNG, video MP4); news from a HubSpot blog, events as manual cards, one test form (see the skill "Defaults").
+- Design QA (2026-12-22): qa/design-qa.js compares a page with its Figma frame, PDF page or picture and writes a report (qa/README.md "Design QA"). Read only, no HubSpot token, no upload; it is separate from npm run qa. Self-test: npm run design:test in qa/. Client design links and exports stay in /Design/ (gitignored).
 
 COMPLETE THEME (decided 2026-12-10, replaces the MODULE LIBRARY rule for this copy)
 - This folder is a full copy of custom-boilerplate with every Phase 4 module installed in theme/modules: Hero, Media + Text, Cards Grid, Slider, Accordion, Form Section, Rich Text, CTA Banner, Divider (plus Base Module, Header, Header – Simple, Footer). The original custom-boilerplate folder is unchanged (minimal theme + library/).

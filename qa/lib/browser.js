@@ -15,6 +15,7 @@ const installedChromium = () => {
 };
 
 const chromiumPath = () => {
+  if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
   const own = playwright.chromium.executablePath();
   if (own && fs.existsSync(own)) return own;
   const exe = installedChromium();

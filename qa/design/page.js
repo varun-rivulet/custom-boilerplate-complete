@@ -1,0 +1,139 @@
+const HIDE = ['#hs-eu-cookie-confirmation', '#hs-banner-parent', '#hubspot-messages-iframe-container', '.hs-hub-badge', '#hs-web-interactives-top-anchor'];
+
+const collectInPage = ({ width }) => {
+  const visible = (el) => {
+    if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true, contentVisibilityAuto: false })) return false;
+    for (let p = el, i = 0; p && i < 4; p = p.parentElement, i++) { const r = p.getBoundingClientRect(); if (getComputedStyle(p).overflow !== 'visible' && (r.width <= 1 || r.height <= 1)) return false; }
+    return true;
+  };
+  const blockOf = (el) => { let p = el; while (p && ['inline', 'contents'].includes(getComputedStyle(p).display)) p = p.parentElement; return p || document.body; };
+  const groups = new Map();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (n.nodeType === 1) {
+      if (n.tagName === 'BR') { const g = groups.get(blockOf(n.parentElement)); if (g) g.chars.push({ c: ' ' }); }
+      const field = n.matches('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea') && visible(n);
+      const text = field && (/^(submit|button|reset)$/.test(n.type) ? n.value : n.placeholder);
+      if (text) groups.set(n, { el: n, field: true, chars: [...text].map((c) => ({ c })) });
+      continue;
+    }
+    const el = n.parentElement;
+    if (!el || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'TEXTAREA', 'OPTION'].includes(el.tagName) || el.closest('svg') || !n.data.trim() && !groups.has(blockOf(el))) continue;
+    if (!visible(el)) continue;
+    const block = blockOf(el);
+    if (!groups.has(block)) groups.set(block, { el: block, chars: [] });
+    for (let i = 0; i < n.data.length; i++) groups.get(block).chars.push({ c: n.data[i], n, i });
+  }
+  const list = [];
+  const broken = [];
+  groups.forEach((g) => {
+    const text = g.chars.map((c) => c.c).join('');
+    if (!text.trim()) return;
+    let r = g.el.getBoundingClientRect();
+    if (!g.field) {
+      const range = document.createRange();
+      const real = g.chars.filter((c) => c.n);
+      range.setStart(real[0].n, real[0].i);
+      range.setEnd(real[real.length - 1].n, real[real.length - 1].i + 1);
+      r = range.getBoundingClientRect();
+      for (const m of text.matchAll(/[\p{L}\p{N}]{4,}/gu)) {
+        const cs = g.chars.slice(m.index, m.index + m[0].length);
+        if (cs.some((c) => !c.n) || cs[0].n !== cs[cs.length - 1].n) continue;
+        range.setStart(cs[0].n, cs[0].i);
+        range.setEnd(cs[cs.length - 1].n, cs[cs.length - 1].i + 1);
+        const tops = [...range.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top));
+        if (new Set(tops).size > 1 && Math.max(...tops) - Math.min(...tops) > 4) broken.push(m[0]);
+      }
+    }
+    if (r.width < 1 || r.right <= 0 || r.left >= width) return;
+    list.push({ g, text, x: r.left, y: r.top + scrollY, w: r.width, h: r.height });
+  });
+  window.__dq = list;
+  const images = [...document.querySelectorAll('body *')].filter((el) => !el.closest('svg') && (/^(IMG|VIDEO)$/.test(el.tagName) || /url\(/.test(getComputedStyle(el).backgroundImage)) && visible(el)).map((el) => {
+    const r = el.getBoundingClientRect();
+    let radius = 0;
+    for (let p = el, i = 0; p && i < 3; p = p.parentElement, i++) { const q = p.getBoundingClientRect(); if (Math.abs(q.width - r.width) > 2 || Math.abs(q.height - r.height) > 2) break; radius = Math.max(radius, parseFloat(getComputedStyle(p).borderTopLeftRadius) || 0); }
+    return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height, radius, src: (el.currentSrc || el.src || 'background image').split('/').pop().split('?')[0].slice(0, 60), broken: el.tagName === 'IMG' && el.complete && el.naturalWidth === 0 };
+  }).filter((i) => i.w >= 24 && i.h >= 24 && i.x < width && i.x + i.w > 0);
+  const name = (el) => el.tagName.toLowerCase() + (el.classList.length ? `.${[...el.classList].slice(0, 2).join('.')}` : '');
+  const pageWidth = document.documentElement.scrollWidth;
+  const wide = pageWidth > innerWidth + 1 ? [...document.querySelectorAll('body *')].filter((el) => el.getBoundingClientRect().right > innerWidth + 1 && visible(el)).slice(0, 3).map(name) : [];
+  const headings = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(visible).map((h) => ({ level: Number(h.tagName[1]), text: h.textContent.trim().slice(0, 60) }));
+  const fonts = [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, ''));
+  const canvas = [document.body, document.documentElement].map((el) => getComputedStyle(el).backgroundColor).find((c) => !/, 0\)$/.test(c)) || 'rgb(255, 255, 255)';
+  return { blocks: list.map(({ text, x, y, w, h }) => ({ text, x, y, w, h })), images, broken: [...new Set(broken)], pageWidth, wide, headings, fonts, height: document.documentElement.scrollHeight, background: canvas };
+};
+
+const measureInPage = (requests) => requests.map(({ block, start, end }) => {
+  const { g } = window.__dq[block];
+  const cs = getComputedStyle(g.el);
+  const holders = (from) => {
+    const found = [];
+    for (let p = from; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      const border = ['Top', 'Right', 'Bottom', 'Left'].every((k) => parseFloat(s[`border${k}Width`]) > 0 && s[`border${k}Style`] !== 'none' && !/, 0\)$/.test(s[`border${k}Color`]));
+      if (!border && /, 0\)$/.test(s.backgroundColor) && s.backgroundImage === 'none') continue;
+      const r = p.getBoundingClientRect();
+      found.push({ x: r.left, y: r.top + scrollY, w: r.width, h: r.height, bg: s.backgroundColor, bgImage: s.backgroundImage !== 'none', radius: s.borderTopLeftRadius.endsWith('%') ? Math.min(r.width, r.height) * parseFloat(s.borderTopLeftRadius) / 100 : Math.min(parseFloat(s.borderTopLeftRadius) || 0, Math.min(r.width, r.height) / 2), borderWidth: border ? parseFloat(s.borderTopWidth) : 0, borderColor: border ? s.borderTopColor : null, name: p.tagName.toLowerCase() + (p.classList.length ? `.${p.classList[0]}` : '') });
+    }
+    return found;
+  };
+  const styleOf = (el, pseudo) => {
+    const s = getComputedStyle(el, pseudo);
+    return { size: parseFloat(s.fontSize), weight: Number(s.fontWeight), family: s.fontFamily, lineHeight: parseFloat(s.lineHeight) || null, letterSpacing: parseFloat(s.letterSpacing) || 0, color: s.color, transform: s.textTransform };
+  };
+  if (g.field) {
+    const r = g.el.getBoundingClientRect();
+    const button = /^(submit|button|reset)$/.test(g.el.type);
+    const style = styleOf(g.el, button ? undefined : '::placeholder');
+    const left = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
+    const right = r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+    const cy = g.el.tagName === 'TEXTAREA' ? r.top + scrollY + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop) + (style.lineHeight || style.size * 1.2) / 2 : r.top + scrollY + r.height / 2;
+    return { ...style, field: true, left, right, center: (left + right) / 2, lines: 1, firstCy: cy, lastCy: cy, top: r.top + scrollY, bottom: r.bottom + scrollY, boxes: holders(g.el) };
+  }
+  const chars = g.chars.slice(start, end).filter((c) => c.n);
+  const runs = [];
+  chars.forEach((c) => { const last = runs[runs.length - 1]; if (last && last.n === c.n && last.to === c.i) last.to++; else runs.push({ n: c.n, from: c.i, to: c.i + 1 }); });
+  const lines = [];
+  const range = document.createRange();
+  runs.forEach((run) => {
+    range.setStart(run.n, run.from);
+    range.setEnd(run.n, run.to);
+    [...range.getClientRects()].filter((r) => r.width > 0.5).forEach((r) => {
+      const cy = (r.top + r.bottom) / 2 + scrollY;
+      const line = lines.find((l) => Math.abs(l.cy - cy) < r.height * 0.4);
+      if (line) { line.left = Math.min(line.left, r.left); line.right = Math.max(line.right, r.right); } else lines.push({ cy, left: r.left, right: r.right, h: r.height });
+    });
+  });
+  if (!lines.length) return null;
+  lines.sort((a, b) => a.cy - b.cy);
+  const main = [...runs].sort((a, b) => (b.to - b.from) - (a.to - a.from))[0].n.parentElement;
+  const left = Math.min(...lines.map((l) => l.left));
+  const right = Math.max(...lines.map((l) => l.right));
+  return { ...styleOf(main), left, right, center: (left + right) / 2, lines: lines.length, firstCy: lines[0].cy, lastCy: lines[lines.length - 1].cy, top: lines[0].cy - lines[0].h / 2, bottom: lines[lines.length - 1].cy + lines[lines.length - 1].h / 2, boxes: holders(main) };
+});
+
+const findInPage = (selector) => { let el; try { el = document.querySelector(selector); } catch { return -1; } return el ? window.__dq.findIndex((b) => el === b.g.el || el.contains(b.g.el)) : -1; };
+
+const openPage = async (browser, { url, width, ignore = [], shot }) => {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().replace(/\?[^\s'"]*/g, '').slice(0, 200)); });
+  page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+  const res = await page.goto(url, { waitUntil: 'load', timeout: 60000 });
+  if (res && res.status() >= 400) { await page.close(); throw new Error(`the page answered ${res.status()}`); }
+  await page.addStyleTag({ content: `${[...HIDE, ...ignore].join(',')}{display:none!important}*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}html{scroll-behavior:auto!important}` });
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight && y < 40000; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
+    scrollTo(0, 0);
+    await document.fonts.ready;
+    await Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 5000); })));
+  });
+  await page.waitForTimeout(200);
+  const info = await page.evaluate(collectInPage, { width });
+  await page.screenshot({ path: shot, fullPage: true });
+  return { info, errors, measure: (requests) => page.evaluate(measureInPage, requests), find: (selector) => page.evaluate(findInPage, selector), close: () => page.close() };
+};
+
+module.exports = { openPage };

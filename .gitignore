@@ -8,6 +8,7 @@ qa/reports/
 qa/.cache/
 qa/.state/
 qa/.auth/
+/Design/
 
 Developer AI/
 Testing/
