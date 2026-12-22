@@ -95,7 +95,7 @@
       {% else %}
         {% set wrap_class = "section-content" %}
       {% endif %}
-      {% if is_boxed and has_image %}<div class="hero-image hero-image-{{ lay.image_position or 'center' }}"><img class="w-100 h-100 object-cover" src="{{ img_src }}" alt="{{ img.alt|escape_attr }}"{% if img_w %} width="{{ img_w }}"{% endif %}{% if img_h %} height="{{ img_h }}"{% endif %} loading="eager" fetchpriority="high"></div>{% endif %}
+      {% if is_boxed and has_image %}<div class="hero-image hero-image-{{ lay.image_position or 'center' }}"><img class="w-100 h-100 object-cover" src="{{ img_src }}" alt="{{ ((img.alt or "")|trim or ("" if ".svg" not in (img.src or "")|lower else img.src|split("?")|first|split("/")|last|replace(".svg","")|replace(".SVG","")|replace("%20"," ")|replace("-"," ")|replace("_"," ")|trim|capitalize))|escape_attr }}"{% if img_w %} width="{{ img_w }}"{% endif %}{% if img_h %} height="{{ img_h }}"{% endif %} loading="eager" fetchpriority="high"></div>{% endif %}
       {% if has_text or not is_boxed %}
       <div class="{{ wrap_class }}">
         {% if has_text %}
@@ -121,7 +121,7 @@
         {% endif %}
         {% if not is_boxed %}</div>{% endif %}
         {% endif %}
-        {% if has_image and not is_boxed %}<div class="split-media section-media img-radius"><img src="{{ img_src }}" alt="{{ img.alt|escape_attr }}"{% if img_w %} width="{{ img_w }}"{% endif %}{% if img_h %} height="{{ img_h }}"{% endif %} loading="eager" fetchpriority="high"></div>{% endif %}
+        {% if has_image and not is_boxed %}<div class="split-media section-media img-radius"><img src="{{ img_src }}" alt="{{ ((img.alt or "")|trim or ("" if ".svg" not in (img.src or "")|lower else img.src|split("?")|first|split("/")|last|replace(".svg","")|replace(".SVG","")|replace("%20"," ")|replace("-"," ")|replace("_"," ")|trim|capitalize))|escape_attr }}"{% if img_w %} width="{{ img_w }}"{% endif %}{% if img_h %} height="{{ img_h }}"{% endif %} loading="eager" fetchpriority="high"></div>{% endif %}
       </div>
       {% endif %}
     </div>

@@ -2,9 +2,44 @@
 
 ## Start a new project
 
-1. **Clone** the repo into a new folder for the client (one copy per client, no child themes): `git clone https://github.com/varun-rivulet/custom-boilerplate-complete.git <client-name>-website`.
-2. **Set up the tools:** run `npm install` in `qa/`, and create your own `.env` (git-ignored) with the HubSpot token (HUBSPOT_QA_TOKEN) for the client's dev portal. Never commit, print or share the token.
-3. **Start Claude Code** in the folder and give it the design (Figma link, PDF or screenshots) and the dev portal ID. It follows `.claude/skills/design-to-hubspot/SKILL.md` and the rules in `CLAUDE.md`: extract the design values, get the settings approved, update the theme settings, header and footer, then the modules (library first, then clone the Base Module).
+Do the steps in order. Commands are given for Windows (PowerShell) and Mac (Terminal); where there is one command, it is the same on both.
+
+**1. Install the tools (once per computer)**
+
+| Tool | Windows (PowerShell) | Mac (Terminal) |
+| --- | --- | --- |
+| Node.js 20 or newer (includes npm) | `winget install OpenJS.NodeJS.LTS` | `brew install node` (or download from nodejs.org) |
+| Git | `winget install Git.Git` | `brew install git` (or `xcode-select --install`) |
+| HubSpot CLI | `npm install -g @hubspot/cli` | `npm install -g @hubspot/cli` (add `sudo` only if you get a permission error) |
+
+Open a new terminal and check each one: `node -v`, `git --version`, `hs --version`.
+
+**2. Clone the repo** into a new folder for the client (one copy per client, no child themes):
+
+```
+git clone https://github.com/varun-rivulet/custom-boilerplate-complete.git <client-name>-website
+cd <client-name>-website
+```
+
+**3. Connect the HubSpot CLI to the client's dev portal.** Run `hs init` in the project folder and follow the prompts. Check it with `hs account list`. This creates `hubspot.config.yml`, which is git-ignored.
+
+**4. Add the service key token.** Create a HubSpot service key for the client's dev portal with the scopes `content`, `forms` and `files`, then create a file named `.env` in the project root (git-ignored) with one line:
+
+```
+SERVICE_KEY_TOKEN=<your token>
+```
+
+Create the empty file with `New-Item .env` (Windows) or `touch .env` (Mac). Never commit, print or share the token.
+
+**5. Install the QA tools** (Playwright and Lighthouse):
+
+| Windows (PowerShell) | Mac (Terminal) |
+| --- | --- |
+| `cd qa; npm install` | `cd qa && npm install` |
+
+Playwright uses an installed Chromium; if none is found, run `npx playwright install chromium`.
+
+**6. Start Claude Code** in the project folder and give it the design (Figma link, PDF or screenshots) and the dev portal ID. It follows `.claude/skills/design-to-hubspot/SKILL.md` and the rules in `CLAUDE.md`: extract the design values, get the settings approved, update the theme settings, header and footer, then the modules (library first, then clone the Base Module).
 
    Starter message to paste and fill in:
 
@@ -15,7 +50,8 @@
    Pages: <e.g. home and about>.
    Follow the design-to-hubspot skill.
    ```
-4. **Upload to the dev portal only**, with the portal ID on every command: `hs cms upload theme <client-name>-website --account=<portal ID>`. Never use the account name; `hs` silently falls back to the default account.
+
+**7. Upload to the dev portal only**, with the portal ID on every command: `hs cms upload theme <client-name>-website --account=<portal ID>`. Never use the account name; `hs` silently falls back to the default account.
 
 Read first: `CLAUDE.md` (project rules), `library/README.md` (ready-made modules) and `qa/README.md` (test harness). Keep client files (QA reports, briefs, style guides) out of the repo.
 
@@ -127,6 +163,8 @@ Header and Header – Simple are regular (non-global) modules inside global part
 
 Header menu style: Simple dropdown or Mega menu, both with 3 levels. Simple: level 2 in a dropdown that starts at the header's bottom edge, level 3 in a flyout beside its item (it opens to the left near the screen edge). Mega: top item → column heading → links in a full-width panel. On tablet and mobile (≤991.98px) all levels are nested accordions in the menu panel. Keep the desktop menu on one row: use short top-level labels (one or two words, about 4–6 items) and a wide, short logo (it is shown 150px wide). If the menu wraps to a second row, the items spread over the header height and the drop-downs no longer start exactly at the header's bottom edge. On small screens, Header – Simple shrinks the logo (down to 96px wide) so the logo and button stay on one row. The menu tree is rendered with HubL `menu()`. Optional header button: a link button (any of the 9 theme button styles) with an optional arrow. Colors come from Theme settings → Website header (menu link color; drop-down link color, link hover text and background, panel background and border; header background); the module itself only has the bottom border and sticky toggles. For HubSpot CTAs, see "HubSpot CTA buttons (opt-in add-on)". 
 
+No Mega menu in the design? Remove it with its fields and CSS (checklist: `.claude/skills/design-to-hubspot/SKILL.md`, step 5). The Simple dropdown stays.
+
 **Sticky header:** a toggle in the Style tab of Header and Header – Simple (default off). HubSpot wraps the header partial in its own `<div>`, so `position: sticky` on `.site-header` alone would only stick inside that wrapper. `layouts/base.html` therefore wraps the header block in `<div class="site-header-wrap">`; `js/main.js` adds `.is-sticky` to it (CSS: `position: sticky; top: 0; z-index: 100`) and sets `--site-header-height`, which `html` uses as `scroll-padding-top` so anchor links don't land under the header. While sticky, an open mobile menu scrolls inside the remaining screen height. The header stays in the page flow, so content never hides under it.
 
 **Header animations (the only animated part of the theme).** Menu links show a 2px bar that grows from the left on hover, focus, open parent and the active page (.25s). The Simple dropdown and the Mega panel fade in with an 8px slide down (.25s). With the Mega menu, the page behind fades to a dark overlay (a click on it closes the menu). On mobile (up to 991.98px) the menu is a full-width panel that slides in from the left (.35s) with the page scroll locked, and the menu icon crossfades to the close icon. All of it is switched off for visitors who prefer reduced motion. The CSS is in `css/main.css` (Website header section), the behaviour in `js/main.js`.
@@ -142,7 +180,7 @@ The site footer is the **Footer** module, a regular (non-global) module inside t
 - **Social links:** up to 8 (Facebook, Instagram, LinkedIn, X, YouTube, TikTok, Other). A link shows only when it has a URL. Screen readers hear the platform name ("Website" for Other).
 - **Bottom bar:** copyright text (rich text, full toolbar; type `{{ year }}` where the current year should appear, e.g. `© {{ year }} Company name.`) and up to 5 legal links.
 - **Accessibility labels:** there are no label fields. The code uses fixed names: "Footer" and "Legal" for the two navigation landmarks, and the logo's alt text (fallback "Home" when the logo is linked).
-- **Style tab:** spacing, same as the Base Module: "Padding" preset (Small / Medium / Large from Theme settings → Spacing → Section padding, default Medium) or "Custom spacing" (padding per breakpoint). Colors come from Theme settings → Website footer (text, links incl. social icons, link hover, description, copyright, background; default white on Dark; links, description and copyright follow the text color until changed).
+- **Style tab:** spacing, same as the Base Module: "Padding" preset (Small / Medium / Large from Theme settings → Spacing → Section padding; nothing is selected by default, so the theme default Medium applies until an editor picks one) or "Custom spacing" (padding per breakpoint). Colors come from Theme settings → Website footer (text, links incl. social icons, link hover, description, copyright, background; default white on Dark; links, description and copyright follow the text color until changed).
 - Placeholder links without a URL show only in the editor, never on the live page.
 
 ## HubSpot CTA buttons (opt-in add-on)

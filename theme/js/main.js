@@ -300,3 +300,43 @@ const initMediaText = (root = document) => {
 };
 
 initMediaText();
+
+const initBlogToc = (root = document) => {
+  root.querySelectorAll('[data-blog-post]').forEach((layout) => {
+    if (layout.dataset.blogTocInit === 'true') return;
+    layout.dataset.blogTocInit = 'true';
+    const toc = layout.querySelector('[data-blog-toc]');
+    const list = layout.querySelector('[data-blog-toc-list]');
+    const heads = [...layout.querySelectorAll('[data-blog-body] :is(h2, h3)')].filter((h) => h.textContent.trim());
+    if (!toc || !list || heads.length < 2) return;
+    const used = new Set();
+    heads.forEach((h) => {
+      let id = h.id || h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section';
+      let n = 2;
+      const base = id;
+      while (used.has(id) || (document.getElementById(id) && document.getElementById(id) !== h)) id = `${base}-${n++}`;
+      used.add(id);
+      h.id = id;
+      const li = document.createElement('li');
+      if (h.tagName === 'H3') li.className = 'is-sub';
+      const a = document.createElement('a');
+      a.href = `#${id}`;
+      a.textContent = h.textContent.trim();
+      li.append(a);
+      list.append(li);
+    });
+    toc.hidden = false;
+    layout.classList.add('has-toc');
+    if (!('IntersectionObserver' in window)) return;
+    const links = [...list.querySelectorAll('a')];
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((a) => a.classList.toggle('is-active', a.hash === `#${entry.target.id}`));
+      });
+    }, { rootMargin: '0px 0px -70% 0px' });
+    heads.forEach((h) => observer.observe(h));
+  });
+};
+
+initBlogToc();

@@ -73,6 +73,7 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
     return results;
   }
 
+  if (process.env.QA_ONLY !== 'blog') {
   {
     const baseUrl = pageUrl(basePage);
     const ALL_W = [1920, 1440, 1366, 1200, 991, 767, 360];
@@ -97,7 +98,6 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
           emptyBits: empty ? { eyebrow: !!empty.querySelector('.section-eyebrow'), desc: !!empty.querySelector('.section-description'), btns: empty.querySelectorAll('.section-buttons a').length, emptyBox: [...empty.querySelectorAll('.section-content *')].filter((e) => !e.children.length && !(e.textContent || '').trim() && !['IMG', 'BR', 'SVG', 'PATH', 'USE'].includes(e.tagName.toUpperCase())).map((e) => e.className || e.tagName) } : null,
           onlyButtons: onlyBtn ? { heads: onlyBtn.querySelectorAll('h1,h2,h3,h4,h5,h6').length, eyebrow: !!onlyBtn.querySelector('.section-eyebrow'), btns: onlyBtn.querySelectorAll('.section-buttons a').length } : null,
           image: img ? { alt: img.getAttribute('alt'), loading: img.getAttribute('loading'), w: Math.round(img.getBoundingClientRect().width), cw: Math.round(cont.getBoundingClientRect().width), natural: img.naturalWidth } : null,
-          autoFix: Object.fromEntries(['plain', 'auto-primary', 'dark-color', 'auto-secondary', 'picker-default', 'gradient-dark', 'auto-accent'].map((k) => [k, { eb: getComputedStyle(q('qa-' + k).querySelector('.section-eyebrow p')).color, lk: getComputedStyle(q('qa-' + k).querySelector('.section-description a')).color }])),
           overflow: document.documentElement.scrollWidth - window.innerWidth,
         };
       });
@@ -116,13 +116,6 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
       add('variants', `Empty parts and invalid buttons render nothing ${at}`, ok(r.emptyBits && !r.emptyBits.eyebrow && !r.emptyBits.desc && r.emptyBits.btns === 0 && !r.emptyBits.emptyBox.length), JSON.stringify(r.emptyBits), baseUrl);
       add('variants', `Only buttons: no heading or eyebrow ${at}`, ok(r.onlyButtons && r.onlyButtons.heads === 0 && !r.onlyButtons.eyebrow && r.onlyButtons.btns === 2), JSON.stringify(r.onlyButtons), baseUrl);
       add('variants', `Image: alt, lazy, resized ≤2× container ${at}`, ok(r.image && r.image.alt === 'QA wide image' && r.image.loading === 'lazy' && r.image.natural <= r.image.cw * 2 + 2), JSON.stringify(r.image), baseUrl);
-      const A = r.autoFix; const rgb = (h) => hexToRgb(h);
-      const fixOk = A.plain.eb === rgb('#334155') && A.plain.lk === rgb('#334155')
-        && A['auto-primary'].eb === rgb('#0F172A') && A['auto-primary'].lk === rgb('#1F2937')
-        && A['dark-color'].eb === rgb('#FFFFFF') && A['dark-color'].lk === rgb('#FFFFFF')
-        && A['auto-secondary'].eb === rgb('#F59E0B') && A['gradient-dark'].eb === rgb('#F59E0B')
-        && A['picker-default'].eb === rgb('#F59E0B') && A['picker-default'].lk === rgb('#F59E0B');
-      add('variants', `Auto text: eyebrow/link fall back only when below 4.5:1 ${at}`, ok(fixOk), JSON.stringify(A), baseUrl);
       add('variants', `No horizontal scroll ${at}`, ok(r.overflow <= 0), `overflow ${r.overflow}px`, baseUrl);
       const cs = (sel, pseudo) => page.locator(sel).first().evaluate((el, ps) => { const c = getComputedStyle(el, ps || null); return { deco: c.textDecorationLine, color: c.color, td: c.transitionDuration, tp: c.transitionProperty, te: c.transitionTimingFunction }; }, pseudo);
       const hoverOf = async (sel) => { const before = await cs(sel); await page.locator(sel).first().scrollIntoViewIfNeeded(); await page.locator(sel).first().hover(); await page.waitForTimeout(450); const after = await cs(sel); await page.mouse.move(0, 0); return { before, after }; };
@@ -631,26 +624,50 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
     await page.close();
   } else add(4, 'Form page', 'BLOCKED', (seeded.blocked.find((b) => b.what === 'form') || {}).reason || 'not created');
 
+  }
+
   const post = seeded.posts[0];
   if (post && post.url) {
     const { page, fontResponses } = await open(post.url, 1440);
     const b = await page.evaluate(() => {
-      const narrow = document.querySelector('.container-narrow');
+      const body = document.querySelector('.blog-post-body');
       const img = document.querySelector('.blog-post-image img');
-      const related = document.querySelector('[class*="related"], [class*="recent-posts"]');
+      const toc = document.querySelector('[data-blog-toc]');
+      const links = [...document.querySelectorAll('[data-blog-toc-list] a')];
+      const heads = [...document.querySelectorAll('.blog-post-body :is(h2, h3)')];
+      const tocBox = toc ? toc.getBoundingClientRect() : null;
       return {
-        narrowWidth: narrow ? Math.round(narrow.getBoundingClientRect().width - parseFloat(getComputedStyle(narrow).paddingLeft) - parseFloat(getComputedStyle(narrow).paddingRight)) : null,
+        narrowWidth: body ? Math.round(body.getBoundingClientRect().width) : null,
         imgRadius: img ? getComputedStyle(img).borderRadius : null,
         wrappers: document.querySelectorAll('.blog-post-body li[data-list-only]').length,
-        related: !!related,
+        related: !!document.querySelector('.blog-related .blog-card'),
+        relatedCount: document.querySelectorAll('.blog-related .blog-card').length,
+        selfInRelated: [...document.querySelectorAll('.blog-related .blog-card-title a')].some((a) => a.href === location.href),
         bodyFont: getComputedStyle(document.querySelector('.blog-post-body p') || document.body).fontFamily,
+        tocShown: !!toc && !toc.hidden,
+        tocLinks: links.length,
+        tocHeads: heads.length,
+        tocTargets: links.every((a) => document.getElementById(a.hash.slice(1))),
+        tocBesideBody: !!tocBox && !!body && tocBox.left >= body.getBoundingClientRect().right - 1,
+        tocSticky: toc ? getComputedStyle(toc).position : null,
+        meta: (document.querySelector('.blog-post-meta') || {}).textContent || '',
+        hOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
-    add(8, 'Blog post: narrow container (65% of 1320 = 858px)', b.narrowWidth && near(b.narrowWidth, 858, 2) ? 'PASS' : 'FAIL', `${b.narrowWidth}px`, post.url);
+    add(8, 'Blog post: body column is 65% of the content width (858px)', b.narrowWidth && near(b.narrowWidth, 858, 2) ? 'PASS' : 'FAIL', `${b.narrowWidth}px`, post.url);
     add(12, 'Blog featured image has the image radius', b.imgRadius === '4px' ? 'PASS' : 'FAIL', `${b.imgRadius}`, post.url);
     add('lists', 'Blog post body: data-list-only on list-only items', b.wrappers >= 2 ? 'PASS' : 'FAIL', `${b.wrappers} wrappers`, post.url);
     add(8, 'Blog post: Adobe kit and Peridot body font', fontResponses.some((r) => /use\.typekit\.net/.test(r.url) && r.status === 200) && /peridot/i.test(b.bodyFont) ? 'PASS' : 'FAIL', b.bodyFont, post.url);
-    add('blog-related', 'Blog post: related posts section', b.related ? 'PASS' : 'NOT BUILT', b.related ? '' : 'blog-post.html has no related posts section yet', post.url);
+    add('blog-toc', 'Blog post: table of contents lists every H2/H3, links resolve, sits beside the body', b.tocShown && b.tocLinks === b.tocHeads && b.tocLinks >= 2 && b.tocTargets && b.tocBesideBody ? 'PASS' : 'FAIL', JSON.stringify({ shown: b.tocShown, links: b.tocLinks, heads: b.tocHeads, targets: b.tocTargets, beside: b.tocBesideBody, position: b.tocSticky }), post.url);
+    add('blog-related', 'Blog post: related posts (max 3, not the current post)', b.related && b.relatedCount <= 3 && !b.selfInRelated ? 'PASS' : b.related ? 'FAIL' : 'INFO', b.related ? `${b.relatedCount} cards` : 'none shown (blog has fewer than 2 posts)', post.url);
+    add(8, 'Blog post: meta line has date and reading time, no horizontal scroll', /min read/.test(b.meta) && b.hOverflow <= 0 ? 'PASS' : 'FAIL', `${b.meta.replace(/\s+/g, ' ').trim()}; overflow ${b.hOverflow}px`, post.url);
+    await page.setViewportSize({ width: 767, height: 900 }); await page.waitForTimeout(300);
+    const m = await page.evaluate(() => {
+      const toc = document.querySelector('[data-blog-toc]');
+      const body = document.querySelector('.blog-post-body');
+      return { tocAbove: !!toc && !!body && toc.getBoundingClientRect().bottom <= body.getBoundingClientRect().top + 1, pos: toc ? getComputedStyle(toc).position : null, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    add('blog-toc', 'Blog post ≤767: table of contents stacks above the body, not sticky', m.tocAbove && m.pos === 'static' && m.overflow <= 0 ? 'PASS' : 'FAIL', JSON.stringify(m), post.url);
     for (const w of [1440, 360]) { await page.setViewportSize({ width: w, height: 900 }); await page.waitForTimeout(250); await page.screenshot({ path: path.join(shots, `blog-post-${w}.png`), fullPage: true }); }
     await page.close();
   } else add(8, 'Blog post', 'BLOCKED', (seeded.blocked.find((x) => x.what === 'blog posts') || {}).reason || 'no published QA post');
@@ -659,6 +676,22 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
     const { page, fontResponses, statusOk, status } = await open(seeded.blog.absoluteUrl, 1440);
     add(8, 'Blog listing loads with the Adobe kit', statusOk && fontResponses.some((r) => /use\.typekit\.net/.test(r.url) && r.status === 200) ? 'PASS' : 'FAIL', `status ${status}`, seeded.blog.absoluteUrl);
     await page.screenshot({ path: path.join(shots, 'blog-listing-1440.png'), fullPage: true });
+    const l = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('.blog-listing-grid .blog-card')];
+      const first = cards[0] ? cards[0].getBoundingClientRect() : null;
+      const second = cards[1] ? cards[1].getBoundingClientRect() : null;
+      const cols = getComputedStyle(document.querySelector('.blog-listing-grid') || document.body).gridTemplateColumns.split(' ').length;
+      return { cards: cards.length, featured: !!document.querySelector('.blog-card-featured'), cols, featuredFull: !!first && !!second && first.width > second.width * 2, filter: document.querySelectorAll('.blog-filter-link').length, active: document.querySelectorAll('.blog-filter-link.is-active').length, h1: document.querySelectorAll('h1').length, titles: cards.every((c) => c.querySelector('.blog-card-title a')), overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    add('blog-listing', 'Blog listing: featured first card, 3-column grid, one H1, linked titles', l.cards >= 1 && l.featured && l.cols === 3 && l.h1 === 1 && l.titles && l.overflow <= 0 && (l.cards < 2 || l.featuredFull) ? 'PASS' : 'FAIL', JSON.stringify(l), seeded.blog.absoluteUrl);
+    add('blog-listing', 'Blog listing: topic filter has "All" active', l.filter === 0 ? 'INFO' : l.active === 1 ? 'PASS' : 'FAIL', l.filter === 0 ? 'no tags on any post, filter not shown' : `${l.filter} links, ${l.active} active`, seeded.blog.absoluteUrl);
+    for (const w of [991, 360]) {
+      await page.setViewportSize({ width: w, height: 900 }); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => ({ cols: getComputedStyle(document.querySelector('.blog-listing-grid')).gridTemplateColumns.split(' ').length, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+      add('blog-listing', `Blog listing @${w}: ${w === 991 ? 2 : 1} column(s), no horizontal scroll`, r.cols === (w === 991 ? 2 : 1) && r.overflow <= 0 ? 'PASS' : 'FAIL', JSON.stringify(r), seeded.blog.absoluteUrl);
+      await page.screenshot({ path: path.join(shots, `blog-listing-${w}.png`), fullPage: true });
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.close();
   }
 

@@ -6,13 +6,18 @@
 {% extends "./layouts/base.html" %}
 
 {% block body %}
+{% from "./macros/blog-card.html" import blog_card %}
+{% set author = content.blog_post_author %}
+{% set read_min = ((content.post_body|striptags|wordcount) / 200)|round(0, 'ceil')|int %}
 <article class="blog-post section-pt-m section-pb-m">
-  <div class="container container-narrow">
+  <div class="container">
     <header class="blog-post-header">
+      {% if content.tag_list %}<a class="blog-post-tag section-eyebrow" href="{{ blog_tag_url(group.id, content.tag_list[0].slug) }}">{{ content.tag_list[0].name }}</a>{% endif %}
       <h1><span id="hs_cos_wrapper_name" class="hs_cos_wrapper hs_cos_wrapper_meta_field hs_cos_wrapper_type_text" data-hs-cos-general-type="meta_field" data-hs-cos-type="text">{{ content.name }}</span></h1>
       <p class="blog-post-meta m-0">
-        {% if content.blog_post_author %}<a href="{{ blog_author_url(group.id, content.blog_post_author.slug) }}">{{ content.blog_post_author.display_name }}</a> &middot; {% endif %}
+        {% if author %}<a href="{{ blog_author_url(group.id, author.slug) }}">{{ author.display_name }}</a> &middot; {% endif %}
         <time datetime="{{ content.publish_date|format_datetime('yyyy-MM-dd') }}">{{ content.publish_date|format_date('long') }}</time>
+        {% if read_min %} &middot; {{ read_min }} min read{% endif %}
       </p>
     </header>
     {% if content.featured_image %}
@@ -20,19 +25,50 @@
         <img class="w-100 object-cover" src="{{ resize_image_url(content.featured_image, 1200) }}" alt="{{ content.featured_image_alt_text }}" width="1200" height="675" loading="eager">
       </figure>
     {% endif %}
-    <div class="blog-post-body">
-      {{ content.post_body|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}
+    <div class="blog-post-layout" data-blog-post>
+      <nav class="blog-toc" aria-label="On this page" data-blog-toc hidden>
+        <p class="blog-toc-title h6">On this page</p>
+        <ol class="blog-toc-list list-reset" role="list" data-blog-toc-list></ol>
+      </nav>
+      <div class="blog-post-main">
+        <div class="blog-post-body" data-blog-body>
+          {{ content.post_body|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}
+        </div>
+        {% if content.tag_list|length > 1 %}
+          <ul class="blog-post-tags flex flex-wrap list-reset" role="list" aria-label="Tags">
+            {% for tag in content.tag_list %}
+              <li><a class="btn btn-secondary-outline" href="{{ blog_tag_url(group.id, tag.slug) }}">{{ tag.name }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if author %}
+          <aside class="blog-author flex" aria-label="About the author">
+            {% if author.avatar %}<img class="blog-author-avatar object-cover" src="{{ resize_image_url(author.avatar, 160) }}" alt="" width="80" height="80" loading="lazy">{% endif %}
+            <div class="blog-author-text">
+              <p class="blog-author-name m-0"><a href="{{ blog_author_url(group.id, author.slug) }}">{{ author.display_name }}</a></p>
+              {% if author.bio %}<p class="blog-author-bio m-0">{{ author.bio }}</p>{% endif %}
+            </div>
+          </aside>
+        {% endif %}
+        {% if group.allow_comments %}
+          {% module "blog_comments" path="@hubspot/blog_comments", label="Blog comments" %}
+        {% endif %}
+      </div>
     </div>
-    {% if content.tag_list %}
-      <ul class="blog-post-tags flex flex-wrap list-reset" role="list" aria-label="Tags">
-        {% for tag in content.tag_list %}
-          <li><a class="btn btn-secondary-outline" href="{{ blog_tag_url(group.id, tag.slug) }}">{{ tag.name }}</a></li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-    {% if group.allow_comments %}
-      {% module "blog_comments" path="@hubspot/blog_comments", label="Blog comments" %}
-    {% endif %}
   </div>
 </article>
+{% set related = [] %}
+{% for post in blog_recent_posts(group.id, 4) %}
+  {% if post.id != content.id and related|length < 3 %}{% do related.append(post) %}{% endif %}
+{% endfor %}
+{% if related %}
+<section class="blog-related section-pt-m section-pb-m">
+  <div class="container">
+    <h2 class="blog-related-title h3">Related posts</h2>
+    <ul class="blog-listing-grid grid list-reset" role="list">
+      {% for post in related %}{{ blog_card(post) }}{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
 {% endblock body %}

@@ -1,0 +1,21 @@
+<!--
+  templateType: none
+  isAvailableForNewContent: false
+-->
+{% macro blog_card(post, featured=false, eager=false) %}
+<li class="blog-card{% if featured %} blog-card-featured{% endif %} flex flex-column overflow-hidden">
+  {% if post.featured_image %}
+    <a class="blog-card-image" href="{{ post.absolute_url }}" tabindex="-1" aria-hidden="true">
+      <img class="w-100 object-cover" src="{{ resize_image_url(post.featured_image, 720 if not featured else 1200) }}" alt="" width="720" height="405" loading="{{ 'eager' if eager else 'lazy' }}">
+    </a>
+  {% endif %}
+  <div class="blog-card-body flex flex-column">
+    {% if post.tag_list %}<span class="blog-card-tag section-eyebrow m-0">{{ post.tag_list[0].name }}</span>{% endif %}
+    <h2 class="blog-card-title {{ 'h3' if featured else 'h5' }} m-0"><a href="{{ post.absolute_url }}">{{ post.name }}</a></h2>
+    <p class="blog-card-meta m-0">
+      {% if post.blog_post_author %}{{ post.blog_post_author.display_name }} &middot; {% endif %}<time datetime="{{ post.publish_date|format_datetime('yyyy-MM-dd') }}">{{ post.publish_date|format_date('long') }}</time>
+    </p>
+    {% if post.post_list_content %}<p class="blog-card-excerpt m-0">{{ post.post_list_content|striptags|truncate(260 if featured else 140) }}</p>{% endif %}
+  </div>
+</li>
+{% endmacro %}
