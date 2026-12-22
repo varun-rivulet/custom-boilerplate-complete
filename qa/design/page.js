@@ -14,6 +14,7 @@ const collectInPage = ({ width }) => {
     if (n.nodeType === 1) {
       if (n.tagName === 'BR') { const g = groups.get(blockOf(n.parentElement)); if (g) g.chars.push({ c: ' ' }); }
       const field = n.matches('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea') && visible(n);
+      if (n.tagName === 'SELECT' && visible(n) && n.selectedOptions[0]) groups.set(n, { el: n, field: true, chars: [...n.selectedOptions[0].text].map((c) => ({ c })) });
       const text = field && (/^(submit|button|reset)$/.test(n.type) ? n.value : n.placeholder);
       if (text) groups.set(n, { el: n, field: true, chars: [...text].map((c) => ({ c })) });
       continue;
@@ -50,11 +51,11 @@ const collectInPage = ({ width }) => {
     list.push({ g, text, x: r.left, y: r.top + scrollY, w: r.width, h: r.height });
   });
   window.__dq = list;
-  const images = [...document.querySelectorAll('body *')].filter((el) => !el.closest('svg') && (/^(IMG|VIDEO)$/.test(el.tagName) || /url\(/.test(getComputedStyle(el).backgroundImage)) && visible(el)).map((el) => {
+  const images = [...document.querySelectorAll('body *')].filter((el) => (el.tagName === 'svg' || !el.closest('svg')) && (/^(IMG|VIDEO|svg)$/.test(el.tagName) || /url\(/.test(getComputedStyle(el).backgroundImage)) && visible(el)).map((el) => {
     const r = el.getBoundingClientRect();
     let radius = 0;
     for (let p = el, i = 0; p && i < 3; p = p.parentElement, i++) { const q = p.getBoundingClientRect(); if (Math.abs(q.width - r.width) > 2 || Math.abs(q.height - r.height) > 2) break; radius = Math.max(radius, parseFloat(getComputedStyle(p).borderTopLeftRadius) || 0); }
-    return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height, radius, src: (el.currentSrc || el.src || 'background image').split('/').pop().split('?')[0].slice(0, 60), broken: el.tagName === 'IMG' && el.complete && el.naturalWidth === 0 };
+    return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height, radius, src: (el.currentSrc || (typeof el.src === 'string' && el.src) || (el.tagName === 'svg' ? 'svg' : 'background image')).split('/').pop().split('?')[0].slice(0, 60), broken: el.tagName === 'IMG' && el.complete && el.naturalWidth === 0 };
   }).filter((i) => i.w >= 24 && i.h >= 24 && i.x < width && i.x + i.w > 0);
   const name = (el) => el.tagName.toLowerCase() + (el.classList.length ? `.${[...el.classList].slice(0, 2).join('.')}` : '');
   const pageWidth = document.documentElement.scrollWidth;
@@ -81,12 +82,14 @@ const measureInPage = (requests) => requests.map(({ block, start, end }) => {
   };
   const styleOf = (el, pseudo) => {
     const s = getComputedStyle(el, pseudo);
-    return { size: parseFloat(s.fontSize), weight: Number(s.fontWeight), family: s.fontFamily, lineHeight: parseFloat(s.lineHeight) || null, letterSpacing: parseFloat(s.letterSpacing) || 0, color: s.color, transform: s.textTransform };
+    let alpha = pseudo ? parseFloat(s.opacity) : 1;
+    for (let p = el; p; p = p.parentElement) alpha *= parseFloat(getComputedStyle(p).opacity);
+    return { size: parseFloat(s.fontSize), weight: Number(s.fontWeight), family: s.fontFamily, lineHeight: parseFloat(s.lineHeight) || null, letterSpacing: parseFloat(s.letterSpacing) || 0, color: s.color, alpha, transform: s.textTransform };
   };
   if (g.field) {
     const r = g.el.getBoundingClientRect();
     const button = /^(submit|button|reset)$/.test(g.el.type);
-    const style = styleOf(g.el, button ? undefined : '::placeholder');
+    const style = styleOf(g.el, button || g.el.tagName === 'SELECT' ? undefined : '::placeholder');
     const left = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
     const right = r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
     const cy = g.el.tagName === 'TEXTAREA' ? r.top + scrollY + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop) + (style.lineHeight || style.size * 1.2) / 2 : r.top + scrollY + r.height / 2;

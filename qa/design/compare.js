@@ -1,4 +1,4 @@
-const { colorDiff, parseCssColor, normalize, similarity } = require('./util');
+const { colorDiff, blend, parseCssColor, normalize, similarity } = require('./util');
 
 const DEFAULT_TOLERANCE = { layout: 5, fontSize: 0.6, lineHeight: 1, letterSpacing: 0.5, radius: 1, border: 0.5, color: 8, colorMeasured: 24 };
 
@@ -80,13 +80,23 @@ const designBoxes = (boxes, background, tol) => {
   }).reverse();
 };
 
+const flat = (css, under) => { const c = parseCssColor(css); if (!c || c.alpha < 0.01) return null; return c.alpha > 0.99 ? c : under ? { hex: blend(c.hex, c.alpha, under), alpha: 1 } : c; };
+
 const pageBoxes = (boxes, background, tol) => {
   let under = background;
-  return [...boxes].reverse().map((b) => { const c = parseCssColor(b.bg); return { ...b, color: c && c.alpha > 0.01 ? c : null }; }).filter((b) => {
-    const same = !b.borderWidth && !b.bgImage && (!b.color || (b.color.alpha > 0.99 && under && colorDiff(b.color.hex, under) <= tol));
-    if (b.bgImage) under = null; else if (b.color) under = b.color.hex;
-    return !same;
-  }).reverse();
+  const kept = [];
+  [...boxes].reverse().forEach((b) => {
+    const color = flat(b.bg, under);
+    const line = b.borderColor && flat(b.borderColor, color && color.alpha > 0.99 ? color.hex : under);
+    const same = !b.borderWidth && !b.bgImage && (!color || (color.alpha > 0.99 && under && colorDiff(color.hex, under) <= tol));
+    if (b.bgImage || (color && color.alpha <= 0.99)) under = null; else if (color) under = color.hex;
+    if (same) return;
+    const box = { ...b, color, line };
+    const last = kept[kept.length - 1];
+    if (last && !last.borderWidth && ['x', 'y', 'w', 'h'].every((k) => Math.abs(last[k] - b[k]) <= 2)) kept[kept.length - 1] = { ...box, bgImage: b.bgImage || (last.bgImage && !(color && color.alpha > 0.99)), color: color || last.color };
+    else kept.push(box);
+  });
+  return { boxes: kept.reverse(), under };
 };
 
 const above = (pairs) => (p, sameColumn = true) => {
@@ -139,10 +149,12 @@ const compareFrame = ({ design, pairs, missing, extra, info, tolerance }) => {
       else { const k = `Font: design ${t.family}, page ${firstFamily(g.family)}`; wrongFonts.set(k, [...(wrongFonts.get(k) || []), label]); }
     } else unknown.family++;
     if (!fonts.has(famKey(firstFamily(g.family)))) unloaded.add(firstFamily(g.family));
-    if (t.lineHeight && g.lineHeight && (g.lines > 1 || (t.lines || 1) > 1 || !measured)) check(Math.abs(g.lineHeight - t.lineHeight) <= tol.lineHeight, 'line height', vs('Line height', round(t.lineHeight), round(g.lineHeight)));
+    if (t.lineHeight && g.lineHeight && !(t.autoLineHeight && g.lines === 1 && (t.lines || 1) === 1) && (g.lines > 1 || (t.lines || 1) > 1 || !measured)) check(Math.abs(g.lineHeight - t.lineHeight) <= tol.lineHeight, 'line height', vs('Line height', round(t.lineHeight), round(g.lineHeight)));
     if (t.letterSpacing !== null) check(Math.abs(g.letterSpacing - t.letterSpacing) <= tol.letterSpacing, 'letter spacing', vs('Letter spacing', round(t.letterSpacing), round(g.letterSpacing)));
-    const color = parseCssColor(g.color);
-    if (t.color && color && color.alpha > 0.99) check(colorDiff(t.color, color.hex) <= colorTol, 'text color', `Text color: design ${t.color}, page ${color.hex}${note}`); else unknown.color++;
+    const behind = pageBoxes(g.boxes, pageBg, tol.color);
+    const raw = parseCssColor(g.color);
+    const color = raw && (raw.alpha * g.alpha > 0.99 ? raw : behind.under ? { hex: blend(raw.hex, raw.alpha * g.alpha, behind.under), alpha: 1 } : null);
+    if (t.color && color) check(colorDiff(t.color, color.hex) <= colorTol, 'text color', `Text color: design ${t.color}, page ${color.hex}${note}`); else unknown.color++;
     if (t.bg && p.pageBg) check(colorDiff(t.bg, p.pageBg) <= tol.color, 'background', `Background behind the text: design ${t.bg}, page ${p.pageBg}${note}`);
 
     if (t.lines && p.kind === 'same') check(g.lines === t.lines, 'wrapping', measured ? (g.lines === 1 ? 'Line breaks match' : 'This line of the design is split over two lines on the page') : `Lines: design ${t.lines}, page ${g.lines}`);
@@ -166,7 +178,7 @@ const compareFrame = ({ design, pairs, missing, extra, info, tolerance }) => {
 
     if (design.source !== 'figma') return;
     const wanted = designBoxes(t.boxes, design.background, tol.color);
-    const found = pageBoxes(g.boxes, pageBg, tol.color);
+    const found = behind.boxes;
     const free = new Set(found);
     wanted.forEach((b) => {
       const h = [...free].map((c) => ({ c, cost: Math.abs(c.w - b.w) + Math.abs(c.h - b.h) })).filter((o) => o.cost <= Math.max(60, (b.w + b.h) * 0.5)).sort((x, y) => x.cost - y.cost).map((o) => o.c)[0];
@@ -185,6 +197,7 @@ const compareFrame = ({ design, pairs, missing, extra, info, tolerance }) => {
       const item = `Box "${short(b.name)}" around ${label}`;
       const boxAt = { design: b, page: h || null };
       const boxCheck = (ok, area, detail) => add(ok ? 'PASS' : 'FAIL', area, item, detail, boxAt);
+      if (!h && b.fill && !isSolid(b.fill)) { add('MANUAL', 'background', item, 'Image, gradient or see-through background: compare by eye', boxAt); return; }
       if (!h) { boxCheck(false, 'background', `The design has a background or border here (${b.fill && b.fill.hex ? b.fill.hex : b.fill ? 'image or gradient' : 'border'}), the page has none of that size`); return; }
       boxCheck(Math.abs(h.w - b.w) <= tol.layout, 'box size', vs('Width', round(b.w), round(h.w)));
       boxCheck(Math.abs(h.h - b.h) <= tol.layout, 'box size', vs('Height', round(b.h), round(h.h)));
@@ -193,7 +206,7 @@ const compareFrame = ({ design, pairs, missing, extra, info, tolerance }) => {
       else if (!b.fill) boxCheck(!h.color && !h.bgImage, 'background', `Background: design none, page ${h.bgImage ? 'image or gradient' : h.color ? h.color.hex : 'none'}`);
       else add('MANUAL', 'background', item, 'Image, gradient or see-through background: compare by eye', boxAt);
       if (b.strokeWidth !== null) boxCheck(Math.abs(h.borderWidth - b.strokeWidth) <= tol.border, 'border', vs('Border', b.strokeWidth, h.borderWidth));
-      if (b.stroke && b.stroke.hex && h.borderColor) boxCheck(colorDiff(parseCssColor(h.borderColor).hex, b.stroke.hex) <= tol.color, 'border', `Border color: design ${b.stroke.hex}, page ${parseCssColor(h.borderColor).hex}`);
+      if (b.stroke && b.stroke.hex && h.line) boxCheck(colorDiff(h.line.hex, b.stroke.hex) <= tol.color, 'border', `Border color: design ${b.stroke.hex}, page ${h.line.hex}`);
     }
   });
 
@@ -212,6 +225,7 @@ const compareFrame = ({ design, pairs, missing, extra, info, tolerance }) => {
     if (d.radius !== null) add(Math.abs(Math.min(c.i.radius, Math.min(c.i.w, c.i.h) / 2) - Math.min(d.radius, Math.min(d.w, d.h) / 2)) <= tol.radius ? 'PASS' : 'FAIL', 'image', label, `Corner radius: design ${round(d.radius)}px, page ${round(c.i.radius)}px`, at);
   });
 
+  if (design.repeated) add('INFO', 'text', 'Repeated layers', `${design.repeated} text(s) lie exactly on top of an identical text in the design and were counted once`);
   if (measured && design.texts.length) add('MANUAL', 'image', 'Images, cards and buttons', 'A PDF does not give their exact size: compare them by eye in the side-by-side pictures');
   wrongFonts.forEach((list, k) => add('FAIL', 'font family', `${list.length} text(s)`, `${k}. Texts: ${list.slice(0, 6).join(', ')}${list.length > 6 ? ', ...' : ''}`));
   if (unloaded.size) add('INFO', 'font family', 'Fonts', `Not loaded as a web font on the page: ${[...unloaded].join(', ')}. Check that visitors see the right font.`);

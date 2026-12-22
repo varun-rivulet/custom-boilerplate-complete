@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { REPO_ROOT, CACHE_DIR } = require('../config');
-const { DesignError, rgbToHex } = require('./util');
+const { DesignError, rgbToHex, blend } = require('./util');
 
 const API = 'https://api.figma.com';
 
@@ -91,14 +91,44 @@ const textItem = (node, box, opacity) => {
   const fixed = !style.textAutoResize || style.textAutoResize === 'NONE' || style.textAutoResize === 'TRUNCATE';
   const item = {
     id: node.id, text: applyCase(node.characters, style.textCase), ...box, align: style.textAlignHorizontal || 'LEFT',
-    size: style.fontSize, weight: style.fontWeight, family: style.fontFamily, lineHeight: lh, letterSpacing: style.letterSpacing || 0,
-    color: paint && paint.type === 'SOLID' && paint.alpha > 0.99 ? paint.hex : null, lines, firstCy: box.y + lh / 2, lastCy: box.y + box.h - lh / 2, boxes: [],
+    size: style.fontSize, weight: style.fontWeight, family: style.fontFamily, lineHeight: lh, autoLineHeight: style.lineHeightUnit === 'INTRINSIC_%' || !style.lineHeightPx, letterSpacing: style.letterSpacing || 0,
+    paint, lines, firstCy: box.y + lh / 2, lastCy: box.y + box.h - lh / 2, boxes: [],
   };
   if (!fixed) return item;
   if (style.textAlignVertical === 'CENTER' && lines === 1) return { ...item, lines: null, firstCy: box.y + box.h / 2, lastCy: box.y + box.h / 2 };
   if (style.textAlignVertical === 'BOTTOM') return { ...item, lines: null, firstCy: null };
   if (style.textAlignVertical === 'CENTER') return { ...item, lines: null, firstCy: null, lastCy: null };
   return { ...item, lines: null, lastCy: null };
+};
+
+const intersect = (a, b) => { const x = Math.max(a.x, b.x); const y = Math.max(a.y, b.y); return { x, y, w: Math.min(a.x + a.w, b.x + b.w) - x, h: Math.min(a.y + a.h, b.y + b.h) - y }; };
+const contains = (s, b) => s.x <= b.x + 2 && s.y <= b.y + 2 && s.x + s.w >= b.x + b.w - 2 && s.y + s.h >= b.y + b.h - 2;
+const sameBox = (a, b, tol = 2) => ['x', 'y', 'w', 'h'].every((k) => Math.abs(a[k] - b[k]) <= tol);
+const opaque = (fill) => !!fill && fill.type === 'SOLID' && fill.alpha > 0.99 && !fill.image;
+const area = (b) => b.w * b.h;
+
+const boxesOf = (text, shapes, background) => {
+  const around = shapes.filter((s) => !s.soft && contains(s, text) && (s.z < text.z || !opaque(s.fill)));
+  const groups = [];
+  around.sort((a, b) => area(a) - area(b) || b.z - a.z).forEach((s) => {
+    const g = groups.find((l) => sameBox(l[0], s));
+    if (g) g.push(s); else groups.push([s]);
+  });
+  const boxes = groups.map((g) => {
+    const layers = g.sort((a, b) => b.z - a.z);
+    const painted = layers.filter((l) => l.fill);
+    const line = layers.find((l) => l.stroke);
+    const fill = !painted.length || opaque(painted[0].fill) || painted.length === 1 ? (painted[0] || { fill: null }).fill : { type: 'MIXED' };
+    return { ...(painted[0] || layers[0]), fill, stroke: line ? line.stroke : null, strokeWidth: line ? line.strokeWidth : layers.some((l) => l.strokeWidth === null) ? null : 0 };
+  });
+  let under = background;
+  for (let i = boxes.length - 1; i >= 0; i--) {
+    const b = boxes[i];
+    if (b.stroke && b.stroke.type === 'SOLID' && b.stroke.alpha <= 0.99) b.stroke = under ? { ...b.stroke, hex: blend(b.stroke.hex, b.stroke.alpha, under), alpha: 1 } : { type: 'MIXED' };
+    if (b.fill && b.fill.type === 'SOLID' && !b.fill.image && b.fill.alpha <= 0.99 && under) b.fill = { ...b.fill, hex: blend(b.fill.hex, b.fill.alpha, under), alpha: 1 };
+    if (b.fill) under = opaque(b.fill) ? b.fill.hex : null;
+  }
+  return { boxes, under };
 };
 
 const parseFigma = (json) => {
@@ -108,34 +138,46 @@ const parseFigma = (json) => {
   const texts = [];
   const images = [];
   const shapes = [];
-  const walk = (node, opacity) => {
+  let z = 0;
+  const walk = (node, opacity, clip) => {
     if (node.visible === false) return;
     const op = opacity * (node.opacity === undefined ? 1 : node.opacity);
     if (op < 0.01) return;
+    z++;
     const b = node.absoluteBoundingBox;
-    const box = b && { x: b.x - o.x, y: b.y - o.y, w: b.width, h: b.height };
-    const inside = box && box.x < o.width && box.x + box.w > 0 && box.y < o.height && box.y + box.h > 0;
+    const full = b && { x: b.x - o.x, y: b.y - o.y, w: b.width, h: b.height };
+    const box = full && intersect(full, clip);
+    const inside = box && box.w > 0 && box.h > 0;
     if (node.type === 'TEXT') {
-      if (inside && node.characters && node.characters.trim()) {
-        const item = textItem(node, box, op);
-        item.boxes = [...shapes].reverse().filter((s) => s.x <= box.x + 2 && s.y <= box.y + 2 && s.x + s.w >= box.x + box.w - 2 && s.y + s.h >= box.y + box.h - 2);
-        texts.push(item);
-      }
+      if (inside && box.h >= full.h / 2 && node.characters && node.characters.trim()) texts.push({ ...textItem(node, full, op), z });
       return;
     }
     if (inside && node !== root && !['GROUP', 'LINE', 'VECTOR', 'BOOLEAN_OPERATION', 'STAR', 'REGULAR_POLYGON'].includes(node.type)) {
       const fill = paintOf(node.fills, op);
-      const stroke = node.strokeWeight > 0 && !node.individualStrokeWeights ? paintOf(node.strokes, op) : null;
+      const stroke = node.strokeWeight > 0 ? paintOf(node.strokes, op) : null;
       const radius = node.type === 'ELLIPSE' ? Math.min(box.w, box.h) / 2 : node.cornerRadius !== undefined ? node.cornerRadius : node.rectangleCornerRadii ? null : 0;
-      const shape = { id: node.id, name: node.name, ...box, fill, stroke, strokeWidth: node.individualStrokeWeights ? null : stroke ? node.strokeWeight : 0, radius };
+      const soft = node.type === 'ELLIPSE' || (node.effects || []).some((e) => e.type === 'LAYER_BLUR' && e.visible !== false);
+      const shape = { id: node.id, name: node.name, ...box, z, soft, fill, stroke, strokeWidth: node.individualStrokeWeights ? null : stroke ? node.strokeWeight : 0, radius };
       if (fill || stroke) shapes.push(shape);
       if (fill && fill.image && box.w >= 24 && box.h >= 24) images.push(shape);
     }
-    (node.children || []).forEach((c) => walk(c, op));
+    let inner = node.clipsContent && box ? box : clip;
+    (node.children || []).forEach((c) => {
+      if (!c.isMask) { walk(c, op, inner); return; }
+      const m = c.absoluteBoundingBox;
+      if (c.visible !== false && m) inner = intersect({ x: m.x - o.x, y: m.y - o.y, w: m.width, h: m.height }, inner);
+    });
   };
-  walk(root, 1);
+  walk(root, 1, { x: 0, y: 0, w: o.width, h: o.height });
   const rootFill = paintOf(root.fills || root.background, 1);
-  return { source: 'figma', width: o.width, height: o.height, background: rootFill && rootFill.type === 'SOLID' && rootFill.alpha > 0.99 ? rootFill.hex : '#FFFFFF', texts, images };
+  const background = opaque(rootFill) ? rootFill.hex : '#FFFFFF';
+  const last = (list, same) => list.filter((a, i) => !list.slice(i + 1).some((b) => same(a, b)));
+  const kept = last(texts, (a, b) => a.text === b.text && sameBox(a, b)).map(({ paint, ...t }) => {
+    const { boxes, under } = boxesOf(t, shapes, background);
+    const color = !paint || paint.type !== 'SOLID' ? null : paint.alpha > 0.99 ? paint.hex : under ? blend(paint.hex, paint.alpha, under) : null;
+    return { ...t, boxes, color };
+  });
+  return { source: 'figma', width: o.width, height: o.height, background, repeated: texts.length - kept.length, texts: kept, images: last(images, sameBox) };
 };
 
 module.exports = { parseFigmaUrl, fetchFigma, parseFigma };

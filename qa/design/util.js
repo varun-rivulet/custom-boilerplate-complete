@@ -4,6 +4,8 @@ const rgbToHex = (rgb) => `#${rgb.map((v) => v.toString(16).padStart(2, '0')).jo
 const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const colorDiff = (a, b) => Math.max(...hexToRgb(a).map((v, i) => Math.abs(v - hexToRgb(b)[i])));
 
+const blend = (hex, alpha, under) => rgbToHex(hexToRgb(hex).map((v, i) => Math.round(v * alpha + hexToRgb(under)[i] * (1 - alpha))));
+
 const parseCssColor = (css) => {
   const n = (String(css).match(/^rgba?\(([^)]+)\)/) || [])[1];
   if (!n) return null;
@@ -41,4 +43,4 @@ const similarity = (a, b) => {
 
 const safeUrl = (url) => { try { const u = new URL(url); return u.protocol === 'file:' ? u.pathname.split('/').pop() : u.origin + u.pathname; } catch { return String(url).split('?')[0]; } };
 
-module.exports = { DesignError, rgbToHex, colorDiff, parseCssColor, normalize, similarity, safeUrl };
+module.exports = { DesignError, rgbToHex, colorDiff, blend, parseCssColor, normalize, similarity, safeUrl };

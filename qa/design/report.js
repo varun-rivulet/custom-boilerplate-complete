@@ -8,6 +8,16 @@ const cell = (s) => String(s || '').replace(/\|/g, '\\|').replace(/\s+/g, ' ');
 const count = (rows) => rows.reduce((a, r) => ({ ...a, [r.status]: (a[r.status] || 0) + 1 }), {});
 const countText = (rows) => ORDER.filter((s) => count(rows)[s]).map((s) => `${s} ${count(rows)[s]}`).join(', ');
 
+const groupFails = (rows) => {
+  const groups = new Map();
+  rows.filter((r) => r.status === 'FAIL').forEach((r) => {
+    const gap = r.area === 'vertical spacing' && r.detail.match(/\(([+-][\d.]+)\)$/);
+    const key = `${r.area}: ${gap ? `the gap above is about ${Math.abs(Math.round(gap[1]))}px too ${gap[1] > 0 ? 'large' : 'small'}` : r.detail.replace(/^(Different text on the page|Design text not found on the page).*/, '$1')}`;
+    groups.set(key, [...(groups.get(key) || []), r.item]);
+  });
+  return [...groups].filter(([, items]) => items.length > 1).sort((a, b) => b[1].length - a[1].length).slice(0, 10).map(([key, items]) => `${key} (${items.length} places, for example ${items[0]})`);
+};
+
 const numbered = (frame) => {
   let n = 0;
   const marks = new Map();
@@ -51,8 +61,8 @@ const writeReport = async ({ browser, pages, meta, outDir }) => {
       await sheet.close();
       fs.unlinkSync(tmp);
     }
-    md.push('', `## ${title}`, '', `Page: ${p.url}. Result: ${countText(f.rows)}.`, '', ...(files.length ? [`Side by side (numbers match the table): ${files.map((n) => `[${n}](${n})`).join(', ')}`, ''] : [`Screenshot: [${f.pageImage}](${f.pageImage})`, '']), ...(open.length ? ['| No. | Status | What | Item | Detail |', '|---|---|---|---|---|', ...open.map((r) => `| ${r.mark || ''} | ${r.status} | ${r.area} | ${cell(r.item)} | ${cell(r.detail)} |`)] : ['No differences.']));
-    web.push(`<h2>${html(title)}</h2><p>${html(p.url)}<br>${html(countText(f.rows))}</p>`, f.source ? sheetHtml(f, marks, 0.45) : `<p><a href="${html(f.pageImage)}">Screenshot</a></p>`, `<table><tr><th>No.</th><th>Status</th><th>What</th><th>Item</th><th>Detail</th></tr>${shown.map((r) => `<tr><td>${r.mark || ''}</td><td class="${r.status}">${r.status}</td><td>${html(r.area)}</td><td>${html(r.item)}</td><td>${html(r.detail)}</td></tr>`).join('')}</table>`);
+    md.push('', `## ${title}`, '', `Page: ${p.url}. Result: ${countText(f.rows)}.`, '', ...(files.length ? [`Side by side (numbers match the table): ${files.map((n) => `[${n}](${n})`).join(', ')}`, ''] : [`Screenshot: [${f.pageImage}](${f.pageImage})`, '']), ...(groupFails(f.rows).length ? ['Fix first:', '', ...groupFails(f.rows).map((g) => `- ${g}`), ''] : []), ...(open.length ? ['| No. | Status | What | Item | Detail |', '|---|---|---|---|---|', ...open.map((r) => `| ${r.mark || ''} | ${r.status} | ${r.area} | ${cell(r.item)} | ${cell(r.detail)} |`)] : ['No differences.']));
+    web.push(`<h2>${html(title)}</h2><p>${html(p.url)}<br>${html(countText(f.rows))}</p>`, f.source ? sheetHtml(f, marks, 0.45) : `<p><a href="${html(f.pageImage)}">Screenshot</a></p>`, `${groupFails(f.rows).length ? `<p>Fix first:</p><ul>${groupFails(f.rows).map((g) => `<li>${html(g)}</li>`).join('')}</ul>` : ''}<table><tr><th>No.</th><th>Status</th><th>What</th><th>Item</th><th>Detail</th></tr>${shown.map((r) => `<tr><td>${r.mark || ''}</td><td class="${r.status}">${r.status}</td><td>${html(r.area)}</td><td>${html(r.item)}</td><td>${html(r.detail)}</td></tr>`).join('')}</table>`);
   }
   md.push('', '## Always check by hand', '', '- Open every drop-down menu at 1366 and 1024: it must stay inside the window.', '- Keyboard focus is visible on links, buttons and fields.', '- Hover colors, icons and logos, image crops.', '- Overlapping blocks at 767 and 600.');
   fs.writeFileSync(path.join(outDir, 'report.md'), `${md.join('\n')}\n`);

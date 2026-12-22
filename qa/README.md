@@ -64,7 +64,9 @@ Every page is also opened at 1920, 1440, 1366, 1024, 767, 600 and 390 for a scre
 **Figma access** (one of two ways):
 
 1. `FIGMA_TOKEN=...` in `.env` (a Figma personal access token that can only read file content). The answer is kept in `.cache/figma`, because View and Collab seats get very few requests a month; add `--refresh` after a design change.
-2. `"figmaJson": "home.json"` in the config (or `--figma-json=`): the frame saved in the format of the Figma REST API. In a Figma plugin this is `node.exportAsync({ format: "JSON_REST_V1" })`. Add `"image": "home.png"` to see the design in the side-by-side pictures.
+2. `"figmaJson": "home.json"` in the config (or `--figma-json=`): the frame in the JSON format of the Figma REST API. The Figma Unlimited MCP server makes this file with `export_design` (use its `design.json`). Add `"image": "home.png"` to see the design in the side-by-side pictures; any scale works.
+
+Layers in the design that lie exactly on top of an identical layer count once; hidden, clipped and masked parts are left out; see-through colors are mixed with the solid color behind them. If nothing solid is behind them, the color is BLOCKED.
 
 **PDF:** the PDF page is scaled to `width`. Give the width the design was made for, or every size will be wrong. Outlined text cannot be read and is reported as BLOCKED.
 
@@ -94,7 +96,7 @@ Every page is also opened at 1920, 1440, 1366, 1024, 767, 600 and 390 for a scre
 - `ignore`: hide these elements before measuring. HubSpot's cookie banner and chat are always hidden.
 - `tolerance`: `layout` (position, distance, box and image size) is 5px. Text styles are stricter: font size 0.6px, line height 1px, letter spacing 0.5px, radius 1px, weight exact, color 8 of 255 per channel (24 for text color read from a PDF).
 
-**Result:** `reports/design-<time>/report.md`, `report.html` and `results.json`, with numbered side-by-side pictures. FAIL = different from the design, BLOCKED = could not be measured, MANUAL = compare by eye. Exit code 0 = no FAIL, 1 = at least one FAIL, 2 = the script could not run. Position mistakes are measured from the text above, so one wrong margin is not repeated for the rest of the page.
+**Result:** `reports/design-<time>/report.md`, `report.html` and `results.json`, with numbered side-by-side pictures. "Fix first" at the top of each page groups the same difference (for example one wrong gap in every form row). FAIL = different from the design, BLOCKED = could not be measured, MANUAL = compare by eye. Exit code 0 = no FAIL, 1 = at least one FAIL, 2 = the script could not run. Position mistakes are measured from the text above, so one wrong margin is not repeated for the rest of the page.
 
 If no Chromium is found, set `CHROMIUM_PATH` to an installed Chrome.
 

@@ -6,7 +6,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { launch } = require('../lib/browser');
 const { runDesignQa } = require('./run');
-const { parseFigmaUrl } = require('./figma');
+const { parseFigmaUrl, parseFigma } = require('./figma');
 const { fontInfo } = require('./pdf');
 
 const GOOD = path.join(__dirname, 'fixtures', 'page.html');
@@ -87,6 +87,25 @@ test('Figma only: missing and extra backgrounds', async () => {
   assert.deepStrictEqual(await one('no-card', '.card:last-child{background:none;border-color:transparent}'), ['Box "Card" around "Checks": The design has a background or border here (#FFFFFF), the page has none of that size']);
   assert.deepStrictEqual(await one('wrong-font', '.card h3{font-family:Georgia,serif}'), ['3 text(s): Font: design Arial, page Georgia. Texts: "Themes", "Pages", "Checks"']);
   assert.deepStrictEqual(await one('extra-box', '.cards h2{background:#FDE68A}'), ['Box h2 around "What we do": The page has a background or border here (#FDE68A), the design has none']);
+});
+
+test('Figma: repeated, clipped, masked and see-through layers', () => {
+  const at = (x, y, width, height) => ({ absoluteBoundingBox: { x: x + 50, y: y - 900, width, height } });
+  const paint = (v, opacity = 1) => [{ type: 'SOLID', opacity, color: { r: v, g: v, b: v, a: 1 } }];
+  const text = (id, characters, box, extra = {}) => ({ id, name: id, type: 'TEXT', characters, ...box, fills: paint(1), style: { fontFamily: 'Inter', fontWeight: 400, fontSize: 16, lineHeightPx: 19.4, lineHeightUnit: 'INTRINSIC_%', textAutoResize: 'WIDTH_AND_HEIGHT', textAlignHorizontal: 'LEFT', textAlignVertical: 'TOP' }, ...extra });
+  const rect = (id, box, extra) => ({ id, name: id, type: 'RECTANGLE', ...box, strokeWeight: 1, ...extra });
+  const d = parseFigma({ document: { id: 'r', name: 'r', type: 'FRAME', ...at(0, 0, 1000, 800), fills: paint(0), children: [
+    text('a', 'Menu', at(10, 10, 40, 19)), text('b', 'Menu', at(10, 10, 40, 19)),
+    { id: 'c', name: 'c', type: 'FRAME', clipsContent: true, fills: [], ...at(0, 100, 1000, 100), children: [text('d', 'Cut off', at(10, 250, 60, 19))] },
+    text('e', 'Your email', at(20, 310, 80, 19), { opacity: 0.5 }),
+    rect('f', at(10, 300, 300, 40), { opacity: 0.2, fills: paint(1, 0), strokes: paint(1) }),
+    { id: 'g', name: 'g', type: 'GROUP', ...at(0, 400, 1200, 300), children: [rect('m', at(100, 400, 400, 200), { isMask: true, fills: paint(0) }), rect('p', at(0, 350, 1200, 400), { fills: [{ type: 'IMAGE' }] })] },
+  ] } });
+  assert.deepStrictEqual(d.texts.map((t) => t.id), ['b', 'e']);
+  assert.strictEqual(d.repeated, 1);
+  assert.strictEqual(d.texts[1].color, '#808080');
+  assert.deepStrictEqual(d.texts[1].boxes.map((b) => [b.id, b.fill, b.stroke.hex, b.strokeWidth]), [['f', null, '#333333', 1]]);
+  assert.deepStrictEqual(d.images.map(({ x, y, w, h }) => [x, y, w, h]), [[100, 400, 400, 200]]);
 });
 
 test('reports changed and missing text', async () => {
