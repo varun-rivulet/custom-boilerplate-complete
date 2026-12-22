@@ -124,12 +124,14 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
       const tl = await hoverOf('#qa-plain a.text-link');
       const fl = await hoverOf('.site-footer-list a');
       const SUB_ROW = '.site-header-subitem-row, .site-header-subitem > a.site-header-sublink, .site-header-mega-link';
-      const sub = { ...(await cs(SUB_ROW)), deco: (await cs('.site-header-sublink, .site-header-mega-link')).deco };
+      const hasSub = await page.locator(SUB_ROW).count() > 0;
+      const sub = hasSub ? { ...(await cs(SUB_ROW)), deco: (await cs('.site-header-sublink, .site-header-mega-link')).deco } : null;
       const fadeOk = (x) => x.before.td.startsWith('0.3s') && /color/.test(x.before.tp) && x.before.te === 'ease';
       const linkOk = rt.deco === 'underline' && rtHover.after.deco === 'underline' && fadeOk(rtHover) && rtHover.after.color !== rtHover.before.color
         && tl.before.deco === 'none' && tl.after.deco === 'none' && fadeOk(tl) && tl.after.color !== tl.before.color
         && fl.before.deco === 'none' && fl.after.deco === 'none' && fadeOk(fl) && fl.after.color !== fl.before.color
-        && sub.deco === 'none' && sub.td.startsWith('0.3s');
+        && (!hasSub || (sub.deco === 'none' && sub.td.startsWith('0.3s')));
+      if (!hasSub) add('links', `Links: header submenu links ${at}`, 'BLOCKED', 'Menu has no sub-items (manual: select QA – Menu in the global Header)', baseUrl);
       add('links', `Links: rich text always underlined, standalone/footer/submenu no underline, .3s color fade ${at}`, ok(linkOk), JSON.stringify({ rt, rtHover, tl, fl, sub }), baseUrl);
       const social = page.locator('.site-footer-social a').first();
       const sState = () => social.evaluate((el) => { const c = getComputedStyle(el); const b = getComputedStyle(el, '::before'); const r = el.getBoundingClientRect(); return { color: c.color, border: c.borderTopColor, radius: c.borderTopLeftRadius, w: Math.round(r.width), h: Math.round(r.height), fill: b.backgroundColor, tf: b.transform, td: b.transitionDuration, te: b.transitionTimingFunction, to: b.transformOrigin, fillH: parseFloat(b.height), bg: getComputedStyle([...document.querySelectorAll('.site-footer')].pop()).backgroundColor, outline: c.outlineStyle }; });
@@ -151,9 +153,9 @@ const runTests = async ({ seeded, build, outDir, log, browserName = 'chromium' }
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       add('footer-social', `Social icons: reduced motion has no sweep transition ${at}`, ok(sRm.td === '0s'), sRm.td, baseUrl);
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      const rm = { rt: await cs('#qa-plain .section-description a'), fl: await cs('.site-footer-list a'), sub: await cs(SUB_ROW) };
+      const rm = { rt: await cs('#qa-plain .section-description a'), fl: await cs('.site-footer-list a'), sub: hasSub ? await cs(SUB_ROW) : null };
       await page.emulateMedia({ reducedMotion: 'no-preference' });
-      add('links', `Links: reduced motion turns the color fade off ${at}`, ok(rm.rt.td === '0s' && rm.fl.td === '0s' && rm.sub.td === '0s'), JSON.stringify(rm), baseUrl);
+      add('links', `Links: reduced motion turns the color fade off ${at}`, ok(rm.rt.td === '0s' && rm.fl.td === '0s' && (!hasSub || rm.sub.td === '0s')), JSON.stringify(rm), baseUrl);
       await page.close();
     }
   }
