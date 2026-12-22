@@ -1,6 +1,6 @@
 const { THEME_FOLDER } = require('../config');
 
-const MENU_ID = 432623624931;
+const MENU_ID = 451813898969;
 const link = (href, type = 'EXTERNAL', extra = {}) => ({ url: { type, href, content_id: null }, open_in_new_tab: false, no_follow: false, ...extra });
 const mod = (name, label, params) => ({ kind: 'module', label, params: { path: `/${THEME_FOLDER}/modules/${name}`, type: 'module', schema_version: 2, ...params } });
 

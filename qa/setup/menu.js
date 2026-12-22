@@ -20,7 +20,7 @@ const LABEL = 'input[placeholder="Menu item label"]';
 const run = async () => {
   const { page } = await connect();
   page.on('dialog', (d) => d.accept());
-  if (process.argv.includes('--reload')) { const { go } = require('./ui'); await go(page, 'https://app-na2.hubspot.com/menus/51597413/edit/432623624931'); await page.waitForTimeout(3000); }
+  if (process.argv.includes('--reload')) { const { go } = require('./ui'); await go(page, 'https://app-na2.hubspot.com/menus/51597413/edit/451813898969'); await page.waitForTimeout(3000); }
   const log = (m) => console.log(`[menu] ${m}`);
   const wait = (ms = 600) => page.waitForTimeout(ms);
 

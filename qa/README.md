@@ -8,7 +8,7 @@ Automated sandbox testing for the theme. One command uploads the theme, seeds QA
 2. `cd qa && npm install`. Playwright uses an installed Chromium; if none is found, run `npx playwright install chromium`. For `qa:cross` also run `npx playwright install firefox webkit` once.
 3. Manual portal setup, after uploading the theme once (`hs cms upload theme custom-boilerplate-complete --account=51597413`):
    - Reference page: a website page on the theme's "Page" template with the slug `qa-base-module` and one Base Module in its main content area. Save it; a draft is enough. The harness only reads it, to copy HubSpot's layout format. Without it (and without a cached copy in `.cache/`) the first run stops with "No layout sample".
-   - Navigation menu "QA – Menu" with sub-items (incl. a no-URL parent, a new-tab item and the QA – Base Module page), selected in the global Header, plus a header button.
+   - Navigation menu "QA – Menu" with sub-items (incl. a no-URL parent, a new-tab item and the QA – Base Module page), selected in the global Header, plus a header button. The Header Footer test page uses the menu by its ID: if you create the menu again, update the ID in `seed/header-footer.js` and `setup/menu.js`.
    - Global Header – Simple: a header button.
    - Global Footer: menu columns (one without a heading), social links (incl. "Other"), legal links, contact items.
    - Blog "QA – Blog" using the custom-boilerplate-complete listing and post templates.
