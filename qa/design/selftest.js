@@ -130,6 +130,14 @@ test('page checks: horizontal scroll, broken words, headings', async () => {
   assert.ok(frames[0].rows.some((r) => r.status === 'MANUAL'));
 });
 
+test('page checks: cut off and overlapping text, sliders left alone', async () => {
+  const items = async (name, css, change) => (await run(name, variant(name, css, change), { image: path.join(dir, 'design.png') }, { widths: [390] })).frames[1].rows.filter((r) => r.status === 'FAIL').map((r) => r.item);
+  const add = (html) => (h) => h.replace('</body>', `${html}</body>`);
+  assert.deepStrictEqual(await items('cut', '.c{overflow-x:clip}.x{width:800px;white-space:nowrap}', add('<div class="c"><p class="x">A long line of text that does not fit in the small window at all</p></div>')), ['Cut off at the edge']);
+  assert.deepStrictEqual(await items('slider', '.s{overflow-x:auto}.x{width:800px;white-space:nowrap}', add('<div class="s"><p class="x">A long line of text that does not fit in the small window at all</p></div>')), []);
+  assert.deepStrictEqual(await items('overlap', '.y{margin-top:-20px;line-height:20px}.x{margin:0;line-height:20px}', add('<p class="x">First line here</p><p class="y">Second line here</p>')), ['Overlapping text']);
+});
+
 test('clear errors for wrong input', async () => {
   await assert.rejects(run('e1', GOOD, { pdf: 'missing.pdf' }), /file not found/);
   await assert.rejects(run('e2', GOOD, {}), /each frame needs one of/);

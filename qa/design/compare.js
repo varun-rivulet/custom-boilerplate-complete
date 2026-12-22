@@ -241,6 +241,8 @@ const generalChecks = ({ info, errors, first }) => {
   const rows = [];
   const add = (ok, item, good, bad) => rows.push({ status: ok ? 'PASS' : 'FAIL', area: 'page', item, detail: ok ? good : bad });
   add(!info.wide.length && info.pageWidth <= info.viewport + 1, 'Horizontal scroll', 'None', `The page is ${info.pageWidth}px wide in a ${info.viewport}px window (${info.wide.join(', ')})`);
+  add(!info.cut.length, 'Cut off at the edge', 'No text or field is cut off', `Runs past the edge of the window and is cut off: ${info.cut.slice(0, 8).map((t) => `"${short(t)}"`).join(', ')}`);
+  add(!info.overlap.length, 'Overlapping text', 'No texts overlap', `Texts on top of each other: ${info.overlap.slice(0, 5).map(([a, b]) => `"${short(a)}" and "${short(b)}"`).join(', ')}`);
   add(!info.broken.length, 'Broken words', 'No word is split over two lines', `Split over two lines: ${info.broken.slice(0, 8).join(', ')}`);
   const bad = info.images.filter((i) => i.broken);
   add(!bad.length, 'Images load', 'All images load', `Not loading: ${bad.map((i) => i.src).join(', ')}`);

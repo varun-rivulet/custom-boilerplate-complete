@@ -60,10 +60,21 @@ const collectInPage = ({ width }) => {
   const name = (el) => el.tagName.toLowerCase() + (el.classList.length ? `.${[...el.classList].slice(0, 2).join('.')}` : '');
   const pageWidth = document.documentElement.scrollWidth;
   const wide = pageWidth > innerWidth + 1 ? [...document.querySelectorAll('body *')].filter((el) => el.getBoundingClientRect().right > innerWidth + 1 && visible(el)).slice(0, 3).map(name) : [];
+  const up = (el, test) => { for (let p = el; p && p !== document.documentElement; p = p.parentElement) if (test(getComputedStyle(p), p)) return true; return false; };
+  const slides = (el) => el.closest('.swiper,.slick-slider,.splide,[aria-roledescription="carousel"]') || up(el, (c, p) => p !== document.body && /auto|scroll/.test(c.overflowX));
+  const cut = pageWidth > innerWidth + 1 ? [] : list.filter((b) => (b.x < -1 || b.x + b.w > innerWidth + 1) && !slides(b.g.el)).map((b) => b.text.trim());
+  const still = list.filter((b) => !slides(b.g.el) && !up(b.g.el, (c) => c.position === 'fixed' || c.position === 'sticky'));
+  const overlap = [];
+  still.forEach((a, i) => still.slice(i + 1).forEach((b) => {
+    if (a.g.el.contains(b.g.el) || b.g.el.contains(a.g.el)) return;
+    const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+    const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    if (w > 4 && h > Math.min(a.h, b.h) * 0.4) overlap.push([a.text.trim(), b.text.trim()]);
+  }));
   const headings = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(visible).map((h) => ({ level: Number(h.tagName[1]), text: h.textContent.trim().slice(0, 60) }));
   const fonts = [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, ''));
   const canvas = [document.body, document.documentElement].map((el) => getComputedStyle(el).backgroundColor).find((c) => !/, 0\)$/.test(c)) || 'rgb(255, 255, 255)';
-  return { blocks: list.map(({ text, x, y, w, h }) => ({ text, x, y, w, h })), images, broken: [...new Set(broken)], pageWidth, wide, headings, fonts, height: document.documentElement.scrollHeight, background: canvas };
+  return { blocks: list.map(({ text, x, y, w, h }) => ({ text, x, y, w, h })), images, broken: [...new Set(broken)], pageWidth, wide, cut, overlap, headings, fonts, height: document.documentElement.scrollHeight, background: canvas };
 };
 
 const measureInPage = (requests) => requests.map(({ block, start, end }) => {

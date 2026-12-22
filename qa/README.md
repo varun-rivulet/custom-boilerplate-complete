@@ -59,7 +59,7 @@ What each design source gives:
 | PDF | text, font, size, weight (when the font name has it), line height, text color, background behind text, wrapping, position, distance to the text above | boxes, images, icons |
 | PNG picture | nothing | side-by-side pictures only |
 
-Every page is also opened at 1920, 1440, 1366, 1024, 767, 600 and 390 for a screenshot and these checks: horizontal scroll, words split over two lines, images that do not load, and once per page one H1, heading order and console errors.
+Every page is also opened at 1920, 1440, 1366, 1024, 767, 600 and 390 for a screenshot and these checks: horizontal scroll, text or fields cut off at the edge, texts on top of each other, words split over two lines, images that do not load, and once per page one H1, heading order and console errors.
 
 **Figma access** (one of two ways):
 
