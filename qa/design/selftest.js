@@ -115,6 +115,27 @@ test('reports changed and missing text', async () => {
   assert.deepStrictEqual(text, ['text | "Build your site faster" | Different text on the page: "Build your sites faster"', 'text | "What we do" | Design text not found on the page']);
 });
 
+test('pictures: a wrong crop, a pale photo and a wrong icon are found', async () => {
+  const art = (x, color) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='500' height='300'><rect width='500' height='300' fill='#111'/><circle cx='${x}' cy='140' r='90' fill='${color}'/><path d='M${x} 20L${x + 150} 280H${x - 60}z' fill='#888'/></svg>`)}`;
+  const icon = (d) => `<svg style="position:absolute;left:300px;top:22px" width="30" height="30" viewBox="0 0 30 30"><path fill="#111" d="${d}"/></svg>`;
+  const page = (name, img, d, css = '') => variant(name, `.top{position:relative}${css}`, (h) => h.replace(/src="data[^"]*"/, `src="${img}"`).replace('</header>', `${icon(d)}</header>`));
+  const arrow = 'M2 12h16V4l10 11-10 11v-8H2z';
+  const good = page('pic-good', art(180, '#eee'), arrow);
+  const browser = await launch();
+  const tab = await browser.newPage({ viewport: { width: 1440, height: 1206 } });
+  await tab.goto(pathToFileURL(good).href);
+  await tab.screenshot({ path: path.join(dir, 'pic.png') });
+  await browser.close();
+  const json = JSON.parse(fs.readFileSync(path.join(dir, 'figma.json'), 'utf8'));
+  json.nodes['1:1'].document.children.push({ id: '9:9', name: 'Vector', type: 'VECTOR', absoluteBoundingBox: { x: 2, y: 1226, width: 26, height: 22 }, fills: [{ type: 'SOLID', color: { r: 0, g: 0, b: 0, a: 1 } }] });
+  fs.writeFileSync(path.join(dir, 'pic.json'), JSON.stringify(json));
+  const check = async (name, url) => fails((await run(name, url, { figmaJson: path.join(dir, 'pic.json'), image: path.join(dir, 'pic.png') })).rows).map((f) => f.split(' | ')[0] + ' | ' + f.split(' | ')[1]);
+  assert.deepStrictEqual(await check('pic-ok', good), []);
+  assert.deepStrictEqual(await check('pic-crop', page('pic-c', art(290, '#eee'), arrow)), ['picture | Image "Hero image"']);
+  assert.deepStrictEqual(await check('pic-pale', page('pic-p', art(180, '#eee'), arrow, '.hero img{filter:brightness(1.6)}')), ['picture | Image "Hero image"']);
+  assert.deepStrictEqual(await check('pic-icon', page('pic-i', art(180, '#eee'), 'M4 4h5v22H4z')), ['picture | Icon near "Acme Studio"']);
+});
+
 test('map and skipText', async () => {
   const file = variant('map', '', (h) => h.replace('What we do', 'Services').replace('Contact</a>', 'Call</a>'));
   const { rows } = await run('map', file, figma(), { map: { 'What we do': '.cards h2' }, skipText: ['contact'] });
@@ -136,6 +157,23 @@ test('page checks: cut off and overlapping text, sliders left alone', async () =
   assert.deepStrictEqual(await items('cut', '.c{overflow-x:clip}.x{width:800px;white-space:nowrap}', add('<div class="c"><p class="x">A long line of text that does not fit in the small window at all</p></div>')), ['Cut off at the edge']);
   assert.deepStrictEqual(await items('slider', '.s{overflow-x:auto}.x{width:800px;white-space:nowrap}', add('<div class="s"><p class="x">A long line of text that does not fit in the small window at all</p></div>')), []);
   assert.deepStrictEqual(await items('overlap', '.y{margin-top:-20px;line-height:20px}.x{margin:0;line-height:20px}', add('<p class="x">First line here</p><p class="y">Second line here</p>')), ['Overlapping text']);
+});
+
+test('theme check: the theme is clean, a dead field and a fixed size are found', () => {
+  const { spawnSync } = require('child_process');
+  const check = (folder) => spawnSync(process.execPath, [path.join(__dirname, '../../tools/check-theme.js'), folder], { encoding: 'utf8' });
+  const theme = path.join(__dirname, '../../theme');
+  assert.strictEqual(check(theme).status, 0);
+  const copy = path.join(dir, 'theme-copy');
+  fs.cpSync(theme, copy, { recursive: true });
+  const file = path.join(copy, 'modules/footer.module/module.html');
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/logo\.link/g, 'logo.other'));
+  fs.appendFileSync(path.join(copy, 'css/main.css'), '\n.x{padding:37px}\n');
+  const { status, stdout } = check(copy);
+  assert.strictEqual(status, 1);
+  assert.match(stdout, /footer\.module: field "logo\.link" is never used/);
+  assert.match(stdout, /fixed size in "\.x": padding:37px/);
+  assert.match(stdout, /2 problem/);
 });
 
 test('clear errors for wrong input', async () => {

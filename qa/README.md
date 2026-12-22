@@ -38,6 +38,10 @@ Runs on Base Module, Form, Landing, one blog post and the blog listing, each at 
 
 The report is written to `qa/reports/<timestamp>/report.md` with screenshots (gitignored). The command exits with code 1 when any check is FAIL (0 otherwise); BLOCKED checks could not run and are listed in the report. The README "Sandbox test checklist" status block (between the `qa-status` markers) is rewritten each run.
 
+## Theme check
+
+`node tools/check-theme.js <theme folder>` (default `theme/`, no portal needed) lists module fields that the module never uses and fixed sizes or colors in `main.css`. Exit code 1 when it finds something.
+
 ## Design QA (page against Figma, PDF or picture)
 
 `design-qa.js` opens a page, measures it and compares it with the design. It is read only: it uploads and publishes nothing, and it needs no HubSpot token. It works on any page address you give it, or on a local HTML file.
@@ -58,6 +62,8 @@ What each design source gives:
 | Figma | text, letter case, font, size, weight, line height, letter spacing, text color, wrapping, position, distance to the text above, boxes (buttons, cards, fields, sections: size, radius, background, border), image size and place | gradients, see-through colors, icons, image crops |
 | PDF | text, font, size, weight (when the font name has it), line height, text color, background behind text, wrapping, position, distance to the text above | boxes, images, icons |
 | PNG picture | nothing | side-by-side pictures only |
+
+**Photos and icons** are compared as pictures when the Figma frame has a design picture (`image`, or the Figma API). The script reports how much they look alike. A photo below 90% is a FAIL (crop, position, overlay), and so is one that is clearly lighter or darker. Icons below 40% are a FAIL and up to 80% MANUAL. Use a picture at full design width: small icons are hard to judge in a reduced one.
 
 Every page is also opened at 1920, 1440, 1366, 1024, 767, 600 and 390 for a screenshot and these checks: horizontal scroll, text or fields cut off at the edge, texts on top of each other, words split over two lines, images that do not load, and once per page one H1, heading order and console errors.
 

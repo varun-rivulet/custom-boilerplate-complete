@@ -73,6 +73,10 @@ Update the existing modules (`header`, `header-simple`, `footer`) to match the d
 7. **Field rules for every module:** every rich text field uses the full toolbar (no `enabled_features`); the Background type placeholder is "Select"; the Padding preset has no default (empty = the theme default); never put a built-in class in the Custom class field or style by a custom class name; form errors use Theme settings > Forms > Error (red).
 8. **No two button variants that look the same.** Map each distinct button in the design to one of the 9 variants. If two variants would look identical (for example Primary = Dark, or an outline variant equal to its filled twin), delete one from: the theme buttons group, `btn_keys` in `main.css`, every module's button style choices, `cta.style` in Header and Header – Simple, and the Forms submit button style.
 
+9. **No fixed values to pass the QA.** A size, gap, color or font in `main.css` comes from a theme setting, a module field or a token. If no setting exists, add one with the design value as its default. Never fix a difference with a one-off margin, letter spacing, a doubled class, `nth-child` or a "round 2" block at the end of the file; up to 5px difference is better than a hack. Each module has one clean CSS section.
+10. **Every new or changed module keeps the Base Module groups** (content, background, spacing, alignment, show/hide), also small ones such as a map or an icon row. Icons: a choice list plus an own-image option. It must look right with fewer and more items than the design shows.
+11. **A header that lies over the hero** does so only when the first section has a background image. On every other page it is a normal header above the content.
+
 ## 7. Pages
 Build each in-scope page as a page template or a page using the modules, with content from the design (real text; never invented stats, quotes or logos). Images from the design go through the image fields (alt text, no size controls).
 
@@ -81,7 +85,7 @@ Build each in-scope page as a page template or a page using the modules, with co
 2. Run the design QA script on every page (details: `qa/README.md`, "Design QA"). It takes the screenshots at 1920, 1440, 1366, 1024, 767, 600 and 390, measures the page and compares it with the design. It is read only and needs no HubSpot token; this is not `npm run qa`.
    - Write `Design/design-qa.json` (gitignored) with each page URL and its design frames: Figma frame links, PDF pages with the design width, or PNG pictures. Then, in `qa/`: `npm run design -- --config=../Design/design-qa.json`.
    - Figma without `FIGMA_TOKEN` in `.env`: export the frame with the Figma Unlimited MCP server (`export_design`), save its `design.json` and picture in `Design/` and use `figmaJson` and `image`. Never ask for the token in the chat.
-3. Read `report.md` and every side-by-side picture. Fix each FAIL. BLOCKED and MANUAL rows are not passes: compare those by eye. Tolerance 5px for position, distance and size (baseline C7, 4–5px); font size, weight, line height and color must match. Also check by eye: image crops, icons, hover styles, keyboard focus visible.
+3. Read `report.md` and every side-by-side picture. Fix each FAIL. "picture" rows compare photos, icons and arrows with the design picture: a FAIL means a wrong crop, overlay, shape or size. BLOCKED and MANUAL rows are not passes: compare those by eye. Tolerance 5px for position, distance and size (baseline C7, 4–5px); font size, weight, line height and color must match. Also check by eye: image crops, icons, hover styles, keyboard focus visible.
 4. Go through the **QA checklist** before handing over. The script covers text styles, headings, broken words, horizontal scroll and console errors; measure the rest (computed styles / bounding boxes, not by eye). Each item failed at least once in a real QA report:
    - Each text role: font size, weight and line height = its Figma text style (body, intro, eyebrows, labels, card titles).
    - Headings: one H1, no skipped levels.
@@ -92,7 +96,12 @@ Build each in-scope page as a page template or a page using the modules, with co
    - Card / variant colors and button styles match the design for every card, not only the first one.
    - No horizontal scroll at any width; no console errors.
 5. Fix the differences and repeat. Report what could not be matched and why, and list the open design questions (images, off-system fonts, missing tablet frames) as "Need to confirm".
-6. Do not run `npm run qa` unless the user asks in that turn.
+6. **Editing check, on every project.** Both parts must pass:
+   - `node tools/check-theme.js <theme folder>`: finds fields that are never used and fixed sizes or colors in `main.css`. Fix every line it lists.
+   - Field test in the test portal: on a temporary noindex test page, change every field of every module used and every theme setting changed, and confirm that the live page changes. Test header and footer there too, a selected HubSpot menu, a page without a hero, and modules with 1, 2 and 4 items. Write the result as a table (module, field, changed to, PASS / FAIL). Put the values back and delete only that test page.
+7. **Look at the pictures yourself** before you report: zoom in on every photo, icon, arrow, logo and map in the side-by-side pictures, and on the 390, 767 and 1024 screenshots. Icons must have the same shape, style (solid or outline) and size as the design.
+8. **"Done" means:** no open FAIL that can be fixed, every MANUAL row looked at, the editing check passed, and the code read once more against section 6. Until then say "first version" and list what is open. A high PASS count alone is not proof.
+9. Do not run `npm run qa` unless the user asks in that turn.
 
 ## 9. Handover
 One short report: tokens applied, modules reused / new / added to the library, pages built, differences left, items needing a decision. Regenerate the style guide sheet (step 4) and attach its path. Commit only when asked.

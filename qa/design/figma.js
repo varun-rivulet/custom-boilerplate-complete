@@ -131,6 +131,23 @@ const boxesOf = (text, shapes, background) => {
   return { boxes, under };
 };
 
+const joinMarks = (marks) => {
+  const icons = [];
+  marks.forEach((m) => {
+    let box = { ...m };
+    for (let i = icons.length - 1; i >= 0; i--) {
+      const gap = intersect(icons[i], box);
+      if (gap.w < -3 || gap.h < -3) continue;
+      const x = Math.min(icons[i].x, box.x);
+      const y = Math.min(icons[i].y, box.y);
+      box = { ...icons[i], x, y, w: Math.max(icons[i].x + icons[i].w, box.x + box.w) - x, h: Math.max(icons[i].y + icons[i].h, box.y + box.h) - y };
+      icons.splice(i, 1);
+    }
+    icons.push(box);
+  });
+  return icons.filter((i) => Math.max(i.w, i.h) >= 8 && Math.max(i.w, i.h) <= 64);
+};
+
 const parseFigma = (json) => {
   const root = rootOf(json);
   if (!root || !root.absoluteBoundingBox) throw new DesignError('The Figma data has no frame with a size. Link to one page frame, not to a whole Figma page.');
@@ -138,6 +155,7 @@ const parseFigma = (json) => {
   const texts = [];
   const images = [];
   const shapes = [];
+  const marks = [];
   let z = 0;
   const walk = (node, opacity, clip) => {
     if (node.visible === false) return;
@@ -161,6 +179,7 @@ const parseFigma = (json) => {
       if (fill || stroke) shapes.push(shape);
       if (fill && fill.image && box.w >= 24 && box.h >= 24) images.push(shape);
     }
+    if (inside && ['VECTOR', 'BOOLEAN_OPERATION', 'STAR', 'REGULAR_POLYGON'].includes(node.type) && Math.max(box.w, box.h) >= 5 && Math.max(box.w, box.h) <= 64 && (paintOf(node.fills, op) || paintOf(node.strokes, op))) marks.push({ id: node.id, name: node.name, ...box });
     let inner = node.clipsContent && box ? box : clip;
     (node.children || []).forEach((c) => {
       if (!c.isMask) { walk(c, op, inner); return; }
@@ -177,7 +196,7 @@ const parseFigma = (json) => {
     const color = !paint || paint.type !== 'SOLID' ? null : paint.alpha > 0.99 ? paint.hex : under ? blend(paint.hex, paint.alpha, under) : null;
     return { ...t, boxes, color };
   });
-  return { source: 'figma', width: o.width, height: o.height, background, repeated: texts.length - kept.length, texts: kept, images: last(images, sameBox) };
+  return { source: 'figma', width: o.width, height: o.height, background, repeated: texts.length - kept.length, texts: kept, images: last(images, sameBox), icons: joinMarks(marks) };
 };
 
 module.exports = { parseFigmaUrl, fetchFigma, parseFigma };
