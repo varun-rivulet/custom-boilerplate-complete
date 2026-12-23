@@ -83,7 +83,7 @@ Update the existing modules (`header`, `header-simple`, `footer`) to match the d
    - Website header and Website footer settings are colors only: no logo width, space between links, space above and below, button size or text size.
    - Modules get no fields for icon size, item padding, gaps, widths, heights or text sizes. Write the design value once in the module's section of `main.css`, using a token (`var(--space-…)`, `var(--fs-h5)`) when one has that value. Exceptions: the Base Module spacing and content width groups.
    - One kind of text = one setting. Never two settings (such as "Text" and "Description") for text that looks the same.
-   - A setting must do something an editor of this site would want. In doubt, leave it out.
+   - A setting must do something an editor of this site would want. In doubt, leave it out. Help texts name only options that exist in this theme.
    - The design's value is the default. Never select it again in the module or on the page: a page stores only what differs from the defaults.
    - Only choices the design uses: button style lists, layouts and card styles without spare options. A decoration that one card or item has in the design is part of the CSS, not a toggle.
    - Two plain sections (no background) after each other get one gap, not two: `.dnd-section:has(.is-plain) + .dnd-section .is-plain{padding-top:0}`. The Padding preset then offers S, M, L and "No space (joins the section above)".

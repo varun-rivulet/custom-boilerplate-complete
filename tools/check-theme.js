@@ -53,12 +53,23 @@ const fieldList = (fields, trail = []) => fields.flatMap((f) => {
 
 const SIZE = /(^|_)(size|width|height|gap|padding|margin|weight|spacing|line_height)(_|$)/;
 const MODULE_SPACING = /^style\.(spacing|content_align)\./;
+const RESERVED = ['body', 'label', 'name'];
+const refused = (where, all) => {
+  const paths = new Set(all.map((f) => f.full));
+  all.forEach((f) => {
+    if (RESERVED.includes(f.name)) add(where, `field "${f.full}": HubSpot refuses the field name "${f.name}" on upload, use another one (for example "text")`);
+    if (f.occurrence && f.occurrence.default === null) add(where, `field "${f.full}": "default": null in "occurrence" fails the upload, remove it`);
+    const rules = [...JSON.stringify([f.visibility, f.advanced_visibility]).matchAll(/"controlling_field_path":"([^"]+)"/g)].map((r) => r[1]);
+    [...new Set(rules)].filter((r) => !paths.has(r)).forEach((r) => add(where, `field "${f.full}" is shown depending on "${r}", which does not exist`));
+  });
+};
 const modules = fs.readdirSync(path.join(root, 'modules')).filter((m) => m.endsWith('.module'));
 modules.forEach((m) => {
   const html = read('modules', m, 'module.html');
   const fields = JSON.parse(read('modules', m, 'fields.json'));
   unusedFields(fields, html, 'module').forEach((f) => add(m, `field "${f}" is never used, so changing it does nothing`));
   const all = fieldList(fields);
+  refused(m, all);
   all.forEach((f) => {
     if (f.type === 'font') add(m, `font field "${f.full}": text styles belong in Theme settings > Text`);
     if (['number', 'spacing'].includes(f.type) && SIZE.test(f.name) && !MODULE_SPACING.test(f.full)) add(m, `size setting "${f.full}": write the value in the module's section of main.css and remove the field`);
