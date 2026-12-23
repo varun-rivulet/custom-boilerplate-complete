@@ -131,6 +131,8 @@ test('pictures: a wrong crop, a pale photo and a wrong icon are found', async ()
   fs.writeFileSync(path.join(dir, 'pic.json'), JSON.stringify(json));
   const check = async (name, url) => fails((await run(name, url, { figmaJson: path.join(dir, 'pic.json'), image: path.join(dir, 'pic.png') })).rows).map((f) => f.split(' | ')[0] + ' | ' + f.split(' | ')[1]);
   assert.deepStrictEqual(await check('pic-ok', good), []);
+  const clipped = variant('pic-clip', '.clipbox{position:absolute;left:880px;top:100px;width:500px;height:300px;overflow:hidden}.hero .clipbox img{left:-100px;top:-20px;width:700px;height:340px}@media (max-width:1439px){.clipbox{display:none}}', (h) => h.replace(/<img[^>]*>/, '<div class="clipbox">$&</div>'));
+  assert.deepStrictEqual((await check('pic-clip', clipped)).filter((f) => f.startsWith('image |')), []);
   assert.deepStrictEqual(await check('pic-crop', page('pic-c', art(290, '#eee'), arrow)), ['picture | Image "Hero image"']);
   assert.deepStrictEqual(await check('pic-pale', page('pic-p', art(180, '#eee'), arrow, '.hero img{filter:brightness(1.6)}')), ['picture | Image "Hero image"']);
   assert.deepStrictEqual(await check('pic-icon', page('pic-i', art(180, '#eee'), 'M4 4h5v22H4z')), ['picture | Icon near "Acme Studio"']);

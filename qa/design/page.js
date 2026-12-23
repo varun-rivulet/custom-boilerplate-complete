@@ -55,7 +55,13 @@ const collectInPage = ({ width }) => {
     const r = el.getBoundingClientRect();
     let radius = 0;
     for (let p = el, i = 0; p && i < 3; p = p.parentElement, i++) { const q = p.getBoundingClientRect(); if (Math.abs(q.width - r.width) > 2 || Math.abs(q.height - r.height) > 2) break; radius = Math.max(radius, parseFloat(getComputedStyle(p).borderTopLeftRadius) || 0); }
-    return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height, radius, src: (el.currentSrc || (typeof el.src === 'string' && el.src) || (el.tagName === 'svg' ? 'svg' : 'background image')).split('/').pop().split('?')[0].slice(0, 60), broken: el.tagName === 'IMG' && el.complete && el.naturalWidth === 0 };
+    let [left, top, right, bottom] = [r.left, r.top, r.right, r.bottom];
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (!/hidden|clip/.test(getComputedStyle(p).overflow)) continue;
+      const q = p.getBoundingClientRect();
+      [left, top, right, bottom] = [Math.max(left, q.left), Math.max(top, q.top), Math.min(right, q.right), Math.min(bottom, q.bottom)];
+    }
+    return { x: left, y: top + scrollY, w: right - left, h: bottom - top, radius, src: (el.currentSrc || (typeof el.src === 'string' && el.src) || (el.tagName === 'svg' ? 'svg' : 'background image')).split('/').pop().split('?')[0].slice(0, 60), broken: el.tagName === 'IMG' && el.complete && el.naturalWidth === 0 };
   }).filter((i) => i.w >= 24 && i.h >= 24 && i.x < width && i.x + i.w > 0);
   const name = (el) => el.tagName.toLowerCase() + (el.classList.length ? `.${[...el.classList].slice(0, 2).join('.')}` : '');
   const pageWidth = document.documentElement.scrollWidth;
