@@ -192,13 +192,13 @@ test('theme check: the theme is clean, and what editors should not get is found'
   group('global_colors').children.push({ type: 'color', name: 'spare', label: 'Spare', default: { color: group('global_colors').children[0].default.color, opacity: 100 } });
   fs.writeFileSync(settings, JSON.stringify(fields));
   const cards = path.join(copy, 'modules/cards-grid.module/fields.json');
-  fs.writeFileSync(cards, JSON.stringify([...JSON.parse(fs.readFileSync(cards, 'utf8')), { type: 'number', name: 'icon_size', label: 'Icon size', default: 40 }]));
+  fs.writeFileSync(cards, JSON.stringify([...JSON.parse(fs.readFileSync(cards, 'utf8')), { type: 'number', name: 'icon_size', label: 'Icon size', default: 40 }, { type: 'text', name: 'label', label: 'Label', default: '', visibility: { controlling_field_path: 'gone', operator: 'NOT_EMPTY' } }]));
   const { status, stdout } = check(copy);
   assert.strictEqual(status, 1);
   assert.match(stdout, /footer\.module: field "logo\.link" is never used/);
-  [/fixed color in "\.y"/, /turns the rest of the file red/, /more than one rule on a line/, /"footer\.logo_width": header and footer settings are colors only/, /font field "forms\.extra"/, /Global colors is always open/, /global color "Spare" is not used/, /"Primary" and "Spare" are the same color/, /cards-grid\.module: size setting "icon_size"/, /cards-grid\.module: field "icon_size" is never used/].forEach((found) => assert.match(stdout, found));
+  [/fixed color in "\.y"/, /turns the rest of the file red/, /more than one rule on a line/, /"footer\.logo_width": header and footer settings are colors only/, /font field "forms\.extra"/, /Global colors is always open/, /global color "Spare" is not used/, /"Primary" and "Spare" are the same color/, /cards-grid\.module: size setting "icon_size"/, /cards-grid\.module: field "icon_size" is never used/, /HubSpot refuses the field name "label"/, /depending on "gone", which does not exist/].forEach((found) => assert.match(stdout, found));
   assert.doesNotMatch(stdout, /37px/);
-  assert.match(stdout, /11 problem/);
+  assert.match(stdout, /14 problem/);
 });
 
 test('clear errors for wrong input', async () => {
