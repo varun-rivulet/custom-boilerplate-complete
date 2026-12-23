@@ -55,7 +55,7 @@ Update the existing modules (`header`, `header-simple`, `footer`) to match the d
 
 **Menu links come from the HubSpot menu only.** No second list of links "used when no menu is selected". Create the menu in the test portal first (Navigation), with the design's items, and select it; when the API cannot create it, ask the user once.
 
-**A language item in the design (flag, "English", chevron) is a working switcher**, not a label with a link: `library/language-switcher/`. It lists the page's published translations, opens on hover, click and keyboard, and has no fields. Test it with a page that has a translation, then remove the test translation.
+**A language item in the design (flag, "English", chevron) is a working switcher**, not a label with a link: `library/language-switcher/`. It lists the page's published translations, opens with a click or the keyboard, and has only an on/off field. Test it with a page that has a translation, then remove the test translation.
 
 ## 6. Modules, one design section at a time
 1. List every section of every in-scope page. For each: reuse the **Base Module** if it fits, else a module from `library/` (see `library/README.md`), else build a new one.
@@ -85,6 +85,9 @@ Update the existing modules (`header`, `header-simple`, `footer`) to match the d
    - One kind of text = one setting. Never two settings (such as "Text" and "Description") for text that looks the same.
    - A setting must do something an editor of this site would want. In doubt, leave it out.
    - The design's value is the default. Never select it again in the module or on the page: a page stores only what differs from the defaults.
+   - Only choices the design uses: button style lists, layouts and card styles without spare options. A decoration that one card or item has in the design is part of the CSS, not a toggle.
+   - Two plain sections (no background) after each other get one gap, not two: `.dnd-section:has(.is-plain) + .dnd-section .is-plain{padding-top:0}`. The Padding preset then offers S, M, L and "No space (joins the section above)".
+   - Check it by building the page: open every module and count what had to be changed besides text, pictures and links. That number should be close to zero; if a style value has to be set again and again, it belongs in the module default.
    - No hacks to pass the QA. Never fix a difference with a one-off margin, letter spacing, a doubled class, `nth-child` or a "round 2" block at the end of the file; up to 5px difference is better than a hack. Each module has one clean CSS section.
    - **One rule per line in `main.css`, also inside `@media`:** `@media (…){` on its own line, each rule on its own line indented by two spaces, `}` on its own line.
 10. **Every new or changed module keeps the Base Module groups** (content, background, spacing, alignment, show/hide), also small ones such as a map or an icon row. Icons: a choice list plus an own-image option. It must look right with fewer and more items than the design shows.

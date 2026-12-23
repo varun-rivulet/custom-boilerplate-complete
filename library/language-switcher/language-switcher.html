@@ -1,0 +1,12 @@
+{# Language switcher #}
+{% macro flag(code) %}{% set c = (code or "en")|lower|replace("_", "-") %}{% set c = "us" if c in ["en", "en-us"] else ("br" if c == "pt-br" else c|split("-")|first) %}<svg class="lang-flag" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">{% if c == "us" %}<rect width="20" height="20" fill="#F0F0F0"/><path d="M0 2.6h20v2.6H0zM0 7.8h20v2.6H0zM0 13h20v2.6H0zM0 18.2h20V20H0z" fill="#D80027"/><path d="M0 0h10v10.4H0z" fill="#0052B4"/>{% elif c == "es" %}<rect width="20" height="20" fill="#FFDA44"/><path d="M0 0h20v5H0zM0 15h20v5H0z" fill="#D80027"/>{% elif c == "fr" %}<rect width="20" height="20" fill="#F0F0F0"/><path d="M0 0h6.7v20H0z" fill="#0052B4"/><path d="M13.3 0H20v20h-6.7z" fill="#D80027"/>{% elif c == "de" %}<rect width="20" height="20" fill="#D80027"/><path d="M0 0h20v6.7H0z" fill="#000"/><path d="M0 13.3h20V20H0z" fill="#FFDA44"/>{% elif c == "it" %}<rect width="20" height="20" fill="#F0F0F0"/><path d="M0 0h6.7v20H0z" fill="#6DA544"/><path d="M13.3 0H20v20h-6.7z" fill="#D80027"/>{% elif c == "pt" %}<rect width="20" height="20" fill="#D80027"/><path d="M0 0h8v20H0z" fill="#6DA544"/><circle cx="8" cy="10" r="3.5" fill="#FFDA44"/>{% elif c == "br" %}<rect width="20" height="20" fill="#6DA544"/><path d="M10 3l8 7-8 7-8-7z" fill="#FFDA44"/><circle cx="10" cy="10" r="3.5" fill="#0052B4"/>{% else %}<rect width="20" height="20" fill="#0052B4"/><path d="M2 10h16M10 2v16M10 2c-5 4-5 12 0 16M10 2c5 4 5 12 0 16" fill="none" stroke="#F0F0F0"/>{% endif %}</svg>{% endmacro %}
+{% set lang_now = content.language.languageTag or content.language or html_lang or "en" %}
+{% set translations = [] %}
+{% for t in (content.translated_content or {}).values() %}{% if t.published %}{% do translations.append(t) %}{% endif %}{% endfor %}
+<details class="lang" data-lang>
+  <summary>{{ flag(lang_now) }}<span class="lang-name">{{ locale_name(lang_now, lang_now)|capitalize }}</span>{{ chevron() }}<span class="visually-hidden">Choose a language</span></summary>
+  <ul class="lang-list">
+    <li><span aria-current="true">{{ flag(lang_now) }}{{ locale_name(lang_now, lang_now)|capitalize }}</span></li>
+    {% for t in translations %}{% if t.language|string != lang_now|string %}<li><a href="{{ content_by_id(t.id).absolute_url or ('/' ~ t.slug) }}" lang="{{ t.language|replace('_', '-') }}" hreflang="{{ t.language|replace('_', '-') }}">{{ flag(t.language) }}{{ locale_name(t.language, t.language)|capitalize }}</a></li>{% endif %}{% endfor %}
+  </ul>
+</details>

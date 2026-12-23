@@ -9,6 +9,7 @@ Modules that are not part of the boilerplate theme but are ready to reuse. This 
 | Module | Folder | What it is |
 | --- | --- | --- |
 | Hero | `hero/` | Page-top section, Split or Boxed layout, one image. Uses the shared split layout. |
+| Language switcher | `language-switcher/` | Flag, language name and a list of the page's translations, for the header. No fields. |
 | Media + Text | `media-text/` | Text beside or under an image or a click-to-play video. Uses the shared split layout. |
 
 Shared by both: `_shared/split-layout.css` (the "Split layout" section of main.css).
@@ -55,6 +56,15 @@ Text beside or under an image or a video, using the Base Module content fields.
 - **Thumbnail:** the video's own thumbnail (YouTube only), a custom image, or a solid color. Vimeo, Wistia and MP4 show the solid color unless you pick a custom image. Style → Video sets the thumbnail color and the play button, hover and icon colors (defaults: Dark, Primary, Primary dark, White; keep the icon at least 3:1 against the button).
 - **Media position:** Left, Right or Top. For left/right, choose the width (50/50, 60/40, 40/60) and the order when stacked at 991.98px and below (media first or text first).
 - **Style:** Plain, Card (the text sits in a panel next to the media) or Background box (media and text together in one panel). The panel color defaults to White.
+
+### Language switcher
+
+For a design with a language item in the header (for example a flag, "English" and an arrow). It is a snippet for the header, not a module.
+
+- Paste `language-switcher.html` in `header.module/module.html` where the design shows the item (the `flag` macro goes with the other macros at the top; it uses the header's `chevron()` macro), add the CSS to the Header section of `main.css` and the JS to `main.js`. Give it one on/off field in the header ("Show language menu"), nothing else.
+- The list is built by HubSpot: the current page's language plus every **published** translation of the page. A page without translations shows only its own language. The editor adds a language with Page settings > Language, and it appears by itself.
+- Opens with a click or Enter; closes with a click outside or Escape. Flags: English, Spanish, French, German, Italian, Portuguese and Brazil; every other language shows a globe. Remove flags the site does not need.
+- Test it on a page with a published test translation, then delete that translation and publish the page again.
 
 ## Decisions (moved from CLAUDE.md)
 
