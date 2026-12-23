@@ -88,6 +88,9 @@ for (const h of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']) {
   const e = fontOf('text.eyebrow.font');
   const es = px(val('text.eyebrow.size'));
   row('Eyebrow / small text', e.family, e.set, '--eyebrow-font', es, es, es, es, es, weight(e.weight), '', String(e.color || '').toUpperCase(), `uppercase: ${val('text.eyebrow.uppercase')}; letter spacing ${val('text.eyebrow.letter_spacing')}px; also form help text, blog meta, footer bottom bar`);
+  const b = fontOf('text.buttons.font');
+  const bs = px(val('text.buttons.size'));
+  row('Buttons', b.family, b.set, '--btn-font', bs, bs, bs, bs, bs, weight(b.weight), val('text.buttons.line_height'), '', `transform ${val('text.buttons.transform')}; letter spacing ${val('text.buttons.letter_spacing')}px; colors per button below`);
   const l = fontOf('text.links.font');
   row('Links', l.family, l.set, '--link-font', '', '', '', '', '', weight(l.weight), '', String(l.color || '').toUpperCase(), `hover ${color('text.links.hover_color')}; underline offset ${val('text.links.underline_offset')}px (rich text only)`);
 }
@@ -101,11 +104,10 @@ row('Theme colors', 'Hex', 'CSS variable', 'Setting');
 for (const f of get('global_colors').children) row(f.label, color(`global_colors.${f.name}`), `--color-${f.name.replace(/_/g, '-')}`, `Global colors → ${f.label}`);
 blank();
 
-row('Button styling', 'Background', 'Text', 'Border', 'Radius', 'Padding desktop (T/R/B/L)', 'Padding mobile ≤767.98', 'Hover background', 'Hover text', 'Hover border', 'Font / size / weight', 'Class');
+row('Button styling', 'Background', 'Text', 'Border', 'Radius', 'Padding desktop (T/R/B/L)', 'Padding mobile ≤767.98', 'Hover background', 'Hover text', 'Hover border', 'Class');
 for (const b of get('buttons_group').children) {
   const p = `buttons_group.${b.name}`;
-  const f = fontOf(`${p}.text.font`);
-  row(b.label, color(`${p}.background.color`), String(f.color || '').toUpperCase(), borderOf(`${p}.border.border`), px(val(`${p}.corner.radius`)), padOf(`${p}.spacing.spacing`), padOf(`${p}.spacing.mobile_spacing`), color(`${p}.hover.background.color`), color(`${p}.hover.text.color`), borderOf(`${p}.hover.border.border`), `${f.family} / ${px(f.size)} / ${weight(f.weight)}`, `.btn-${b.name.replace(/_/g, '-')}`);
+    row(b.label, color(`${p}.background.color`), color(`${p}.text.color`), borderOf(`${p}.border.border`), px(val(`${p}.corner.radius`)), padOf(`${p}.spacing.spacing`), padOf(`${p}.spacing.mobile_spacing`), color(`${p}.hover.background.color`), color(`${p}.hover.text.color`), borderOf(`${p}.hover.border.border`), `.btn-${b.name.replace(/_/g, '-')}`);
 }
 row('Button gap', px(val('spacing.button_gap')));
 blank();

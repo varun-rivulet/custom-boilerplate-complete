@@ -114,7 +114,7 @@ The vendor files keep their MIT license banners. The only change to them is that
   - The kit also contains Area Extended, Area Extended Light, Area Normal, Area Normal Light and Neue Kabel. They only download if CSS uses them.
   - **Adobe kit settings (in Adobe Fonts, not in the theme):** add every domain the site runs on (including the HubSpot preview and `*.hs-sites.com` domains) to the kit, or the font won't load there. The kit currently uses `font-display: auto`; set it to `swap` in the kit settings to match our rule.
   - **Re-skin:** replace the `<link>` in `layouts/base.html`. If the family name changes, update the default of `global_fonts.secondary` in `theme/fields.json` (HubSpot's font picker can't select Adobe families).
-- **Text styles:** each style in Theme settings → Text (H1–H6, Body, Links, Eyebrow) has its own font field that follows Primary or Secondary until changed, and sets the weight and color. **Defaults:** headings use Primary (Inter 500). Body, links, eyebrow and buttons use Secondary. Forms follow the body font; the form title follows H5.
+- **Text styles:** each style in Theme settings → Text (H1–H6, Body, Links, Eyebrow, Buttons) has its own font field that follows Primary or Secondary until changed, and sets the weight and color (Buttons: no color, each button sets its own in Buttons Group). Other groups only have a text color. **Defaults:** headings use Primary (Inter 500). Body, links, eyebrow and buttons use Secondary. Forms follow the body font; the form title uses the H5 style and has its own color.
 - **Sizes:** H2–H6 and body have one size per breakpoint tier (Text → style → Font size). Line heights are per style. There are no Display, Lead or Small styles: small text (form help text, blog dates and meta, footer bottom bar) uses the eyebrow size.
 
 ## Shadows
@@ -128,7 +128,7 @@ The header dropdown uses `--shadow-md`, whose color is the heading color mixed w
 
 ## Colors
 
-Theme settings → **Global colors** holds the 16 palette colors: Primary, Text, Secondary, White, Page background, Heading, Dark, Secondary tint (light), Secondary tint, Accent tint, Primary tint, Muted, Accent, Primary dark, Highlight and Border. They are the only hex values you normally change. Every other color setting (text styles, buttons, forms, website header and footer) is a color picker that follows a palette color until someone changes it.
+Theme settings → **Global colors** (closed until you open it) holds the 16 palette colors: Primary, Text, Secondary, White, Page background, Heading, Dark, Secondary tint (light), Secondary tint, Accent tint, Primary tint, Muted, Accent, Primary dark, Highlight and Border. They are the only hex values you normally change. In a client project, delete the colors the site does not use. Every other color setting (text styles, buttons, forms, website header and footer) is a color picker that follows a palette color until someone changes it.
 
 - **When you change Primary, update Primary dark too.** Primary dark is a fixed color, not calculated from Primary.
 - **Page background** is the body background. **Border** is for decorative lines only; form inputs have their own border (Forms → Fields → Border).
@@ -137,7 +137,7 @@ Theme settings → **Global colors** holds the 16 palette colors: Primary, Text,
 How modules use them:
 - Light backgrounds use the text style colors (Text → H1–H6, Body, Links, Eyebrow).
 - Text always uses the **Text** colors, on every background (there is no Text on dark backgrounds group and no Auto / Dark / Light text option). Buttons keep the variant the editor selected. On dark backgrounds, choose a suitable button variant (e.g. White or White outline).
-- **Website header** and **Website footer** set the header and footer colors. The footer uses its text color for headings and icons and the same color at 25% opacity for dividers; links (incl. social icons), the description and the copyright have their own colors that follow the text color until you change them. Header menu links grow a bar from the left on hover; drop-down links get the Link hover text and background colors.
+- **Website header** and **Website footer** hold colors only; sizes and spacing of the header and footer are in `main.css`. The footer has one text color for all its text and headings, used at 25% opacity for dividers; links (incl. social icons) have their own color and hover color. Header menu links grow a bar from the left on hover; drop-down links get the Link hover text and background colors.
 - **Tables** (Theme settings → Tables) style tables in rich text (Base Module description, blog posts, HubSpot rich text): header row text and background, body text, border color and width, cell padding and optional striped rows. Wide tables in the Base Module and blog posts scroll sideways inside their own box on small screens.
 - **Buttons:** Base Module buttons and both header buttons have a "Show arrow" toggle (arrow icon after the text; it moves 4px to the right on hover, not with reduced motion).
 
@@ -315,7 +315,7 @@ Most checks run automatically: `cd qa && npm run qa` uploads the theme, seeds "Q
    - Layout at every breakpoint down to 360px: three areas side by side on desktop, logo row on top at ≤991.98, one column with 2-column menus at ≤767.98, no horizontal scroll.
 
 19. **Theme settings inheritance:** change Primary in Global colors. The primary button, primary outline button and every other setting that still follows Primary change with it, in the editor preview and on the live page. Change a button's background directly: it keeps that color. Check that inherited values reach `main.css` (for example `--btn-bg` is a hex, not empty).
-20. **Button styles:** all 9 styles plus Text link render in the Base Module and as the header button, with hover colors and hover radius; the form submit button follows Forms → Submit button → Style. Each variant's line height, letter spacing and desktop/mobile padding apply (mobile padding at ≤767.98px); the space between buttons follows Spacing → Button gap.
+20. **Button styles:** all 9 styles plus Text link render in the Base Module and as the header button, with hover colors and hover radius; the form submit button follows Forms → Submit button → Style. Text → Buttons (font, size, line height, letter spacing) applies to every variant and each variant's desktop/mobile padding applies (mobile padding at ≤767.98px); the space between buttons follows Spacing → Button gap.
 
 ## Notes
 

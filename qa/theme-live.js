@@ -77,7 +77,7 @@ const mutate = (f, p) => {
 };
 
 const FONT_TEST = { primary: { font: 'Lora', fallback: 'serif' }, secondary: { font: 'qa-adobe-test', fallback: 'serif' } };
-const FONT_WEIGHTS = { h1: '600', h2: '700', h3: '600', h4: '400', h5: '700', h6: '600', body_font: '300', links: '700', eyebrow: '600' };
+const FONT_WEIGHTS = { h1: '600', h2: '700', h3: '600', h4: '400', h5: '700', h6: '600', body_font: '300', links: '700', eyebrow: '600', buttons: '700' };
 const buildFonts = () => {
   const real = JSON.parse(fs.readFileSync(BACKUP, 'utf8'));
   const changes = {};
@@ -91,10 +91,13 @@ const buildFonts = () => {
   for (const g of tx.children) {
     const f = (g.children || []).find((x) => x.type === 'font');
     if (!f) continue;
-    const hex = sentinelHex();
-    if (f.inherited_value && f.inherited_value.property_value_paths) delete f.inherited_value.property_value_paths.color;
-    f.default = { ...f.default, variant: FONT_WEIGHTS[g.name], color: hex };
-    changes[`text.${g.name}.font.color`] = { kind: 'color', want: hex, key: g.name };
+    f.default = { ...f.default, variant: FONT_WEIGHTS[g.name] };
+    if (g.name !== 'buttons') {
+      const hex = sentinelHex();
+      if (f.inherited_value && f.inherited_value.property_value_paths) delete f.inherited_value.property_value_paths.color;
+      f.default.color = hex;
+      changes[`text.${g.name}.font.color`] = { kind: 'color', want: hex, key: g.name };
+    }
     changes[`text.${g.name}.font.weight`] = { kind: 'weight', want: FONT_WEIGHTS[g.name], key: g.name };
   }
   fs.writeFileSync(FIELDS, JSON.stringify(real, null, 2).replace(/\n/g, '\r\n') + '\r\n');
@@ -184,14 +187,14 @@ const main = async () => {
         const pg = await ctx.newPage();
         await pg.setViewportSize({ width: 1440, height: 900 });
         await pg.goto(baseUrl, { waitUntil: 'networkidle' });
-        const sels = { h1: '#qa-h1-heading h1', h2: '#qa-h1-heading .section-description h2', h3: '#qa-h1-heading .section-description h3', h4: '#qa-h1-heading .section-description h4', h5: '#qa-h1-heading .section-description h5', h6: '#qa-h1-heading .section-description h6', body_font: '#qa-plain .section-description p', eyebrow: '#qa-plain .section-eyebrow p' };
+        const sels = { h1: '#qa-h1-heading h1', h2: '#qa-h1-heading .section-description h2', h3: '#qa-h1-heading .section-description h3', h4: '#qa-h1-heading .section-description h4', h5: '#qa-h1-heading .section-description h5', h6: '#qa-h1-heading .section-description h6', body_font: '#qa-plain .section-description p', eyebrow: '#qa-plain .section-eyebrow p', buttons: '#qa-plain a.btn-primary' };
         const got = await pg.evaluate((ss) => Object.fromEntries(Object.entries(ss).map(([k, sel]) => { const el = document.querySelector(sel); if (!el) return [k, null]; const c = getComputedStyle(el); return [k, { fam: c.fontFamily, w: c.fontWeight, col: c.color }]; })), sels);
         for (const [k, g] of Object.entries(got)) {
-          const style = k === 'eyebrow' || k === 'body_font' ? FONT_TEST.secondary : FONT_TEST.primary;
+          const style = ['eyebrow', 'body_font', 'buttons'].includes(k) ? FONT_TEST.secondary : FONT_TEST.primary;
           if (!g) { add(group, `text.${k} rendered`, 'FAIL', 'element not found', 1440); continue; }
           add(group, `text.${k}.font.family → rendered family`, g.fam.includes(`"${style.font}"`) || g.fam.includes(style.font) ? 'PASS' : 'FAIL', g.fam, 1440);
           add(group, `text.${k}.font.weight → rendered weight`, String(g.w) === FONT_WEIGHTS[k] ? 'PASS' : 'FAIL', g.w, 1440);
-          add(group, `text.${k}.font.color → rendered color`, g.col === hexRgb(changes[`text.${k}.font.color`].want) ? 'PASS' : 'FAIL', g.col, 1440);
+          if (changes[`text.${k}.font.color`]) add(group, `text.${k}.font.color → rendered color`, g.col === hexRgb(changes[`text.${k}.font.color`].want) ? 'PASS' : 'FAIL', g.col, 1440);
         }
         const faces = [...html.matchAll(/@font-face\s*\{[^}]*\}/g)].map((m) => m[0]);
         const lora = faces.filter((x) => /font-family:\s*"Lora"/.test(x));

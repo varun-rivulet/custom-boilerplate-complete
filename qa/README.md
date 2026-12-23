@@ -40,7 +40,7 @@ The report is written to `qa/reports/<timestamp>/report.md` with screenshots (gi
 
 ## Theme check
 
-`node tools/check-theme.js <theme folder>` (default `theme/`, no portal needed) lists module fields that the module never uses and fixed sizes or colors in `main.css`. Exit code 1 when it finds something.
+`node tools/check-theme.js <theme folder>` (default `theme/`, no portal needed) lists module fields that the module never uses, size or text-style settings outside the places allowed for them (Text group, Base Module spacing), unused or double global colors, links that repeat the menu field, fixed colors in `main.css` and `url("{{ ... }}")`, which turns the file red in the HubSpot editor. Exit code 1 when it finds something.
 
 ## Design QA (page against Figma, PDF or picture)
 
@@ -65,7 +65,7 @@ What each design source gives:
 
 **Photos and icons** are compared as pictures when the Figma frame has a design picture (`image`, or the Figma API). The script reports how much they look alike. A photo below 90% is a FAIL (crop, position, overlay), and so is one that is clearly lighter or darker. Icons below 40% are a FAIL and up to 80% MANUAL. Use a picture at full design width: small icons are hard to judge in a reduced one.
 
-Every page is also opened at 1920, 1440, 1366, 1024, 767, 600 and 390 for a screenshot and these checks: horizontal scroll, text or fields cut off at the edge, texts on top of each other, words split over two lines, images that do not load, and once per page one H1, heading order and console errors.
+Every page is also opened at 1920, 1440, 1366, 1024, 767, 600 and 390 for a screenshot and these checks: horizontal scroll, text or fields cut off at the edge, texts on top of each other, words split over two lines, images that do not load, and once per page one H1, heading order and console errors. At the first width of 992px or more, every link, button and menu item is hovered and focused once: a **hover** or **focus** FAIL means nothing changes, so the element needs an effect (a logo is left out).
 
 **Figma access** (one of two ways):
 

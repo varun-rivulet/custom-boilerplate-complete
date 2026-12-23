@@ -164,7 +164,7 @@ const runMenuSettings = async ({ open, add, shots, baseUrl, hfUrl }) => {
         wideScrolls: wide ? wide.scrollWidth > wide.clientWidth : null,
         pageScroll: document.documentElement.scrollWidth > window.innerWidth,
         arrows, presetS: pt('#qa-preset-s'), presetL: pt('#qa-preset-l'), padS: parseFloat(root.getPropertyValue('--section-pad-s')), padL: parseFloat(root.getPropertyValue('--section-pad-l')),
-        footer: f && { link: fl && getComputedStyle(fl).color, social: fs && getComputedStyle(fs).color, socialBorder: fs && getComputedStyle(fs).borderTopColor, desc: fd && getComputedStyle(fd).color, copy: fc && getComputedStyle(fc).color, wantLink: probe('--footer-link'), wantDesc: probe('--footer-description'), wantCopy: probe('--footer-copyright'), text: probe('--footer-text') },
+        footer: f && { link: fl && getComputedStyle(fl).color, social: fs && getComputedStyle(fs).color, socialBorder: fs && getComputedStyle(fs).borderTopColor, desc: fd && getComputedStyle(fd).color, copy: fc && getComputedStyle(fc).color, wantLink: probe('--footer-link'), text: probe('--footer-text') },
       };
     });
     const at = `at ${w}px`;
@@ -180,8 +180,8 @@ const runMenuSettings = async ({ open, add, shots, baseUrl, hfUrl }) => {
       const tf = await a.locator('.btn-arrow').evaluate((el) => getComputedStyle(el).transform);
       add(20, 'Button arrow slides 4px on hover', /matrix\(1, 0, 0, 1, 4, 0\)/.test(tf) ? 'PASS' : 'FAIL', tf, baseUrl);
       if (r.footer) {
-        const fOk = r.footer.link === r.footer.wantLink && r.footer.social === r.footer.wantLink && r.footer.socialBorder === r.footer.wantLink && r.footer.desc === r.footer.wantDesc && r.footer.copy === r.footer.wantCopy;
-        add(18, 'Footer link (incl. social icons and their border), description and copyright colors follow Theme settings', fOk ? 'PASS' : 'FAIL', JSON.stringify(r.footer), baseUrl);
+        const fOk = r.footer.link === r.footer.wantLink && r.footer.social === r.footer.wantLink && r.footer.socialBorder === r.footer.wantLink && [r.footer.desc, r.footer.copy].every((c) => !c || c === r.footer.text);
+        add(18, 'Footer link (incl. social icons and their border) and text colors follow Theme settings', fOk ? 'PASS' : 'FAIL', JSON.stringify(r.footer), baseUrl);
       }
     }
     add(6, `Padding presets Small / Large ${at}`, near(r.presetS, r.padS) && near(r.presetL, r.padL) ? 'PASS' : 'FAIL', `S ${r.presetS} want ${r.padS}; L ${r.presetL} want ${r.padL}`, baseUrl);

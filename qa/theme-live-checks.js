@@ -117,6 +117,15 @@ const renderChecks = async ({ group, S, ctx, urls, add, WIDTHS, tierIdx, hexRgb 
       if (eu) row('text.eyebrow.uppercase → eyebrow text transform', m.eyebrow.tt === (eu.want ? 'uppercase' : 'none'), m.eyebrow.tt);
       const el = want('text.eyebrow.letter_spacing');
       if (el !== undefined) row('text.eyebrow.letter_spacing → eyebrow letter spacing', near(parseFloat(m.eyebrow.ls), el, 0.3), m.eyebrow.ls);
+      const pb = m.btn.primary;
+      const btnSize = want('text.buttons.size');
+      if (btnSize !== undefined) row('text.buttons.size → button text size', near(pb.fs, btnSize), `${pb.fs}`);
+      const btnLine = want('text.buttons.line_height');
+      if (btnLine !== undefined) row('text.buttons.line_height → button line height', near(pb.lh, btnLine * pb.fs, 1), `${pb.lh} for ${pb.fs}`);
+      const btnSpace = want('text.buttons.letter_spacing');
+      if (btnSpace !== undefined) row('text.buttons.letter_spacing → button letter spacing', near(parseFloat(pb.ls), btnSpace, 0.3), pb.ls);
+      const btnCase = want('text.buttons.transform');
+      if (btnCase !== undefined) row('text.buttons.transform → button text transform', pb.tt === btnCase, pb.tt);
       const uo = want('text.links.underline_offset');
       if (uo !== undefined) row('text.links.underline_offset → rich text link underline offset', near(parseFloat(m.richLink.offset), uo), m.richLink.offset);
       const lc = S['text.links.hover_color'];
@@ -133,9 +142,7 @@ const renderChecks = async ({ group, S, ctx, urls, add, WIDTHS, tierIdx, hexRgb 
         row(`${P}.border → width and colour`, near(b.bw, S[`${P}.border.border`].width) && b.bc === hexRgb(want(`${P}.border.border`)), `${b.bw}px ${b.bc}`);
         row(`${P}.corner.radius → radius`, near(b.r, want(`${P}.corner.radius`)), `${b.r}`);
         row(`${P}.spacing → padding (${w <= 767 ? 'mobile' : 'desktop'})`, near(b.pt, pad) && near(b.pl, padL), `${b.pt}/${b.pl} want ${pad}/${padL}`);
-        row(`${P}.text.line_height → line height`, near(b.lh, want(`${P}.text.line_height`) * b.fs, 1), `${b.lh} for ${b.fs}`);
-        row(`${P}.text.letter_spacing → letter spacing`, near(parseFloat(b.ls), want(`${P}.text.letter_spacing`), 0.3), b.ls);
-        row(`${P}.text.transform → text transform`, b.tt === want(`${P}.text.transform`), b.tt);
+        row(`${P}.text.color → text color`, b.color === hexRgb(want(`${P}.text.color`)), b.color);
       }
     }
     if (group === 'header') {

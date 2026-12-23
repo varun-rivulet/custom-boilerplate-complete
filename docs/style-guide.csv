@@ -1,10 +1,10 @@
 ﻿Style Guide,,,,,,,,,,Project Detail
-Project,Custom Boilerplate
+Project,(project name)
 Design source,(Figma link / PDF / screenshots folder)
-HubSpot portal ID,51597413
+HubSpot portal ID,(portal ID)
 HubSpot logins,In 1Password (never in this sheet)
 Adobe Fonts kit,https://use.typekit.net/kwi4rat.css
-Generated from,theme/fields.json (theme settings defaults) by tools/style-guide.js,,,,,,,,,Generated 2026-11-27
+Generated from,theme/fields.json (theme settings defaults) by tools/style-guide.js,,,,,,,,,Generated 2026-12-23
 
 Typography,Font family,Font source,CSS variable,Desktop,Laptop ≤1366.98,Laptop ≤1200.98,Tablet ≤991.98,Mobile ≤767.98,Weight,Line height,Color,Notes
 H1,Inter,GOOGLE,--h1-font,85px,81px,71px,58px,47px,500,1.011,#0F172A,transform: none
@@ -15,6 +15,7 @@ H5,Inter,GOOGLE,--h5-font,24px,22px,22px,20px,20px,500,1.2,#0F172A,transform: no
 H6,Inter,GOOGLE,--h6-font,20px,20px,18px,18px,18px,500,1.2,#0F172A,transform: none
 Body (p),peridot-pe-variable,ADOBE,--body-font,18px,18px,18px,16px,16px,400,1.4,#1F2937,
 Eyebrow / small text,peridot-pe-variable,ADOBE,--eyebrow-font,16px,16px,16px,16px,16px,500,,#334155,"uppercase: true; letter spacing 1.6px; also form help text, blog meta, footer bottom bar"
+Buttons,peridot-pe-variable,ADOBE,--btn-font,16px,16px,16px,16px,16px,500,1.15,,transform none; letter spacing 0px; colors per button below
 Links,peridot-pe-variable,ADOBE,--link-font,,,,,,500,,#334155,hover #0F172A; underline offset 4px (rich text only)
 
 Global fonts,Family,Source,Fallback
@@ -39,16 +40,16 @@ Primary dark,#1D4ED8,--color-primary-dark,Global colors → Primary dark
 Highlight,#D97706,--color-highlight,Global colors → Highlight
 Border,#CBD5E1,--color-border,Global colors → Border
 
-Button styling,Background,Text,Border,Radius,Padding desktop (T/R/B/L),Padding mobile ≤767.98,Hover background,Hover text,Hover border,Font / size / weight,Class
-Primary button,#3B82F6,#0F172A,2px solid #3B82F6,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#3B82F6 @ 0%,#0F172A,2px solid #3B82F6,peridot-pe-variable / 16px / 500,.btn-primary
-Secondary button,#334155,#FFFFFF,2px solid #334155,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#334155 @ 0%,#334155,2px solid #334155,peridot-pe-variable / 16px / 500,.btn-secondary
-Dark button,#0B1F3A,#FFFFFF,2px solid #0B1F3A,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#0B1F3A @ 0%,#0B1F3A,2px solid #0B1F3A,peridot-pe-variable / 16px / 500,.btn-dark
-White button,#FFFFFF,#0B1F3A,2px solid #FFFFFF,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#FFFFFF @ 0%,#FFFFFF,2px solid #FFFFFF,peridot-pe-variable / 16px / 500,.btn-white
-Accent button,#F59E0B,#0F172A,2px solid #F59E0B,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#F59E0B @ 0%,#0F172A,2px solid #F59E0B,peridot-pe-variable / 16px / 500,.btn-accent
-Primary outline button,#3B82F6 @ 0%,#0F172A,2px solid #3B82F6,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#3B82F6,#0F172A,2px solid #3B82F6,peridot-pe-variable / 16px / 500,.btn-primary-outline
-Secondary outline button,#334155 @ 0%,#334155,2px solid #334155,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#334155,#FFFFFF,2px solid #334155,peridot-pe-variable / 16px / 500,.btn-secondary-outline
-White outline button,#FFFFFF @ 0%,#FFFFFF,2px solid #FFFFFF,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#FFFFFF,#0B1F3A,2px solid #FFFFFF,peridot-pe-variable / 16px / 500,.btn-white-outline
-Dark outline button,#0B1F3A @ 0%,#0B1F3A,2px solid #0B1F3A,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#0B1F3A,#FFFFFF,2px solid #0B1F3A,peridot-pe-variable / 16px / 500,.btn-dark-outline
+Button styling,Background,Text,Border,Radius,Padding desktop (T/R/B/L),Padding mobile ≤767.98,Hover background,Hover text,Hover border,Class
+Primary button,#3B82F6,#0F172A,2px solid #3B82F6,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#3B82F6 @ 0%,#0F172A,2px solid #3B82F6,.btn-primary
+Secondary button,#334155,#FFFFFF,2px solid #334155,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#334155 @ 0%,#334155,2px solid #334155,.btn-secondary
+Dark button,#0B1F3A,#FFFFFF,2px solid #0B1F3A,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#0B1F3A @ 0%,#0B1F3A,2px solid #0B1F3A,.btn-dark
+White button,#FFFFFF,#0B1F3A,2px solid #FFFFFF,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#FFFFFF @ 0%,#FFFFFF,2px solid #FFFFFF,.btn-white
+Accent button,#F59E0B,#0F172A,2px solid #F59E0B,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#F59E0B @ 0%,#0F172A,2px solid #F59E0B,.btn-accent
+Primary outline button,#3B82F6 @ 0%,#0F172A,2px solid #3B82F6,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#3B82F6,#0F172A,2px solid #3B82F6,.btn-primary-outline
+Secondary outline button,#334155 @ 0%,#334155,2px solid #334155,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#334155,#FFFFFF,2px solid #334155,.btn-secondary-outline
+White outline button,#FFFFFF @ 0%,#FFFFFF,2px solid #FFFFFF,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#FFFFFF,#0B1F3A,2px solid #FFFFFF,.btn-white-outline
+Dark outline button,#0B1F3A @ 0%,#0B1F3A,2px solid #0B1F3A,24px,10 / 24 / 10 / 24px,8 / 20 / 8 / 20px,#0B1F3A,#FFFFFF,2px solid #0B1F3A,.btn-dark-outline
 Button gap,16px
 
 Container & spacing,Value,,,Notes
@@ -79,13 +80,13 @@ Website footer,Value,Setting path
 Text → Color,#FFFFFF,footer.text.color
 Links → Link color,#FFFFFF,footer.links.color
 Link hover → Color,#F59E0B,footer.link_hover.color
-Description → Description color,#FFFFFF,footer.description.color
-Copyright → Copyright color,#FFFFFF,footer.copyright.color
 Background → Color,#0B1F3A,footer.background.color
 
 Forms,Value,Setting path
+Title → Text → Color,#0F172A,forms.title.text.color
 Labels → Text → Color,#1F2937,forms.labels.text.color
 Help text → Text → Color,#1F2937,forms.help_text.text.color
+Error → Text → Color,#DC2626,forms.error.text.color
 Fields → Text → Color,#1F2937,forms.fields.text.color
 Fields → Placeholder → Color,#64748B,forms.fields.placeholder.color
 Fields → Background → Color,#FFFFFF,forms.fields.background.color

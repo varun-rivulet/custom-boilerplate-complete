@@ -162,7 +162,13 @@ test('page checks: cut off and overlapping text, sliders left alone', async () =
   assert.deepStrictEqual(await items('icon-button', '.y{margin-top:-20px;line-height:20px;font-size:0;color:transparent}.x{margin:0;line-height:20px}', add('<p class="x">First line here</p><p class="y">Second line here</p>')), []);
 });
 
-test('theme check: the theme is clean, a dead field and a fixed size are found', () => {
+test('finds links and buttons without a hover or focus effect', async () => {
+  const none = variant('no-effect', '.btn:hover{text-decoration:none;filter:none}.logo:focus-visible{outline:none}');
+  const { rows } = await run('interact', none, figma());
+  assert.deepStrictEqual(fails(rows), ['hover | hero: Get started | nothing changes under the mouse', 'focus | top: Acme Studio | nothing shows with keyboard focus']);
+});
+
+test('theme check: the theme is clean, and what editors should not get is found', () => {
   const { spawnSync } = require('child_process');
   const check = (folder) => spawnSync(process.execPath, [path.join(__dirname, '../../tools/check-theme.js'), folder], { encoding: 'utf8' });
   const theme = path.join(__dirname, '../../theme');
@@ -171,12 +177,27 @@ test('theme check: the theme is clean, a dead field and a fixed size are found',
   fs.cpSync(theme, copy, { recursive: true });
   const file = path.join(copy, 'modules/footer.module/module.html');
   fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/logo\.link/g, 'logo.other'));
-  fs.appendFileSync(path.join(copy, 'css/main.css'), '\n.x{padding:37px}\n');
+  fs.appendFileSync(path.join(copy, 'css/main.css'), `
+.x{padding:37px}
+.y{color:#123456}
+.z{mask:url("{{ get_asset_url('../images/x.svg') }}")}
+`);
+  const settings = path.join(copy, 'fields.json');
+  const fields = JSON.parse(fs.readFileSync(settings, 'utf8'));
+  const group = (name) => fields.find((f) => f.name === name);
+  group('footer').children.push({ type: 'number', name: 'logo_width', label: 'Logo width', default: 200 });
+  group('forms').children.push({ type: 'font', name: 'extra', label: 'Font', default: {} });
+  group('global_colors').expanded = true;
+  group('global_colors').children.push({ type: 'color', name: 'spare', label: 'Spare', default: { color: group('global_colors').children[0].default.color, opacity: 100 } });
+  fs.writeFileSync(settings, JSON.stringify(fields));
+  const cards = path.join(copy, 'modules/cards-grid.module/fields.json');
+  fs.writeFileSync(cards, JSON.stringify([...JSON.parse(fs.readFileSync(cards, 'utf8')), { type: 'number', name: 'icon_size', label: 'Icon size', default: 40 }]));
   const { status, stdout } = check(copy);
   assert.strictEqual(status, 1);
   assert.match(stdout, /footer\.module: field "logo\.link" is never used/);
-  assert.match(stdout, /fixed size in "\.x": padding:37px/);
-  assert.match(stdout, /2 problem/);
+  [/fixed color in "\.y"/, /turns the rest of the file red/, /"footer\.logo_width": header and footer settings are colors only/, /font field "forms\.extra"/, /Global colors is always open/, /global color "Spare" is not used/, /"Primary" and "Spare" are the same color/, /cards-grid\.module: size setting "icon_size"/, /cards-grid\.module: field "icon_size" is never used/].forEach((found) => assert.match(stdout, found));
+  assert.doesNotMatch(stdout, /37px/);
+  assert.match(stdout, /10 problem/);
 });
 
 test('clear errors for wrong input', async () => {

@@ -56,14 +56,14 @@ const loadDesign = async (frame, { tools, outDir, file, refresh, log }) => {
   return { source: 'image', width, height: (size.height * width) / size.width, texts: [], images: [], label: 'Picture', picture };
 };
 
-const measureFrame = async ({ browser, tools, page, design, width, file, outDir, tolerance, first }) => {
+const measureFrame = async ({ browser, tools, page, design, width, file, outDir, tolerance, first, interact }) => {
   const pageImage = `${file}-page.png`;
   const shot = path.join(outDir, pageImage);
   const view = await openPage(browser, { url: page.url, width, ignore: page.ignore, shot });
   try {
     const info = { ...view.info, viewport: width };
     const rows = generalChecks({ info, errors: view.errors, first });
-    if (!design) return { width, file, sourceLabel: 'page checks only', pageImage, rows };
+    if (!design) { if (interact) rows.push(...await view.interact()); return { width, file, sourceLabel: 'page checks only', pageImage, rows }; }
     if (design.scaled && design.scaled !== 1) rows.push({ status: 'INFO', area: 'layout', item: 'PDF scale', detail: `The PDF page was scaled ${design.scaled.toFixed(3)} times to ${width}px, so its sizes are approximate` });
     if (design.source === 'image') rows.push({ status: 'MANUAL', area: 'layout', item: 'Picture only', detail: 'Text, sizes and colors cannot be measured from a picture: compare the two sides by eye' });
     else if (!design.texts.length) rows.push({ status: 'BLOCKED', area: 'text', item: 'Design text', detail: design.source === 'pdf' ? 'This PDF page has no readable text (outlined or scanned): compare by eye or use the Figma link' : 'The Figma frame has no text' });
@@ -87,6 +87,7 @@ const measureFrame = async ({ browser, tools, page, design, width, file, outDir,
       if (design.source === 'figma' && design.picture) rows.push(...await pictureChecks({ tools, design, designFile: path.join(outDir, design.picture), pageFile: shot, pairs, rows: compared }));
       else if (design.source === 'figma' && design.images.length) rows.push({ status: 'MANUAL', area: 'picture', item: 'Photos and icons', detail: 'No picture of the design was given, so photos and icons were not compared. Add "image" to the frame.' });
     }
+    if (interact) rows.push(...await view.interact());
     return { width, file, source: design.source, sourceLabel: design.label, designImage: design.picture, pageImage, rows };
   } finally {
     await view.close();
@@ -115,7 +116,7 @@ const runDesignQa = async ({ config, baseDir, outDir, refresh = false, log = () 
       const frames = [];
       for (const [i, job] of jobs.entries()) {
         log(`${page.name}: ${job.width}px${job.design ? ` against ${job.design.label}` : ''}`);
-        try { frames.push(await measureFrame({ browser, tools, page, ...job, outDir, tolerance, first: i === 0 })); } catch (err) { throw new DesignError(`Could not check ${safeUrl(page.url)} at ${job.width}px: ${err.message.split('\n')[0].split(page.url).join(safeUrl(page.url))}`); }
+        try { frames.push(await measureFrame({ browser, tools, page, ...job, outDir, tolerance, first: i === 0, interact: job === jobs.find((j) => j.width >= 992) })); } catch (err) { throw new DesignError(`Could not check ${safeUrl(page.url)} at ${job.width}px: ${err.message.split('\n')[0].split(page.url).join(safeUrl(page.url))}`); }
       }
       done.push({ name: page.name, url: safeUrl(page.url), frames });
     }

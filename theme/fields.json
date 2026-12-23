@@ -3,7 +3,7 @@
     "type": "group",
     "name": "global_colors",
     "label": "Global colors",
-    "expanded": true,
+    "expanded": false,
     "children": [
       {
         "type": "color",
@@ -1636,6 +1636,94 @@
             "default": 1.6
           }
         ]
+      },
+      {
+        "type": "group",
+        "name": "buttons",
+        "label": "Buttons",
+        "children": [
+          {
+            "type": "font",
+            "name": "font",
+            "label": "Font",
+            "load_external_fonts": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "font": "theme.global_fonts.secondary.font",
+                "font_set": "theme.global_fonts.secondary.font_set",
+                "fallback": "theme.global_fonts.secondary.fallback"
+              }
+            },
+            "default": {
+              "variant": "500"
+            },
+            "visibility": {
+              "hidden_subfields": {
+                "styles": true,
+                "size": true,
+                "color": true
+              }
+            },
+            "help_text": "Family and weight of every button. The text color is set per button in Buttons Group."
+          },
+          {
+            "type": "number",
+            "name": "size",
+            "label": "Size",
+            "display": "text",
+            "min": 10,
+            "max": 40,
+            "step": 1,
+            "suffix": "px",
+            "default": 16
+          },
+          {
+            "type": "choice",
+            "name": "transform",
+            "label": "Transform",
+            "display": "select",
+            "choices": [
+              [
+                "none",
+                "None"
+              ],
+              [
+                "capitalize",
+                "Capitalize"
+              ],
+              [
+                "uppercase",
+                "Uppercase"
+              ],
+              [
+                "lowercase",
+                "Lowercase"
+              ]
+            ],
+            "default": "none"
+          },
+          {
+            "type": "number",
+            "name": "line_height",
+            "label": "Line height",
+            "display": "text",
+            "min": 1,
+            "max": 2,
+            "step": 0.05,
+            "default": 1.15
+          },
+          {
+            "type": "number",
+            "name": "letter_spacing",
+            "label": "Letter spacing",
+            "display": "text",
+            "min": 0,
+            "max": 10,
+            "step": 0.1,
+            "suffix": "px",
+            "default": 0
+          }
+        ]
       }
     ]
   },
@@ -1655,75 +1743,17 @@
             "label": "Text",
             "children": [
               {
-                "type": "font",
-                "name": "font",
-                "label": "Font",
-                "load_external_fonts": true,
+                "type": "color",
+                "name": "color",
+                "label": "Color",
                 "inherited_value": {
                   "property_value_paths": {
-                    "font": "theme.global_fonts.secondary.font",
-                    "font_set": "theme.global_fonts.secondary.font_set",
-                    "fallback": "theme.global_fonts.secondary.fallback",
                     "color": "theme.global_colors.heading.color"
                   }
                 },
                 "default": {
-                  "variant": "500",
-                  "size": 16,
-                  "size_unit": "px"
-                },
-                "visibility": {
-                  "hidden_subfields": {
-                    "styles": true
-                  }
-                },
-                "help_text": "Family, weight, size and text color."
-              },
-              {
-                "type": "choice",
-                "name": "transform",
-                "label": "Transform",
-                "display": "select",
-                "choices": [
-                  [
-                    "none",
-                    "None"
-                  ],
-                  [
-                    "capitalize",
-                    "Capitalize"
-                  ],
-                  [
-                    "uppercase",
-                    "Uppercase"
-                  ],
-                  [
-                    "lowercase",
-                    "Lowercase"
-                  ]
-                ],
-                "default": "none"
-              },
-              {
-                "type": "number",
-                "name": "line_height",
-                "label": "Line height",
-                "display": "text",
-                "min": 1,
-                "max": 2,
-                "step": 0.05,
-                "default": 1.15
-              },
-              {
-                "type": "number",
-                "name": "letter_spacing",
-                "label": "Letter spacing",
-                "display": "text",
-                "min": 0,
-                "max": 10,
-                "step": 0.1,
-                "suffix": "px",
-                "default": 0
+                  "opacity": 100
+                }
               }
             ]
           },
@@ -2031,75 +2061,17 @@
             "label": "Text",
             "children": [
               {
-                "type": "font",
-                "name": "font",
-                "label": "Font",
-                "load_external_fonts": true,
+                "type": "color",
+                "name": "color",
+                "label": "Color",
                 "inherited_value": {
                   "property_value_paths": {
-                    "font": "theme.global_fonts.secondary.font",
-                    "font_set": "theme.global_fonts.secondary.font_set",
-                    "fallback": "theme.global_fonts.secondary.fallback",
                     "color": "theme.global_colors.white.color"
                   }
                 },
                 "default": {
-                  "variant": "500",
-                  "size": 16,
-                  "size_unit": "px"
-                },
-                "visibility": {
-                  "hidden_subfields": {
-                    "styles": true
-                  }
-                },
-                "help_text": "Family, weight, size and text color."
-              },
-              {
-                "type": "choice",
-                "name": "transform",
-                "label": "Transform",
-                "display": "select",
-                "choices": [
-                  [
-                    "none",
-                    "None"
-                  ],
-                  [
-                    "capitalize",
-                    "Capitalize"
-                  ],
-                  [
-                    "uppercase",
-                    "Uppercase"
-                  ],
-                  [
-                    "lowercase",
-                    "Lowercase"
-                  ]
-                ],
-                "default": "none"
-              },
-              {
-                "type": "number",
-                "name": "line_height",
-                "label": "Line height",
-                "display": "text",
-                "min": 1,
-                "max": 2,
-                "step": 0.05,
-                "default": 1.15
-              },
-              {
-                "type": "number",
-                "name": "letter_spacing",
-                "label": "Letter spacing",
-                "display": "text",
-                "min": 0,
-                "max": 10,
-                "step": 0.1,
-                "suffix": "px",
-                "default": 0
+                  "opacity": 100
+                }
               }
             ]
           },
@@ -2407,75 +2379,17 @@
             "label": "Text",
             "children": [
               {
-                "type": "font",
-                "name": "font",
-                "label": "Font",
-                "load_external_fonts": true,
+                "type": "color",
+                "name": "color",
+                "label": "Color",
                 "inherited_value": {
                   "property_value_paths": {
-                    "font": "theme.global_fonts.secondary.font",
-                    "font_set": "theme.global_fonts.secondary.font_set",
-                    "fallback": "theme.global_fonts.secondary.fallback",
                     "color": "theme.global_colors.white.color"
                   }
                 },
                 "default": {
-                  "variant": "500",
-                  "size": 16,
-                  "size_unit": "px"
-                },
-                "visibility": {
-                  "hidden_subfields": {
-                    "styles": true
-                  }
-                },
-                "help_text": "Family, weight, size and text color."
-              },
-              {
-                "type": "choice",
-                "name": "transform",
-                "label": "Transform",
-                "display": "select",
-                "choices": [
-                  [
-                    "none",
-                    "None"
-                  ],
-                  [
-                    "capitalize",
-                    "Capitalize"
-                  ],
-                  [
-                    "uppercase",
-                    "Uppercase"
-                  ],
-                  [
-                    "lowercase",
-                    "Lowercase"
-                  ]
-                ],
-                "default": "none"
-              },
-              {
-                "type": "number",
-                "name": "line_height",
-                "label": "Line height",
-                "display": "text",
-                "min": 1,
-                "max": 2,
-                "step": 0.05,
-                "default": 1.15
-              },
-              {
-                "type": "number",
-                "name": "letter_spacing",
-                "label": "Letter spacing",
-                "display": "text",
-                "min": 0,
-                "max": 10,
-                "step": 0.1,
-                "suffix": "px",
-                "default": 0
+                  "opacity": 100
+                }
               }
             ]
           },
@@ -2783,75 +2697,17 @@
             "label": "Text",
             "children": [
               {
-                "type": "font",
-                "name": "font",
-                "label": "Font",
-                "load_external_fonts": true,
+                "type": "color",
+                "name": "color",
+                "label": "Color",
                 "inherited_value": {
                   "property_value_paths": {
-                    "font": "theme.global_fonts.secondary.font",
-                    "font_set": "theme.global_fonts.secondary.font_set",
-                    "fallback": "theme.global_fonts.secondary.fallback",
                     "color": "theme.global_colors.dark.color"
                   }
                 },
                 "default": {
-                  "variant": "500",
-                  "size": 16,
-                  "size_unit": "px"
-                },
-                "visibility": {
-                  "hidden_subfields": {
-                    "styles": true
-                  }
-                },
-                "help_text": "Family, weight, size and text color."
-              },
-              {
-                "type": "choice",
-                "name": "transform",
-                "label": "Transform",
-                "display": "select",
-                "choices": [
-                  [
-                    "none",
-                    "None"
-                  ],
-                  [
-                    "capitalize",
-                    "Capitalize"
-                  ],
-                  [
-                    "uppercase",
-                    "Uppercase"
-                  ],
-                  [
-                    "lowercase",
-                    "Lowercase"
-                  ]
-                ],
-                "default": "none"
-              },
-              {
-                "type": "number",
-                "name": "line_height",
-                "label": "Line height",
-                "display": "text",
-                "min": 1,
-                "max": 2,
-                "step": 0.05,
-                "default": 1.15
-              },
-              {
-                "type": "number",
-                "name": "letter_spacing",
-                "label": "Letter spacing",
-                "display": "text",
-                "min": 0,
-                "max": 10,
-                "step": 0.1,
-                "suffix": "px",
-                "default": 0
+                  "opacity": 100
+                }
               }
             ]
           },
@@ -3159,75 +3015,17 @@
             "label": "Text",
             "children": [
               {
-                "type": "font",
-                "name": "font",
-                "label": "Font",
-                "load_external_fonts": true,
+                "type": "color",
+                "name": "color",
+                "label": "Color",
                 "inherited_value": {
                   "property_value_paths": {
-                    "font": "theme.global_fonts.secondary.font",
-                    "font_set": "theme.global_fonts.secondary.font_set",
-                    "fallback": "theme.global_fonts.secondary.fallback",
                     "color": "theme.global_colors.heading.color"
                   }
                 },
                 "default": {
-                  "variant": "500",
-                  "size": 16,
-                  "size_unit": "px"
-                },
-                "visibility": {
-                  "hidden_subfields": {
-                    "styles": true
-                  }
-                },
-                "help_text": "Family, weight, size and text color."
-              },
-              {
-                "type": "choice",
-                "name": "transform",
-                "label": "Transform",
-                "display": "select",
-                "choices": [
-                  [
-                    "none",
-                    "None"
-                  ],
-                  [
-                    "capitalize",
-                    "Capitalize"
-                  ],
-                  [
-                    "uppercase",
-                    "Uppercase"
-                  ],
-                  [
-                    "lowercase",
-                    "Lowercase"
-                  ]
-                ],
-                "default": "none"
-              },
-              {
-                "type": "number",
-                "name": "line_height",
-                "label": "Line height",
-                "display": "text",
-                "min": 1,
-                "max": 2,
-                "step": 0.05,
-                "default": 1.15
-              },
-              {
-                "type": "number",
-                "name": "letter_spacing",
-                "label": "Letter spacing",
-                "display": "text",
-                "min": 0,
-                "max": 10,
-                "step": 0.1,
-                "suffix": "px",
-                "default": 0
+                  "opacity": 100
+                }
               }
             ]
           },
@@ -3535,75 +3333,17 @@
             "label": "Text",
             "children": [
               {
-                "type": "font",
-                "name": "font",
-                "label": "Font",
-                "load_external_fonts": true,
+                "type": "color",
+                "name": "color",
+                "label": "Color",
                 "inherited_value": {
                   "property_value_paths": {
-                    "font": "theme.global_fonts.secondary.font",
-                    "font_set": "theme.global_fonts.secondary.font_set",
-                    "fallback": "theme.global_fonts.secondary.fallback",
                     "color": "theme.global_colors.heading.color"
                   }
                 },
                 "default": {
-                  "variant": "500",
-                  "size": 16,
-                  "size_unit": "px"
-                },
-                "visibility": {
-                  "hidden_subfields": {
-                    "styles": true
-                  }
-                },
-                "help_text": "Family, weight, size and text color."
-              },
-              {
-                "type": "choice",
-                "name": "transform",
-                "label": "Transform",
-                "display": "select",
-                "choices": [
-                  [
-                    "none",
-                    "None"
-                  ],
-                  [
-                    "capitalize",
-                    "Capitalize"
-                  ],
-                  [
-                    "uppercase",
-                    "Uppercase"
-                  ],
-                  [
-                    "lowercase",
-                    "Lowercase"
-                  ]
-                ],
-                "default": "none"
-              },
-              {
-                "type": "number",
-                "name": "line_height",
-                "label": "Line height",
-                "display": "text",
-                "min": 1,
-                "max": 2,
-                "step": 0.05,
-                "default": 1.15
-              },
-              {
-                "type": "number",
-                "name": "letter_spacing",
-                "label": "Letter spacing",
-                "display": "text",
-                "min": 0,
-                "max": 10,
-                "step": 0.1,
-                "suffix": "px",
-                "default": 0
+                  "opacity": 100
+                }
               }
             ]
           },
@@ -3911,75 +3651,17 @@
             "label": "Text",
             "children": [
               {
-                "type": "font",
-                "name": "font",
-                "label": "Font",
-                "load_external_fonts": true,
+                "type": "color",
+                "name": "color",
+                "label": "Color",
                 "inherited_value": {
                   "property_value_paths": {
-                    "font": "theme.global_fonts.secondary.font",
-                    "font_set": "theme.global_fonts.secondary.font_set",
-                    "fallback": "theme.global_fonts.secondary.fallback",
                     "color": "theme.global_colors.secondary.color"
                   }
                 },
                 "default": {
-                  "variant": "500",
-                  "size": 16,
-                  "size_unit": "px"
-                },
-                "visibility": {
-                  "hidden_subfields": {
-                    "styles": true
-                  }
-                },
-                "help_text": "Family, weight, size and text color."
-              },
-              {
-                "type": "choice",
-                "name": "transform",
-                "label": "Transform",
-                "display": "select",
-                "choices": [
-                  [
-                    "none",
-                    "None"
-                  ],
-                  [
-                    "capitalize",
-                    "Capitalize"
-                  ],
-                  [
-                    "uppercase",
-                    "Uppercase"
-                  ],
-                  [
-                    "lowercase",
-                    "Lowercase"
-                  ]
-                ],
-                "default": "none"
-              },
-              {
-                "type": "number",
-                "name": "line_height",
-                "label": "Line height",
-                "display": "text",
-                "min": 1,
-                "max": 2,
-                "step": 0.05,
-                "default": 1.15
-              },
-              {
-                "type": "number",
-                "name": "letter_spacing",
-                "label": "Letter spacing",
-                "display": "text",
-                "min": 0,
-                "max": 10,
-                "step": 0.1,
-                "suffix": "px",
-                "default": 0
+                  "opacity": 100
+                }
               }
             ]
           },
@@ -4287,75 +3969,17 @@
             "label": "Text",
             "children": [
               {
-                "type": "font",
-                "name": "font",
-                "label": "Font",
-                "load_external_fonts": true,
+                "type": "color",
+                "name": "color",
+                "label": "Color",
                 "inherited_value": {
                   "property_value_paths": {
-                    "font": "theme.global_fonts.secondary.font",
-                    "font_set": "theme.global_fonts.secondary.font_set",
-                    "fallback": "theme.global_fonts.secondary.fallback",
                     "color": "theme.global_colors.white.color"
                   }
                 },
                 "default": {
-                  "variant": "500",
-                  "size": 16,
-                  "size_unit": "px"
-                },
-                "visibility": {
-                  "hidden_subfields": {
-                    "styles": true
-                  }
-                },
-                "help_text": "Family, weight, size and text color."
-              },
-              {
-                "type": "choice",
-                "name": "transform",
-                "label": "Transform",
-                "display": "select",
-                "choices": [
-                  [
-                    "none",
-                    "None"
-                  ],
-                  [
-                    "capitalize",
-                    "Capitalize"
-                  ],
-                  [
-                    "uppercase",
-                    "Uppercase"
-                  ],
-                  [
-                    "lowercase",
-                    "Lowercase"
-                  ]
-                ],
-                "default": "none"
-              },
-              {
-                "type": "number",
-                "name": "line_height",
-                "label": "Line height",
-                "display": "text",
-                "min": 1,
-                "max": 2,
-                "step": 0.05,
-                "default": 1.15
-              },
-              {
-                "type": "number",
-                "name": "letter_spacing",
-                "label": "Letter spacing",
-                "display": "text",
-                "min": 0,
-                "max": 10,
-                "step": 0.1,
-                "suffix": "px",
-                "default": 0
+                  "opacity": 100
+                }
               }
             ]
           },
@@ -4663,75 +4287,17 @@
             "label": "Text",
             "children": [
               {
-                "type": "font",
-                "name": "font",
-                "label": "Font",
-                "load_external_fonts": true,
+                "type": "color",
+                "name": "color",
+                "label": "Color",
                 "inherited_value": {
                   "property_value_paths": {
-                    "font": "theme.global_fonts.secondary.font",
-                    "font_set": "theme.global_fonts.secondary.font_set",
-                    "fallback": "theme.global_fonts.secondary.fallback",
                     "color": "theme.global_colors.dark.color"
                   }
                 },
                 "default": {
-                  "variant": "500",
-                  "size": 16,
-                  "size_unit": "px"
-                },
-                "visibility": {
-                  "hidden_subfields": {
-                    "styles": true
-                  }
-                },
-                "help_text": "Family, weight, size and text color."
-              },
-              {
-                "type": "choice",
-                "name": "transform",
-                "label": "Transform",
-                "display": "select",
-                "choices": [
-                  [
-                    "none",
-                    "None"
-                  ],
-                  [
-                    "capitalize",
-                    "Capitalize"
-                  ],
-                  [
-                    "uppercase",
-                    "Uppercase"
-                  ],
-                  [
-                    "lowercase",
-                    "Lowercase"
-                  ]
-                ],
-                "default": "none"
-              },
-              {
-                "type": "number",
-                "name": "line_height",
-                "label": "Line height",
-                "display": "text",
-                "min": 1,
-                "max": 2,
-                "step": 0.05,
-                "default": 1.15
-              },
-              {
-                "type": "number",
-                "name": "letter_spacing",
-                "label": "Letter spacing",
-                "display": "text",
-                "min": 0,
-                "max": 10,
-                "step": 0.1,
-                "suffix": "px",
-                "default": 0
+                  "opacity": 100
+                }
               }
             ]
           },
@@ -5046,29 +4612,18 @@
             "label": "Text",
             "children": [
               {
-                "type": "font",
-                "name": "font",
-                "label": "Font",
-                "load_external_fonts": true,
+                "type": "color",
+                "name": "color",
+                "label": "Color",
                 "inherited_value": {
                   "property_value_paths": {
-                    "font": "theme.text.h5.font.font",
-                    "font_set": "theme.text.h5.font.font_set",
-                    "fallback": "theme.text.h5.font.fallback",
-                    "variant": "theme.text.h5.font.variant",
                     "color": "theme.text.h5.font.color"
                   }
                 },
                 "default": {
-                  "size": 24,
-                  "size_unit": "px"
+                  "opacity": 100
                 },
-                "visibility": {
-                  "hidden_subfields": {
-                    "styles": true
-                  }
-                },
-                "help_text": "Form title set in the form module."
+                "help_text": "The title uses the Heading five (H5) text style."
               }
             ]
           }
@@ -5806,7 +5361,7 @@
             "default": {
               "opacity": 100
             },
-            "help_text": "Headings, contact text, icons and dividers (dividers at 25% opacity). Links, the description and the copyright follow this color until you change them."
+            "help_text": "All footer text that is not a link."
           }
         ]
       },
@@ -5849,48 +5404,6 @@
               "opacity": 100
             },
             "help_text": "Hover color of footer links and the fill of the social icons on hover. The icon switches to the footer background color on hover; keep the contrast at least 3:1."
-          }
-        ]
-      },
-      {
-        "type": "group",
-        "name": "description",
-        "label": "Description",
-        "children": [
-          {
-            "type": "color",
-            "name": "color",
-            "label": "Description color",
-            "inherited_value": {
-              "property_value_paths": {
-                "color": "theme.footer.text.color.color"
-              }
-            },
-            "default": {
-              "opacity": 100
-            },
-            "help_text": "Text next to the footer logo. Follows the footer text color until you change it."
-          }
-        ]
-      },
-      {
-        "type": "group",
-        "name": "copyright",
-        "label": "Copyright",
-        "children": [
-          {
-            "type": "color",
-            "name": "color",
-            "label": "Copyright color",
-            "inherited_value": {
-              "property_value_paths": {
-                "color": "theme.footer.text.color.color"
-              }
-            },
-            "default": {
-              "opacity": 100
-            },
-            "help_text": "Copyright line in the bottom bar. Follows the footer text color until you change it."
           }
         ]
       },

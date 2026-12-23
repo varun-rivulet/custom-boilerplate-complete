@@ -1,3 +1,5 @@
+const { interactionChecks } = require('./interact');
+
 const HIDE = ['#hs-eu-cookie-confirmation', '#hs-banner-parent', '#hubspot-messages-iframe-container', '.hs-hub-badge', '#hs-web-interactives-top-anchor'];
 
 const collectInPage = ({ width }) => {
@@ -144,7 +146,7 @@ const openPage = async (browser, { url, width, ignore = [], shot }) => {
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
   const res = await page.goto(url, { waitUntil: 'load', timeout: 60000 });
   if (res && res.status() >= 400) { await page.close(); throw new Error(`the page answered ${res.status()}`); }
-  await page.addStyleTag({ content: `${[...HIDE, ...ignore].join(',')}{display:none!important}*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}html{scroll-behavior:auto!important}` });
+  await page.addStyleTag({ content: `${[...HIDE, ...ignore].join(',')}{display:none!important}*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;transition-delay:0s!important}html{scroll-behavior:auto!important}` });
   await page.evaluate(async () => {
     for (let y = 0; y < document.documentElement.scrollHeight && y < 40000; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
     scrollTo(0, 0);
@@ -154,7 +156,7 @@ const openPage = async (browser, { url, width, ignore = [], shot }) => {
   await page.waitForTimeout(200);
   const info = await page.evaluate(collectInPage, { width });
   await page.screenshot({ path: shot, fullPage: true });
-  return { info, errors, measure: (requests) => page.evaluate(measureInPage, requests), find: (selector) => page.evaluate(findInPage, selector), close: () => page.close() };
+  return { info, errors, measure: (requests) => page.evaluate(measureInPage, requests), find: (selector) => page.evaluate(findInPage, selector), interact: () => interactionChecks(page), close: () => page.close() };
 };
 
 module.exports = { openPage };

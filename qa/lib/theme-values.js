@@ -62,8 +62,8 @@ const paddingCss = (name) => {
 
 const button = (variant) => {
   const p = `buttons_group.${variant.replace(/-/g, '_')}`;
-  const { size } = value(`${p}.text.font`);
-  return { bg: color(`${p}.background.color`), radius: value(`${p}.corner.radius`), size, lineHeight: size * value(`${p}.text.line_height`), pad: paddingCss(`${p}.spacing.spacing`), padMobile: paddingCss(`${p}.spacing.mobile_spacing`) };
+  const size = value('text.buttons.size');
+  return { bg: color(`${p}.background.color`), radius: value(`${p}.corner.radius`), size, lineHeight: size * value('text.buttons.line_height'), pad: paddingCss(`${p}.spacing.spacing`), padMobile: paddingCss(`${p}.spacing.mobile_spacing`) };
 };
 
 const weightOf = (font) => (/\d{3}/.exec(font.variant || '') || ['400'])[0];

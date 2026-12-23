@@ -46,24 +46,60 @@ const unusedFields = (fields, html, start) => {
   return unused;
 };
 
+const fieldList = (fields, trail = []) => fields.flatMap((f) => {
+  const names = [...trail, f.name];
+  return [{ ...f, full: names.join('.') }, ...(f.children ? fieldList(f.children, names) : [])];
+});
+
+const SIZE = /(^|_)(size|width|height|gap|padding|margin|weight|spacing|line_height)(_|$)/;
+const MODULE_SPACING = /^style\.(spacing|content_align)\./;
 const modules = fs.readdirSync(path.join(root, 'modules')).filter((m) => m.endsWith('.module'));
 modules.forEach((m) => {
   const html = read('modules', m, 'module.html');
-  unusedFields(JSON.parse(read('modules', m, 'fields.json')), html, 'module').forEach((f) => add(m, `field "${f}" is never used, so changing it does nothing`));
+  const fields = JSON.parse(read('modules', m, 'fields.json'));
+  unusedFields(fields, html, 'module').forEach((f) => add(m, `field "${f}" is never used, so changing it does nothing`));
+  const all = fieldList(fields);
+  all.forEach((f) => {
+    if (f.type === 'font') add(m, `font field "${f.full}": text styles belong in Theme settings > Text`);
+    if (['number', 'spacing'].includes(f.type) && SIZE.test(f.name) && !MODULE_SPACING.test(f.full)) add(m, `size setting "${f.full}": write the value in the module's section of main.css and remove the field`);
+  });
+  if (all.some((f) => f.type === 'menu')) {
+    all.filter((f) => f.type === 'group' && f.occurrence && /menu|nav/.test(f.name)).forEach((f) => add(m, `links "${f.full}" repeat the navigation menu field: keep only the menu`));
+  }
+});
+
+const themeFields = JSON.parse(read('fields.json'));
+const allTheme = fieldList(themeFields);
+allTheme.forEach((f) => {
+  const group = f.full.split('.')[0];
+  if (f.type === 'font' && !['global_fonts', 'text'].includes(group)) add('theme settings', `font field "${f.full}": only the Text group has text styles, other groups have a text color`);
+  if (['header', 'footer'].includes(group) && ['number', 'spacing', 'choice'].includes(f.type)) add('theme settings', `"${f.full}": header and footer settings are colors only, sizes and spacing go in main.css`);
 });
 
 const css = read('css', 'main.css').replace(/\/\*[\s\S]*?\*\/|\{#[\s\S]*?#\}/g, '');
-const FIXED = /^(font-size|line-height|letter-spacing|gap|row-gap|column-gap|padding[a-z-]*|margin[a-z-]*|width|height|min-height|max-width|border-radius|top|right|bottom|left)$/;
+const colors = themeFields.find((f) => f.name === 'global_colors');
+if (colors) {
+  if (colors.expanded) add('theme settings', 'Global colors is always open: set "expanded" to false');
+  const inherited = JSON.stringify(themeFields.filter((f) => f !== colors));
+  const seen = {};
+  colors.children.forEach((c) => {
+    const cssName = `--color-${c.name.replace(/_/g, '-')}`;
+    const used = inherited.includes(`theme.global_colors.${c.name}.`) || css.includes(`var(${cssName})`) || css.includes(`var(${cssName},`);
+    if (!used) add('theme settings', `global color "${c.label}" is not used anywhere`);
+    const hex = ((c.default && c.default.color) || '').toUpperCase();
+    if (seen[hex]) add('theme settings', `global colors "${seen[hex]}" and "${c.label}" are the same color (${hex}): keep one`);
+    else seen[hex] = c.label;
+  });
+}
+
+if (/url\(\s*["']\s*\{\{/.test(css)) add('main.css', 'url("{{ ... }}") turns the rest of the file red in the HubSpot editor: put the URL in a {% set %} variable and write url({{ variable }})');
 const rules = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
 rules.forEach(([, raw, body]) => {
   const selector = raw.trim();
   if (/^:root/.test(selector) || selector.includes('{{') || /visually-hidden/.test(selector) || /^(\d+%|from|to)$/.test(selector)) return;
   body.split(';').forEach((d) => {
-    const [name, ...v] = d.split(':');
-    const value = v.join(':').trim();
+    const value = d.split(':').slice(1).join(':').trim();
     if (/#[0-9a-f]{3,8}\b/i.test(value) && !/url\(/.test(value)) add('main.css', `fixed color in "${selector.slice(0, 80)}": ${d.trim()}`);
-    const sizes = [...value.replace(/var\([^)]*\)/g, '').matchAll(/(-?[\d.]+)px/g)].map((s) => Math.abs(Number(s[1])));
-    if (FIXED.test(name.trim()) && sizes.some((n) => n > 4 && n < 9999)) add('main.css', `fixed size in "${selector.slice(0, 80)}": ${d.trim()}`);
   });
   if (/(\.[\w-]+)\1(?![\w-])/.test(selector)) add('main.css', `doubled class to win over another rule: "${selector.slice(0, 80)}"`);
 });
