@@ -180,6 +180,7 @@ test('theme check: the theme is clean, and what editors should not get is found'
   fs.appendFileSync(path.join(copy, 'css/main.css'), `
 .x{padding:37px}
 .y{color:#123456}
+@media (max-width:767.98px){.x{padding:0}.y{padding:0}}
 .z{mask:url("{{ get_asset_url('../images/x.svg') }}")}
 `);
   const settings = path.join(copy, 'fields.json');
@@ -195,9 +196,9 @@ test('theme check: the theme is clean, and what editors should not get is found'
   const { status, stdout } = check(copy);
   assert.strictEqual(status, 1);
   assert.match(stdout, /footer\.module: field "logo\.link" is never used/);
-  [/fixed color in "\.y"/, /turns the rest of the file red/, /"footer\.logo_width": header and footer settings are colors only/, /font field "forms\.extra"/, /Global colors is always open/, /global color "Spare" is not used/, /"Primary" and "Spare" are the same color/, /cards-grid\.module: size setting "icon_size"/, /cards-grid\.module: field "icon_size" is never used/].forEach((found) => assert.match(stdout, found));
+  [/fixed color in "\.y"/, /turns the rest of the file red/, /more than one rule on a line/, /"footer\.logo_width": header and footer settings are colors only/, /font field "forms\.extra"/, /Global colors is always open/, /global color "Spare" is not used/, /"Primary" and "Spare" are the same color/, /cards-grid\.module: size setting "icon_size"/, /cards-grid\.module: field "icon_size" is never used/].forEach((found) => assert.match(stdout, found));
   assert.doesNotMatch(stdout, /37px/);
-  assert.match(stdout, /10 problem/);
+  assert.match(stdout, /11 problem/);
 });
 
 test('clear errors for wrong input', async () => {

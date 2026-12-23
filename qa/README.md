@@ -40,7 +40,7 @@ The report is written to `qa/reports/<timestamp>/report.md` with screenshots (gi
 
 ## Theme check
 
-`node tools/check-theme.js <theme folder>` (default `theme/`, no portal needed) lists module fields that the module never uses, size or text-style settings outside the places allowed for them (Text group, Base Module spacing), unused or double global colors, links that repeat the menu field, fixed colors in `main.css` and `url("{{ ... }}")`, which turns the file red in the HubSpot editor. Exit code 1 when it finds something.
+`node tools/check-theme.js <theme folder>` (default `theme/`, no portal needed) lists module fields that the module never uses, size or text-style settings outside the places allowed for them (Text group, Base Module spacing), unused or double global colors, links that repeat the menu field, fixed colors in `main.css`, several rules on one line and `url("{{ ... }}")`, which turns the file red in the HubSpot editor. Exit code 1 when it finds something.
 
 ## Design QA (page against Figma, PDF or picture)
 

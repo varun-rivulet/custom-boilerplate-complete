@@ -24,7 +24,7 @@ CSS RULES
 - Field-driven CSS (values editors can change) goes in module.html inside {% scope_css %} / {% require_css %}.
 - All static CSS goes into ONE shared theme stylesheet, so no CSS is duplicated across modules.
 - Files the HubSpot boilerplate itself keeps split (_reset, _normalize) stay split; everything we write goes into the one shared file. (Confirmed.)
-- Shared stylesheet is organized section-wise (one section per module/partial, in page display order), each section immediately followed by its own media queries, desktop-first, large → small.
+- Shared stylesheet is organized section-wise (one section per module/partial, in page display order), each section immediately followed by its own media queries, desktop-first, large → small. One rule per line, also inside @media: the @media line, each rule on its own line indented by two spaces, then } on its own line (checked by tools/check-theme.js).
 - Selector naming: kebab-case; each module has one main section class and everything is scoped under it using the section name as prefix, e.g. .hero-banner .hero-banner-title, .hero-banner-item; state classes .is-active / .has-bg. No identity prefixes (no wl- prefix either).
 - CSS written as single-line rules per selector block; no CSS comments in output. Use HubL comments {# Section name #} to label sections in the shared stylesheet (stripped from output). Same for module.html: {# #}, never <!-- -->.
 - No !important; selector nesting max 3 levels; z-index in steps of 10, max 100.
@@ -35,6 +35,9 @@ EDITOR OPTIONS RULE (approved 2026-12-23, checked by tools/check-theme.js)
 - Website header and Website footer settings are colors only. Sizes, gaps, logo widths and spacing of the header, the footer and the modules are written in main.css. Exceptions: the Base Module spacing presets / custom spacing and the custom content width.
 - Global colors starts closed and, in a client project, holds only colors the site uses (no spare or related shades, no two slots with the same color).
 - A module or page never stores a value that equals the default.
+
+HOVER AND FOCUS RULE (approved 2026-12-23, checked by the design QA)
+- Everything clickable changes on hover and shows keyboard focus, as in the design's hover states. Things that are not clickable have no hover effect unless the design shows one.
 
 DESIGN TOKENS (theme fields.json → CSS variables in :root). Theme settings follow Luma's settings STRUCTURE (groups, order, labels, field types) with our values and neutral names: Global colors, Global fonts, Spacing, Text, Buttons Group, Forms, Website header, Website footer. Every color setting outside Global colors is a color picker that inherits a palette color (inherited_value property_value_paths) until changed.
 - Colors (Global colors, 16, in this order): primary #3B82F6, text #1F2937, secondary #334155, white #FFFFFF, page_bg #F8FAFC (body background), heading #0F172A, dark #0B1F3A, secondary_tint_light #F1F5F9, secondary_tint #E2E8F0, accent_tint #FDE68A, primary_tint #DBEAFE, muted #64748B, accent #F59E0B, primary_dark #1D4ED8 (fixed, no inheritance; README: "When you change Primary, update Primary dark too"), highlight #D97706, border #CBD5E1 (decorative only). CSS: --color-<name with hyphens>.

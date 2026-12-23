@@ -92,6 +92,8 @@ if (colors) {
   });
 }
 
+const crowded = css.split('\n').filter((l) => /@(media|supports)[^{]*\{\s*\S/.test(l) || (/\}\s*[^\s}]/.test(l.replace(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}/g, '')) && !/@keyframes/.test(l)));
+crowded.forEach((l) => add('main.css', `more than one rule on a line, write one rule per line, also inside @media: "${l.trim().slice(0, 80)}"`));
 if (/url\(\s*["']\s*\{\{/.test(css)) add('main.css', 'url("{{ ... }}") turns the rest of the file red in the HubSpot editor: put the URL in a {% set %} variable and write url({{ variable }})');
 const rules = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
 rules.forEach(([, raw, body]) => {

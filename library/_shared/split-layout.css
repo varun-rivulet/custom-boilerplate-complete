@@ -8,5 +8,11 @@
 .split-layout > .split-media{margin-top:0}
 .split-media img{width:100%;height:auto}
 .split-panel{padding:calc(var(--grid-gap) * 2);background-color:var(--panel-bg, var(--color-white));border-radius:var(--card-radius)}
-@media (max-width:991.98px){.split-layout,.split-media-left.split-ratio-60-40,.split-media-left.split-ratio-40-60{grid-template-columns:minmax(0,1fr);gap:var(--space-content-button) var(--grid-gap)}.split-mobile-media-first .split-media{order:-1}.split-mobile-text-first .split-media{order:1}}
-@media (max-width:767.98px){.split-panel{padding:var(--grid-gap)}}
+@media (max-width:991.98px){
+  .split-layout,.split-media-left.split-ratio-60-40,.split-media-left.split-ratio-40-60{grid-template-columns:minmax(0,1fr);gap:var(--space-content-button) var(--grid-gap)}
+  .split-mobile-media-first .split-media{order:-1}
+  .split-mobile-text-first .split-media{order:1}
+}
+@media (max-width:767.98px){
+  .split-panel{padding:var(--grid-gap)}
+}
