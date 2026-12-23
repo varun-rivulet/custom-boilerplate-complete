@@ -157,6 +157,7 @@ test('page checks: cut off and overlapping text, sliders left alone', async () =
   assert.deepStrictEqual(await items('cut', '.c{overflow-x:clip}.x{width:800px;white-space:nowrap}', add('<div class="c"><p class="x">A long line of text that does not fit in the small window at all</p></div>')), ['Cut off at the edge']);
   assert.deepStrictEqual(await items('slider', '.s{overflow-x:auto}.x{width:800px;white-space:nowrap}', add('<div class="s"><p class="x">A long line of text that does not fit in the small window at all</p></div>')), []);
   assert.deepStrictEqual(await items('overlap', '.y{margin-top:-20px;line-height:20px}.x{margin:0;line-height:20px}', add('<p class="x">First line here</p><p class="y">Second line here</p>')), ['Overlapping text']);
+  assert.deepStrictEqual(await items('icon-button', '.y{margin-top:-20px;line-height:20px;font-size:0;color:transparent}.x{margin:0;line-height:20px}', add('<p class="x">First line here</p><p class="y">Second line here</p>')), []);
 });
 
 test('theme check: the theme is clean, a dead field and a fixed size are found', () => {

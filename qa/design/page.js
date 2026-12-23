@@ -63,7 +63,8 @@ const collectInPage = ({ width }) => {
   const up = (el, test) => { for (let p = el; p && p !== document.documentElement; p = p.parentElement) if (test(getComputedStyle(p), p)) return true; return false; };
   const slides = (el) => el.closest('.swiper,.slick-slider,.splide,[aria-roledescription="carousel"]') || up(el, (c, p) => p !== document.body && /auto|scroll/.test(c.overflowX));
   const cut = pageWidth > innerWidth + 1 ? [] : list.filter((b) => (b.x < -1 || b.x + b.w > innerWidth + 1) && !slides(b.g.el)).map((b) => b.text.trim());
-  const still = list.filter((b) => !slides(b.g.el) && !up(b.g.el, (c) => c.position === 'fixed' || c.position === 'sticky'));
+  const shown = (el) => { const c = getComputedStyle(el); return parseFloat(c.fontSize) >= 2 && !/(, 0\)|^transparent)$/.test(c.color); };
+  const still = list.filter((b) => shown(b.g.el) && !slides(b.g.el) && !up(b.g.el, (c) => c.position === 'fixed' || c.position === 'sticky'));
   const overlap = [];
   still.forEach((a, i) => still.slice(i + 1).forEach((b) => {
     if (a.g.el.contains(b.g.el) || b.g.el.contains(a.g.el)) return;
