@@ -34,7 +34,7 @@
       <div id="siteHeaderPanel" class="site-header-panel flex items-stretch justify-end">
         {% if nav_items %}
           <nav class="site-header-nav flex site-header-nav-{{ 'mega site-header-mega-cols-' ~ (module.mega_columns or '4') if is_mega else 'simple' }}" aria-label="Main navigation">
-            <ul class="site-header-menu flex flex-wrap items-stretch list-reset">
+            <ul class="site-header-menu flex items-stretch list-reset">
               {% for item in nav_items %}
                 {% set sub_id = "siteHeaderSub" ~ loop.index %}
                 <li class="site-header-item relative flex items-center{% if item.children %} has-children{% endif %}{% if item.activeBranch or item.activeNode %} is-active{% endif %}"{% if item.children %} data-header-item{% endif %}>

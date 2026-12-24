@@ -297,10 +297,10 @@
     "expanded": false,
     "children": [
       {
-        "type": "text",
+        "type": "richtext",
         "name": "heading",
         "label": "Contact heading",
-        "default": "Contact",
+        "default": "<h2>Contact</h2>",
         "help_text": "Optional."
       },
       {
@@ -405,7 +405,7 @@
       }
     ],
     "default": {
-      "heading": "Contact",
+      "heading": "<h2>Contact</h2>",
       "items": [
         {
           "type": "email",
@@ -456,10 +456,10 @@
     "expanded": false,
     "children": [
       {
-        "type": "text",
+        "type": "richtext",
         "name": "heading",
         "label": "Social heading",
-        "default": "Follow us",
+        "default": "<h2>Follow us</h2>",
         "help_text": "Optional."
       },
       {
@@ -570,7 +570,7 @@
       }
     ],
     "default": {
-      "heading": "Follow us",
+      "heading": "<h2>Follow us</h2>",
       "items": [
         {
           "platform": "linkedin",

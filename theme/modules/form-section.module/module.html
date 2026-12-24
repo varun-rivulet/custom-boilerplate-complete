@@ -5,7 +5,7 @@
 {% set ca = s.content_align %}
 {% set adv = module.advanced %}
 {% set colors = theme.global_colors %}
-{% set has_eyebrow = (module.eyebrow or "")|trim %}
+{% set has_eyebrow = (module.eyebrow or "")|striptags|trim %}
 {% set has_heading = module.heading and (module.heading or "")|striptags|trim %}
 {% set has_description = module.description and ((module.description or "")|striptags|trim or "<img" in module.description or "<iframe" in module.description) %}
 {% set has_bg_color = bg.type == "color" %}
@@ -15,7 +15,7 @@
 {% set lay = s.layout %}
 {% set is_wide = lay.layout == "wide" %}
 {% set has_form = module.form.form_id %}
-{% set has_form_title = (module.form_title or "")|trim %}
+{% set has_form_title = (module.form_title or "")|striptags|trim %}
 {% set panel_css = "" %}
 {% if lay.form_card %}
   {% set panel_css_hex = lay.card_color.color or colors.white.color %}
@@ -82,26 +82,26 @@
       {% if is_wide or not has_text or not (has_form or is_in_editor) %}
       {% if has_eyebrow or has_heading or has_description %}
       <div class="section-intro section-content">
-        {% if has_eyebrow %}<div class="section-eyebrow"><p>{{ module.eyebrow|escape_html }}</p></div>{% endif %}
+        {% if has_eyebrow %}<div class="section-eyebrow">{{ module.eyebrow if "<" in module.eyebrow else "<p>" ~ module.eyebrow|escape_html ~ "</p>" }}</div>{% endif %}
         {% if has_heading %}<div class="section-title">{{ module.heading }}</div>{% endif %}
         {% if has_description %}<div class="section-description">{{ module.description|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}</div>{% endif %}
       </div>
       {% endif %}
         {% if has_form or is_in_editor %}
         <div class="{{ form_class }}">
-          {% if has_form_title %}<h3 class="form-title">{{ module.form_title|escape_html }}</h3>{% endif %}
+          {% if has_form_title %}<div class="form-title">{{ module.form_title if "<" in module.form_title else "<h3>" ~ module.form_title|escape_html ~ "</h3>" }}</div>{% endif %}
           {% if has_form %}{% form form_to_use="{{ module.form.form_id }}" response_response_type="{{ module.form.response_type }}" response_message="{{ module.form.message }}" response_redirect_id="{{ module.form.redirect_id }}" response_redirect_url="{{ module.form.redirect_url }}" %}{% else %}<p>Select a form in the module settings.</p>{% endif %}
         </div>
         {% endif %}
       {% else %}
       <div class="split-layout grid items-center split-ratio-{{ lay.ratio or '50-50' }} split-media-{{ 'left' if lay.form_side == 'left' else 'right' }} split-mobile-{{ 'media' if lay.mobile_order == 'form' else 'text' }}-first">
         <div class="split-content">
-          {% if has_eyebrow %}<div class="section-eyebrow"><p>{{ module.eyebrow|escape_html }}</p></div>{% endif %}
+          {% if has_eyebrow %}<div class="section-eyebrow">{{ module.eyebrow if "<" in module.eyebrow else "<p>" ~ module.eyebrow|escape_html ~ "</p>" }}</div>{% endif %}
           {% if has_heading %}<div class="section-title">{{ module.heading }}</div>{% endif %}
           {% if has_description %}<div class="section-description">{{ module.description|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}</div>{% endif %}
         </div>
         <div class="split-media {{ form_class }}">
-          {% if has_form_title %}<h3 class="form-title">{{ module.form_title|escape_html }}</h3>{% endif %}
+          {% if has_form_title %}<div class="form-title">{{ module.form_title if "<" in module.form_title else "<h3>" ~ module.form_title|escape_html ~ "</h3>" }}</div>{% endif %}
           {% if has_form %}{% form form_to_use="{{ module.form.form_id }}" response_response_type="{{ module.form.response_type }}" response_message="{{ module.form.message }}" response_redirect_id="{{ module.form.redirect_id }}" response_redirect_url="{{ module.form.redirect_url }}" %}{% else %}<p>Select a form in the module settings.</p>{% endif %}
         </div>
       </div>

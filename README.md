@@ -225,6 +225,7 @@ Every new module starts as a copy of `theme/modules/base-module.module/`. The ex
    - If the module has no buttons, remove the whole `buttons` repeater and the `valid_buttons` loop.
 5. **Add the new fields** inside the existing tabs and groups. Keep to 5 nesting levels at most. Text, file and other free-input fields go in the Content tab: HubSpot rejects them in the Style tab. Never name a field `body`. Use `visibility` / `advanced_visibility` (with `boolean_operator: "AND"`) instead of extra groups.
    - Image fields never offer size options in the editor: set `"resizable": false` and leave out `"responsive"`. The display size comes from CSS (theme variables), like `--logo-width` for logos.
+   - Headings and texts are rich text fields. Plain text is only for button and link labels, names inside a control, single numbers, technical values and the title that names an item in a repeated list. `tools/check-theme.js` reports the rest.
    - When you change an existing text field to rich text, portals may already hold plain-text values without tags. In `module.html`, wrap a value that contains no `<` in a `<p>` (escaped), as the footer copyright does.
 6. **Put the CSS in `theme/css/main.css`.**
    - Add a section under its own `{# Cards grid #}` label, in page display order, with that section's media queries right after it (desktop first, large to small, theme breakpoints only).

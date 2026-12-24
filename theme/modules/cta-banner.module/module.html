@@ -5,7 +5,7 @@
 {% set ca = s.content_align %}
 {% set adv = module.advanced %}
 {% set colors = theme.global_colors %}
-{% set has_eyebrow = (module.eyebrow or "")|trim %}
+{% set has_eyebrow = (module.eyebrow or "")|striptags|trim %}
 {% set has_heading = module.heading and (module.heading or "")|striptags|trim %}
 {% set has_description = module.description and ((module.description or "")|striptags|trim or "<img" in module.description or "<iframe" in module.description) %}
 {% set has_bg_color = bg.type == "color" %}
@@ -81,7 +81,7 @@
       <div class="cta-banner-inner{% if is_boxed %} cta-banner-panel{% endif %}">
         {% if has_eyebrow or has_heading or has_description %}
         <div class="cta-banner-text section-content">
-          {% if has_eyebrow %}<div class="section-eyebrow"><p>{{ module.eyebrow|escape_html }}</p></div>{% endif %}
+          {% if has_eyebrow %}<div class="section-eyebrow">{{ module.eyebrow if "<" in module.eyebrow else "<p>" ~ module.eyebrow|escape_html ~ "</p>" }}</div>{% endif %}
           {% if has_heading %}<div class="section-title">{{ module.heading }}</div>{% endif %}
           {% if has_description %}<div class="section-description">{{ module.description|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}</div>{% endif %}
         </div>

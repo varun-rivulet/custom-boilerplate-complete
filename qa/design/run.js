@@ -63,6 +63,10 @@ const measureFrame = async ({ browser, tools, page, design, width, file, outDir,
   try {
     const info = { ...view.info, viewport: width };
     const rows = generalChecks({ info, errors: view.errors, first });
+    if (first) {
+      const broken = await view.menuLines();
+      rows.push(broken.length ? { status: 'FAIL', area: 'page', item: 'Header menu', detail: `The menu breaks over more than one line in a window of ${broken[0]}${broken.length > 1 ? ` to ${broken[broken.length - 1]}` : ''}px` } : { status: 'PASS', area: 'page', item: 'Header menu', detail: 'One line from 992 to 1440px' });
+    }
     if (!design) { if (interact) rows.push(...await view.interact()); return { width, file, sourceLabel: 'page checks only', pageImage, rows }; }
     if (design.scaled && design.scaled !== 1) rows.push({ status: 'INFO', area: 'layout', item: 'PDF scale', detail: `The PDF page was scaled ${design.scaled.toFixed(3)} times to ${width}px, so its sizes are approximate` });
     if (design.source === 'image') rows.push({ status: 'MANUAL', area: 'layout', item: 'Picture only', detail: 'Text, sizes and colors cannot be measured from a picture: compare the two sides by eye' });

@@ -1,9 +1,9 @@
 [
   {
-    "type": "text",
+    "type": "richtext",
     "name": "eyebrow",
     "label": "Eyebrow",
-    "default": "Eyebrow"
+    "default": "<p>Eyebrow</p>"
   },
   {
     "type": "richtext",
@@ -30,7 +30,7 @@
     "help_text": "Pick a HubSpot form. Fields, labels and the submit button are styled by Theme settings > Forms. Build the form in Marketing > Forms."
   },
   {
-    "type": "text",
+    "type": "richtext",
     "name": "form_title",
     "label": "Form title",
     "default": "",

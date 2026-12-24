@@ -174,6 +174,16 @@ test('page checks: a font weight that is not loaded', async () => {
   assert.strictEqual(good.status, 'PASS');
 });
 
+test('page checks: a header menu that breaks over two lines', async () => {
+  const menu = (h) => h.replace('<a href="#">Contact</a></header>', `<nav><ul class="menu">${['About', 'Industries', 'Products', 'Resources'].map((t) => `<li><a href="#">${t}</a></li>`).join('')}</ul></nav></header>`);
+  const css = '.menu{display:flex;flex-wrap:wrap;gap:0 40px;margin:0;padding:0;list-style:none}';
+  const row = async (name, extra) => (await run(name, variant(name, css + extra, menu), figma())).rows.find((r) => r.item === 'Header menu');
+  const [bad, good] = await Promise.all([row('menu-wraps', '@media (max-width:1300px){.menu{width:300px}}'), row('menu-fits', '')]);
+  assert.strictEqual(bad.status, 'FAIL');
+  assert.match(bad.detail, /window of 992 to 1296px/);
+  assert.strictEqual(good.status, 'PASS');
+});
+
 test('finds links and buttons without a hover or focus effect', async () => {
   const none = variant('no-effect', '.btn:hover{text-decoration:none;filter:none}.logo:focus-visible{outline:none}');
   const { rows } = await run('interact', none, figma());
@@ -204,15 +214,15 @@ test('theme check: the theme is clean, and what editors should not get is found'
   group('global_colors').children.push({ type: 'color', name: 'spare', label: 'Spare', default: { color: group('global_colors').children[0].default.color, opacity: 100 } });
   fs.writeFileSync(settings, JSON.stringify(fields));
   const cards = path.join(copy, 'modules/cards-grid.module/fields.json');
-  fs.writeFileSync(cards, JSON.stringify([...JSON.parse(fs.readFileSync(cards, 'utf8')), { type: 'number', name: 'icon_size', label: 'Icon size', default: 40 }, { type: 'text', name: 'label', label: 'Label', default: '', visibility: { controlling_field_path: 'gone', operator: 'NOT_EMPTY' } }, { type: 'color', name: 'mark', label: 'Mark', default: {}, inherited_value: { property_value_paths: { color: 'theme.global_colors.white.color' } } }, { type: 'group', name: 'rows', label: 'Rows', occurrence: { min: 0, sorting_label_field: 'rows.name' }, children: [{ type: 'text', name: 'title', label: 'Title', default: '' }], default: [{ title: 'One' }, { title: 'Two' }] }]));
+  fs.writeFileSync(cards, JSON.stringify([...JSON.parse(fs.readFileSync(cards, 'utf8')), { type: 'number', name: 'icon_size', label: 'Icon size', default: 40 }, { type: 'text', name: 'sub_heading', label: 'Subheading', default: '' }, { type: 'text', name: 'label', label: 'Label', default: '', visibility: { controlling_field_path: 'gone', operator: 'NOT_EMPTY' } }, { type: 'color', name: 'mark', label: 'Mark', default: {}, inherited_value: { property_value_paths: { color: 'theme.global_colors.white.color' } } }, { type: 'group', name: 'rows', label: 'Rows', occurrence: { min: 0, sorting_label_field: 'rows.name' }, children: [{ type: 'text', name: 'title', label: 'Title', default: '' }], default: [{ title: 'One' }, { title: 'Two' }] }]));
   const cardsHtml = path.join(copy, 'modules/cards-grid.module/module.html');
-  fs.appendFileSync(cardsHtml, '{% for r in module.rows %}{{ r.title }}{% endfor %}{% set mark = module.mark.color or colors.dark.color %}{{ get_asset_url("../../images/gone.svg") }}');
+  fs.appendFileSync(cardsHtml, '{{ module.sub_heading }}{% for r in module.rows %}{{ r.title }}{% endfor %}{% set mark = module.mark.color or colors.dark.color %}{{ get_asset_url("../../images/gone.svg") }}');
   const { status, stdout } = check(copy);
   assert.strictEqual(status, 1);
   assert.match(stdout, /footer\.module: field "logo\.link" is never used/);
-  [/fixed color in "\.y"/, /turns the rest of the file red/, /more than one rule on a line/, /"footer\.logo_width": header and footer settings are colors only/, /font field "forms\.extra"/, /Global colors is always open/, /global color "Spare" is not used/, /"Primary" and "Spare" are the same color/, /cards-grid\.module: size setting "icon_size"/, /cards-grid\.module: field "icon_size" is never used/, /HubSpot refuses the field name "label"/, /depending on "gone", which does not exist/, /"sorting_label_field" is "rows\.name"/, /"rows": "default" in "occurrence" must be 2/, /"mark" starts with the global color "white", but module\.html falls back to "dark"/, /font weight 300 is not in any font/, /file "\.\.\/\.\.\/images\/gone\.svg" is not in the theme/].forEach((found) => assert.match(stdout, found));
+  [/fixed color in "\.y"/, /field "sub_heading" is plain text/, /turns the rest of the file red/, /more than one rule on a line/, /"footer\.logo_width": header and footer settings are colors only/, /font field "forms\.extra"/, /Global colors is always open/, /global color "Spare" is not used/, /"Primary" and "Spare" are the same color/, /cards-grid\.module: size setting "icon_size"/, /cards-grid\.module: field "icon_size" is never used/, /HubSpot refuses the field name "label"/, /depending on "gone", which does not exist/, /"sorting_label_field" is "rows\.name"/, /"rows": "default" in "occurrence" must be 2/, /"mark" starts with the global color "white", but module\.html falls back to "dark"/, /font weight 300 is not in any font/, /file "\.\.\/\.\.\/images\/gone\.svg" is not in the theme/].forEach((found) => assert.match(stdout, found));
   assert.doesNotMatch(stdout, /37px/);
-  assert.match(stdout, /19 problem/);
+  assert.match(stdout, /21 problem/);
 });
 
 test('clear errors for wrong input', async () => {

@@ -178,7 +178,26 @@ const openPage = async (browser, { url, width, ignore = [], shot }) => {
   const info = await page.evaluate(collectInPage, { width });
   info.weights = await page.evaluate(weightsInPage);
   await page.screenshot({ path: shot, fullPage: true });
-  return { info, errors, measure: (requests) => page.evaluate(measureInPage, requests), find: (selector) => page.evaluate(findInPage, selector), interact: () => interactionChecks(page), close: () => page.close() };
+  return { info, errors, measure: (requests) => page.evaluate(measureInPage, requests), find: (selector) => page.evaluate(findInPage, selector), interact: () => interactionChecks(page), menuLines: () => menuLines(page), close: () => page.close() };
+};
+
+// Between the phone menu and a wide screen the menu must stay on one line, not only at the widths that get a screenshot.
+const MENU = 'header nav ul,header [class*="menu"] ul,header ul[class*="menu"]';
+const menuLines = async (page, { from = 992, to = 1440, step = 16 } = {}) => {
+  const before = page.viewportSize();
+  const broken = [];
+  for (let width = from; width <= to; width += step) {
+    await page.setViewportSize({ width, height: before.height });
+    const lines = await page.evaluate((selector) => {
+      const list = [...document.querySelectorAll(selector)].find((ul) => !ul.parentElement.closest('ul') && ul.children.length > 1 && ul.checkVisibility({ visibilityProperty: true }) && getComputedStyle(ul).flexDirection !== 'column');
+      if (!list) return 0;
+      const tops = [...list.children].map((li) => { const walker = document.createTreeWalker(li, NodeFilter.SHOW_TEXT, (n) => (n.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)); const text = walker.nextNode(); if (!text) return []; const r = document.createRange(); r.selectNodeContents(text); return [...r.getClientRects()].map((b) => Math.round(b.top / 4)); });
+      return new Set(tops.flat()).size;
+    }, MENU);
+    if (lines > 1) broken.push(width);
+  }
+  await page.setViewportSize(before);
+  return broken;
 };
 
 module.exports = { openPage };

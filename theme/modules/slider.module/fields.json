@@ -1,9 +1,9 @@
 [
   {
-    "type": "text",
+    "type": "richtext",
     "name": "eyebrow",
     "label": "Eyebrow",
-    "default": "Eyebrow"
+    "default": "<p>Eyebrow</p>"
   },
   {
     "type": "richtext",
@@ -47,10 +47,10 @@
     "expanded": false,
     "children": [
       {
-        "type": "text",
+        "type": "richtext",
         "name": "quote",
         "label": "Quote",
-        "default": "A short customer quote goes here.",
+        "default": "<p>A short customer quote goes here.</p>",
         "long": true
       },
       {
@@ -86,7 +86,7 @@
     },
     "default": [
       {
-        "quote": "A short customer quote goes here.",
+        "quote": "<p>A short customer quote goes here.</p>",
         "author_name": "Customer name 1",
         "author_role": "Role, Company",
         "image": {
@@ -95,7 +95,7 @@
         }
       },
       {
-        "quote": "A short customer quote goes here.",
+        "quote": "<p>A short customer quote goes here.</p>",
         "author_name": "Customer name 2",
         "author_role": "Role, Company",
         "image": {
@@ -104,7 +104,7 @@
         }
       },
       {
-        "quote": "A short customer quote goes here.",
+        "quote": "<p>A short customer quote goes here.</p>",
         "author_name": "Customer name 3",
         "author_role": "Role, Company",
         "image": {

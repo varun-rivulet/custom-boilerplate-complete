@@ -66,6 +66,16 @@ const refused = (where, all) => {
     [...new Set(rules)].filter((r) => !paths.has(r)).forEach((r) => add(where, `field "${f.full}" is shown depending on "${r}", which does not exist`));
   });
 };
+// Headings and texts are rich text. Plain text is only for links and buttons, technical values and the title that names an item in a list.
+const TEXT_NAME = /(^|_)(eyebrow|heading|subheading|subtitle|headline|title|description|intro|quote|copyright|text|caption|message|content|item_label)$/;
+const LINK_TEXT = /(^|_)(button|link|cta|btn)_text$/;
+const plainText = (fields, trail = [], sort = '') => fields.flatMap((f) => {
+  const full = [...trail, f.name].join('.');
+  if (f.children) return plainText(f.children, [...trail, f.name], (f.occurrence || {}).sorting_label_field || '');
+  const linked = f.name === 'text' && fields.some((s) => s.type === 'link');
+  const names = sort && (sort === full || sort.split('.').pop() === f.name);
+  return f.type === 'text' && TEXT_NAME.test(f.name) && !LINK_TEXT.test(f.name) && !linked && !names ? [full] : [];
+});
 const GLOBAL_COLOR = /^theme\.global_colors\.(\w+)\.color$/;
 const otherColor = (html, fields) => fields.flatMap((f) => {
   const [, inherited] = GLOBAL_COLOR.exec(((f.inherited_value || {}).property_value_paths || {}).color || '') || [];
@@ -87,6 +97,7 @@ modules.forEach((m) => {
     if (f.type === 'font') add(m, `font field "${f.full}": text styles belong in Theme settings > Text`);
     if (['number', 'spacing'].includes(f.type) && SIZE.test(f.name) && !MODULE_SPACING.test(f.full)) add(m, `size setting "${f.full}": write the value in the module's section of main.css and remove the field`);
   });
+  plainText(fields).forEach((f) => add(m, `field "${f}" is plain text: headings and texts are rich text, so editors can format them`));
   if (all.some((f) => f.type === 'menu')) {
     all.filter((f) => f.type === 'group' && f.occurrence && /menu|nav/.test(f.name)).forEach((f) => add(m, `links "${f.full}" repeat the navigation menu field: keep only the menu`));
   }

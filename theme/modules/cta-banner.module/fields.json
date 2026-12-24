@@ -1,6 +1,6 @@
 [
   {
-    "type": "text",
+    "type": "richtext",
     "name": "eyebrow",
     "label": "Eyebrow",
     "default": ""

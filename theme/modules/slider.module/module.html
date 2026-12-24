@@ -5,7 +5,7 @@
 {% set ca = s.content_align %}
 {% set adv = module.advanced %}
 {% set colors = theme.global_colors %}
-{% set has_eyebrow = (module.eyebrow or "")|trim %}
+{% set has_eyebrow = (module.eyebrow or "")|striptags|trim %}
 {% set has_heading = module.heading and (module.heading or "")|striptags|trim %}
 {% set has_description = module.description and ((module.description or "")|striptags|trim or "<img" in module.description or "<iframe" in module.description) %}
 {% set has_bg_color = bg.type == "color" %}
@@ -19,7 +19,7 @@
 {% set valid_buttons = [] %}
 {% for item in module.buttons %}{% if (item.text or "")|trim and (item.link.url.href or is_in_editor) %}{% do valid_buttons.append(item) %}{% endif %}{% endfor %}
 {% set slides = [] %}
-{% if mode == "testimonial" %}{% for t in module.testimonials %}{% if (t.quote or "")|trim %}{% do slides.append(t) %}{% endif %}{% endfor %}
+{% if mode == "testimonial" %}{% for t in module.testimonials %}{% if (t.quote or "")|striptags|trim %}{% do slides.append(t) %}{% endif %}{% endfor %}
 {% elif mode == "feature" %}{% for f in module.features %}{% if (f.title or "")|trim or (f.text or "")|striptags|trim or f.image.src %}{% do slides.append(f) %}{% endif %}{% endfor %}
 {% else %}{% for g in module.logos %}{% if g.image.src %}{% do slides.append(g) %}{% endif %}{% endfor %}{% endif %}
 {% set panel_css = "" %}
@@ -85,7 +85,7 @@
     <div class="container">
       {% if has_eyebrow or has_heading or has_description %}
       <div class="section-intro section-content">
-        {% if has_eyebrow %}<div class="section-eyebrow"><p>{{ module.eyebrow|escape_html }}</p></div>{% endif %}
+        {% if has_eyebrow %}<div class="section-eyebrow">{{ module.eyebrow if "<" in module.eyebrow else "<p>" ~ module.eyebrow|escape_html ~ "</p>" }}</div>{% endif %}
         {% if has_heading %}<div class="section-title">{{ module.heading }}</div>{% endif %}
         {% if has_description %}<div class="section-description">{{ module.description|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}</div>{% endif %}
       </div>
@@ -98,7 +98,7 @@
               <div class="swiper-slide slider-slide">
                 {% if mode == "testimonial" %}
                   <figure class="slider-quote">
-                    <blockquote class="slider-quote-text"><p>{{ sl.quote|escape_html }}</p></blockquote>
+                    <blockquote class="slider-quote-text">{{ sl.quote if "<" in sl.quote else "<p>" ~ sl.quote|escape_html ~ "</p>" }}</blockquote>
                     {% if (sl.author_name or "")|trim or (sl.author_role or "")|trim or sl.image.src %}
                     <figcaption class="slider-author flex items-center gap-md">
                       {% if sl.image.src %}{% set simg = sl.image %}<div class="slider-author-photo">{% set simg_max = 240 %}{% set simg_big = simg.width and simg.width > simg_max %}{% set simg_w = simg_max if simg_big else simg.width %}{% set simg_h = (simg.height * simg_max / simg.width)|round|int if simg_big and simg.height else simg.height %}<img src="{{ resize_image_url(simg.src, simg_max) if simg_big else simg.src }}" alt="{{ ((simg.alt or "")|trim or ("" if ".svg" not in (simg.src or "")|lower else simg.src|split("?")|first|split("/")|last|replace(".svg","")|replace(".SVG","")|replace("%20"," ")|replace("-"," ")|replace("_"," ")|trim|capitalize))|escape_attr }}"{% if simg_w %} width="{{ simg_w }}"{% endif %}{% if simg_h %} height="{{ simg_h }}"{% endif %} loading="lazy"></div>{% endif %}

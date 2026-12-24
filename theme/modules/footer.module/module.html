@@ -80,7 +80,7 @@
             <div class="site-footer-aside flex flex-column">
               {% if valid_contact %}
                 <div class="site-footer-group">
-                  {% if (module.contact.heading or "")|trim %}<div class="site-footer-col-title"><{{ tag }}>{{ module.contact.heading|escape_html }}</{{ tag }}></div>{% endif %}
+                  {% if (module.contact.heading or "")|striptags|trim %}<div class="site-footer-col-title">{{ module.contact.heading if "<" in module.contact.heading else "<" ~ tag ~ ">" ~ module.contact.heading|escape_html ~ "</" ~ tag ~ ">" }}</div>{% endif %}
                   <address class="site-footer-address">
                     <ul class="site-footer-list list-reset flex flex-column">
                       {% for item in valid_contact %}
@@ -99,7 +99,7 @@
               {% endif %}
               {% if valid_social %}
                 <div class="site-footer-group">
-                  {% if (module.social.heading or "")|trim %}<div class="site-footer-col-title"><{{ tag }}>{{ module.social.heading|escape_html }}</{{ tag }}></div>{% endif %}
+                  {% if (module.social.heading or "")|striptags|trim %}<div class="site-footer-col-title">{{ module.social.heading if "<" in module.social.heading else "<" ~ tag ~ ">" ~ module.social.heading|escape_html ~ "</" ~ tag ~ ">" }}</div>{% endif %}
                   <ul class="site-footer-social list-reset flex flex-wrap">
                     {% for item in valid_social %}
                       <li><a class="relative inline-flex items-center justify-center overflow-hidden"{{ link_attrs(item.link) }}>{{ icon(item.platform) }}<span class="visually-hidden">{{ (platform_names[item.platform] or "Website")|escape_html }}</span></a></li>
