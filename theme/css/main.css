@@ -418,6 +418,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:not([tabin
 form.hs-form fieldset{max-width:none}
 .form-title{margin:0 0 var(--space-heading-content);font-family:var(--h5-font);font-synthesis:var(--h5-synth);font-size:var(--fs-h5);font-weight:var(--h5-weight);line-height:var(--lh-h5);text-transform:var(--h5-transform);color:var(--form-title-color)}
 .form-title :is(h1,h2,h3,h4,h5,h6,p){margin:0;font:inherit;text-transform:inherit;color:inherit}
+.form-title:empty{display:none}
 .hs-form .hs-form-field{margin-bottom:var(--form-field-gap)}
 .hs-form label{display:block;margin-bottom:var(--form-label-gap);font-weight:var(--fw-medium);color:var(--form-label-color)}
 .hs-form .hs-form-required{margin-left:0.25em;color:var(--form-label-color)}
