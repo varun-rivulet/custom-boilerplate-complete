@@ -8,7 +8,7 @@ const { launch } = require('../lib/browser');
 const { runDesignQa } = require('./run');
 const { parseFigmaUrl, parseFigma } = require('./figma');
 const { fontInfo } = require('./pdf');
-const { normalize } = require('./util');
+const { normalize, parseCssColor } = require('./util');
 
 const GOOD = path.join(__dirname, 'fixtures', 'page.html');
 let dir;
@@ -101,8 +101,10 @@ test('Figma: repeated, clipped, masked and see-through layers', () => {
     text('e', 'Your email', at(20, 310, 80, 19), { opacity: 0.5 }),
     rect('f', at(10, 300, 300, 40), { opacity: 0.2, fills: paint(1, 0), strokes: paint(1) }),
     { id: 'g', name: 'g', type: 'GROUP', ...at(0, 400, 1200, 300), children: [rect('m', at(100, 400, 400, 200), { isMask: true, fills: paint(0) }), rect('p', at(0, 350, 1200, 400), { fills: [{ type: 'IMAGE' }] })] },
+    rect('q', at(-60, 700, 300, 80), { fills: paint(0.5) }), text('s', 'A card that starts outside', at(-30, 720, 200, 19)),
   ] } });
-  assert.deepStrictEqual(d.texts.map((t) => t.id), ['b', 'e']);
+  assert.deepStrictEqual(d.texts.map((t) => t.id), ['b', 'e', 's']);
+  assert.deepStrictEqual(d.texts[2].boxes.map((b) => [b.id, b.x, b.w]), [['q', 0, 240]]);
   assert.strictEqual(d.repeated, 1);
   assert.strictEqual(d.texts[1].color, '#808080');
   assert.deepStrictEqual(d.texts[1].boxes.map((b) => [b.id, b.fill, b.stroke.hex, b.strokeWidth]), [['f', null, '#333333', 1]]);
@@ -210,6 +212,7 @@ test('clear errors for wrong input', async () => {
   await assert.rejects(run('e3', GOOD, { ...pdf(), page: 9 }), /has 1 page/);
   assert.throws(() => parseFigmaUrl('https://www.figma.com/design/AbC123/Name'), /no node-id/);
   assert.deepStrictEqual(parseFigmaUrl('https://www.figma.com/design/AbC123/Name?node-id=12-345&t=x'), { fileKey: 'AbC123', nodeId: '12:345' });
+  assert.deepStrictEqual(parseCssColor('color(srgb 1 0.5 0 / 0.1)'), { hex: '#FF8000', alpha: 0.1 });
   assert.strictEqual(normalize('First Name *').text, normalize('First Name*').text);
   assert.deepStrictEqual(fontInfo('ABCDEF+Inter-SemiBold'), { family: 'Inter', weight: 600 });
   assert.deepStrictEqual(fontInfo('ABCDEF+Inter-ExtraLight'), { family: 'Inter', weight: 200 });

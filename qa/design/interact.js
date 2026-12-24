@@ -37,8 +37,8 @@ const interactionChecks = async (page) => {
     const note = (kind, changed) => { count[kind]++; if (!changed) { const key = `${info.area}: ${info.text}`; failed[kind].set(key, (failed[kind].get(key) || 0) + 1); } };
     if (await el.hover({ timeout: 1500 }).then(() => true, () => false)) note('hover', await el.evaluate(look, PROPS) !== before);
     await page.mouse.move(0, 0);
-    await el.evaluate((n) => n.focus({ preventScroll: true }));
-    note('focus', await el.evaluate(look, PROPS) !== before);
+    const focused = await el.evaluate((n) => { n.focus({ preventScroll: true }); return document.activeElement === n; });
+    if (focused) note('focus', await el.evaluate(look, PROPS) !== before);
   }
   const text = { hover: 'nothing changes under the mouse', focus: 'nothing shows with keyboard focus' };
   for (const kind of ['hover', 'focus']) {

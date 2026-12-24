@@ -7,6 +7,11 @@ const colorDiff = (a, b) => Math.max(...hexToRgb(a).map((v, i) => Math.abs(v - h
 const blend = (hex, alpha, under) => rgbToHex(hexToRgb(hex).map((v, i) => Math.round(v * alpha + hexToRgb(under)[i] * (1 - alpha))));
 
 const parseCssColor = (css) => {
+  const mixed = String(css).match(/^color\(srgb ([^)]+)\)/);
+  if (mixed) {
+    const [r, g, b, a] = mixed[1].split(/[ /]+/).map((x) => (x === 'none' ? 0 : Number(x)));
+    return { hex: rgbToHex([r, g, b].map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255))), alpha: a === undefined ? 1 : a };
+  }
   const n = (String(css).match(/^rgba?\(([^)]+)\)/) || [])[1];
   if (!n) return null;
   const v = n.split(/[ ,/]+/).map(Number);

@@ -108,7 +108,7 @@ const opaque = (fill) => !!fill && fill.type === 'SOLID' && fill.alpha > 0.99 &&
 const area = (b) => b.w * b.h;
 
 const boxesOf = (text, shapes, background) => {
-  const around = shapes.filter((s) => !s.soft && contains(s, text) && (s.z < text.z || !opaque(s.fill)));
+  const around = shapes.filter((s) => !s.soft && contains(s, text.shown || text) && (s.z < text.z || !opaque(s.fill)));
   const groups = [];
   around.sort((a, b) => area(a) - area(b) || b.z - a.z).forEach((s) => {
     const g = groups.find((l) => sameBox(l[0], s));
@@ -167,7 +167,7 @@ const parseFigma = (json) => {
     const box = full && intersect(full, clip);
     const inside = box && box.w > 0 && box.h > 0;
     if (node.type === 'TEXT') {
-      if (inside && box.h >= full.h / 2 && node.characters && node.characters.trim()) texts.push({ ...textItem(node, full, op), z });
+      if (inside && box.h >= full.h / 2 && node.characters && node.characters.trim()) texts.push({ ...textItem(node, full, op), shown: box, z });
       return;
     }
     if (inside && node !== root && !['GROUP', 'LINE', 'VECTOR', 'BOOLEAN_OPERATION', 'STAR', 'REGULAR_POLYGON'].includes(node.type)) {
