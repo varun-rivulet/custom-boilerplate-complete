@@ -140,7 +140,7 @@ const measureInPage = (requests) => requests.map(({ block, start, end }) => {
 const findInPage = (selector) => { let el; try { el = document.querySelector(selector); } catch { return -1; } return el ? window.__dq.findIndex((b) => el === b.g.el || el.contains(b.g.el)) : -1; };
 
 const openPage = async (browser, { url, width, ignore = [], shot }) => {
-  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+  const page = await browser.newPage({ viewport: { width, height: width >= 1920 ? 1080 : 900 }, reducedMotion: 'reduce' });
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().replace(/\?[^\s'"]*/g, '').slice(0, 200)); });
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));

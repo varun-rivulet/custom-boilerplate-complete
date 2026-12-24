@@ -23,6 +23,7 @@ const normalize = (text) => {
     if (DROP.test(c)) return;
     const n = CHARS[c] || (/\s/.test(c) ? ' ' : c);
     if (n === ' ' && (out === '' || out.endsWith(' '))) return;
+    if (n === '*' && out.endsWith(' ')) { out = out.slice(0, -1); map.pop(); }
     const low = n.toLowerCase();
     out += low.length === 1 ? low : n;
     map.push(i);

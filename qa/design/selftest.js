@@ -8,6 +8,7 @@ const { launch } = require('../lib/browser');
 const { runDesignQa } = require('./run');
 const { parseFigmaUrl, parseFigma } = require('./figma');
 const { fontInfo } = require('./pdf');
+const { normalize } = require('./util');
 
 const GOOD = path.join(__dirname, 'fixtures', 'page.html');
 let dir;
@@ -192,13 +193,15 @@ test('theme check: the theme is clean, and what editors should not get is found'
   group('global_colors').children.push({ type: 'color', name: 'spare', label: 'Spare', default: { color: group('global_colors').children[0].default.color, opacity: 100 } });
   fs.writeFileSync(settings, JSON.stringify(fields));
   const cards = path.join(copy, 'modules/cards-grid.module/fields.json');
-  fs.writeFileSync(cards, JSON.stringify([...JSON.parse(fs.readFileSync(cards, 'utf8')), { type: 'number', name: 'icon_size', label: 'Icon size', default: 40 }, { type: 'text', name: 'label', label: 'Label', default: '', visibility: { controlling_field_path: 'gone', operator: 'NOT_EMPTY' } }]));
+  fs.writeFileSync(cards, JSON.stringify([...JSON.parse(fs.readFileSync(cards, 'utf8')), { type: 'number', name: 'icon_size', label: 'Icon size', default: 40 }, { type: 'text', name: 'label', label: 'Label', default: '', visibility: { controlling_field_path: 'gone', operator: 'NOT_EMPTY' } }, { type: 'color', name: 'mark', label: 'Mark', default: {}, inherited_value: { property_value_paths: { color: 'theme.global_colors.white.color' } } }, { type: 'group', name: 'rows', label: 'Rows', occurrence: { min: 0, sorting_label_field: 'rows.name' }, children: [{ type: 'text', name: 'title', label: 'Title', default: '' }], default: [{ title: 'One' }, { title: 'Two' }] }]));
+  const cardsHtml = path.join(copy, 'modules/cards-grid.module/module.html');
+  fs.appendFileSync(cardsHtml, '{% for r in module.rows %}{{ r.title }}{% endfor %}{% set mark = module.mark.color or colors.dark.color %}{{ get_asset_url("../../images/gone.svg") }}');
   const { status, stdout } = check(copy);
   assert.strictEqual(status, 1);
   assert.match(stdout, /footer\.module: field "logo\.link" is never used/);
-  [/fixed color in "\.y"/, /turns the rest of the file red/, /more than one rule on a line/, /"footer\.logo_width": header and footer settings are colors only/, /font field "forms\.extra"/, /Global colors is always open/, /global color "Spare" is not used/, /"Primary" and "Spare" are the same color/, /cards-grid\.module: size setting "icon_size"/, /cards-grid\.module: field "icon_size" is never used/, /HubSpot refuses the field name "label"/, /depending on "gone", which does not exist/].forEach((found) => assert.match(stdout, found));
+  [/fixed color in "\.y"/, /turns the rest of the file red/, /more than one rule on a line/, /"footer\.logo_width": header and footer settings are colors only/, /font field "forms\.extra"/, /Global colors is always open/, /global color "Spare" is not used/, /"Primary" and "Spare" are the same color/, /cards-grid\.module: size setting "icon_size"/, /cards-grid\.module: field "icon_size" is never used/, /HubSpot refuses the field name "label"/, /depending on "gone", which does not exist/, /"sorting_label_field" is "rows\.name"/, /"rows": "default" in "occurrence" must be 2/, /"mark" starts with the global color "white", but module\.html falls back to "dark"/, /file "\.\.\/\.\.\/images\/gone\.svg" is not in the theme/].forEach((found) => assert.match(stdout, found));
   assert.doesNotMatch(stdout, /37px/);
-  assert.match(stdout, /14 problem/);
+  assert.match(stdout, /18 problem/);
 });
 
 test('clear errors for wrong input', async () => {
@@ -207,6 +210,7 @@ test('clear errors for wrong input', async () => {
   await assert.rejects(run('e3', GOOD, { ...pdf(), page: 9 }), /has 1 page/);
   assert.throws(() => parseFigmaUrl('https://www.figma.com/design/AbC123/Name'), /no node-id/);
   assert.deepStrictEqual(parseFigmaUrl('https://www.figma.com/design/AbC123/Name?node-id=12-345&t=x'), { fileKey: 'AbC123', nodeId: '12:345' });
+  assert.strictEqual(normalize('First Name *').text, normalize('First Name*').text);
   assert.deepStrictEqual(fontInfo('ABCDEF+Inter-SemiBold'), { family: 'Inter', weight: 600 });
   assert.deepStrictEqual(fontInfo('ABCDEF+Inter-ExtraLight'), { family: 'Inter', weight: 200 });
 });

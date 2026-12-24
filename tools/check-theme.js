@@ -59,10 +59,21 @@ const refused = (where, all) => {
   all.forEach((f) => {
     if (RESERVED.includes(f.name)) add(where, `field "${f.full}": HubSpot refuses the field name "${f.name}" on upload, use another one (for example "text")`);
     if (f.occurrence && f.occurrence.default === null) add(where, `field "${f.full}": "default": null in "occurrence" fails the upload, remove it`);
+    const sort = f.occurrence && f.occurrence.sorting_label_field;
+    if (sort && ![...paths].some((n) => n === sort || n.endsWith(`.${sort}`))) add(where, `field "${f.full}": "sorting_label_field" is "${sort}", which does not exist`);
+    if (f.occurrence && Array.isArray(f.default) && f.default.length && f.occurrence.default !== f.default.length) add(where, `field "${f.full}": "default" in "occurrence" must be ${f.default.length}, the number of default items, or the items stay empty on the page`);
     const rules = [...JSON.stringify([f.visibility, f.advanced_visibility]).matchAll(/"controlling_field_path":"([^"]+)"/g)].map((r) => r[1]);
     [...new Set(rules)].filter((r) => !paths.has(r)).forEach((r) => add(where, `field "${f.full}" is shown depending on "${r}", which does not exist`));
   });
 };
+const GLOBAL_COLOR = /^theme\.global_colors\.(\w+)\.color$/;
+const otherColor = (html, fields) => fields.flatMap((f) => {
+  const [, inherited] = GLOBAL_COLOR.exec(((f.inherited_value || {}).property_value_paths || {}).color || '') || [];
+  if (!inherited) return [];
+  const spare = [...html.matchAll(new RegExp(`\\b${escape(f.name)}\\.color or colors\\.(\\w+)\\.color`, 'g'))].map((r) => r[1]);
+  return spare.length && !spare.includes(inherited) ? [`field "${f.full}" starts with the global color "${inherited}", but module.html falls back to "${spare[0]}": use the same color in both`] : [];
+});
+const missingFiles = (html, folder) => [...html.matchAll(/get_asset_url\(\s*["']([^"']+)["']/g)].map((r) => r[1]).filter((file) => file.startsWith('.') && !fs.existsSync(path.join(folder, file)));
 const modules = fs.readdirSync(path.join(root, 'modules')).filter((m) => m.endsWith('.module'));
 modules.forEach((m) => {
   const html = read('modules', m, 'module.html');
@@ -70,6 +81,8 @@ modules.forEach((m) => {
   unusedFields(fields, html, 'module').forEach((f) => add(m, `field "${f}" is never used, so changing it does nothing`));
   const all = fieldList(fields);
   refused(m, all);
+  otherColor(html, all).forEach((text) => add(m, text));
+  missingFiles(html, path.join(root, 'modules', m)).forEach((file) => add(m, `file "${file}" is not in the theme`));
   all.forEach((f) => {
     if (f.type === 'font') add(m, `font field "${f.full}": text styles belong in Theme settings > Text`);
     if (['number', 'spacing'].includes(f.type) && SIZE.test(f.name) && !MODULE_SPACING.test(f.full)) add(m, `size setting "${f.full}": write the value in the module's section of main.css and remove the field`);
