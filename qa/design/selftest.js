@@ -165,6 +165,15 @@ test('page checks: cut off and overlapping text, sliders left alone', async () =
   assert.deepStrictEqual(await items('icon-button', '.y{margin-top:-20px;line-height:20px;font-size:0;color:transparent}.x{margin:0;line-height:20px}', add('<p class="x">First line here</p><p class="y">Second line here</p>')), []);
 });
 
+test('page checks: a font weight that is not loaded', async () => {
+  const face = '@font-face{font-family:Half;font-weight:400;src:local("Arial"),local("Liberation Sans")}';
+  const row = async (name, weight) => (await run(name, variant(name, `${face}.hero h1{font-family:Half;font-weight:${weight}}`), figma())).rows.find((r) => r.item === 'Font weights');
+  const [bad, good] = await Promise.all([row('weight-missing', 600), row('weight-loaded', 400)]);
+  assert.strictEqual(bad.status, 'FAIL');
+  assert.match(bad.detail, /Half 600/);
+  assert.strictEqual(good.status, 'PASS');
+});
+
 test('finds links and buttons without a hover or focus effect', async () => {
   const none = variant('no-effect', '.btn:hover{text-decoration:none;filter:none}.logo:focus-visible{outline:none}');
   const { rows } = await run('interact', none, figma());
@@ -182,7 +191,7 @@ test('theme check: the theme is clean, and what editors should not get is found'
   fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/logo\.link/g, 'logo.other'));
   fs.appendFileSync(path.join(copy, 'css/main.css'), `
 .x{padding:37px}
-.y{color:#123456}
+.y{color:#123456;font-weight:300}
 @media (max-width:767.98px){.x{padding:0}.y{padding:0}}
 .z{mask:url("{{ get_asset_url('../images/x.svg') }}")}
 `);
@@ -201,9 +210,9 @@ test('theme check: the theme is clean, and what editors should not get is found'
   const { status, stdout } = check(copy);
   assert.strictEqual(status, 1);
   assert.match(stdout, /footer\.module: field "logo\.link" is never used/);
-  [/fixed color in "\.y"/, /turns the rest of the file red/, /more than one rule on a line/, /"footer\.logo_width": header and footer settings are colors only/, /font field "forms\.extra"/, /Global colors is always open/, /global color "Spare" is not used/, /"Primary" and "Spare" are the same color/, /cards-grid\.module: size setting "icon_size"/, /cards-grid\.module: field "icon_size" is never used/, /HubSpot refuses the field name "label"/, /depending on "gone", which does not exist/, /"sorting_label_field" is "rows\.name"/, /"rows": "default" in "occurrence" must be 2/, /"mark" starts with the global color "white", but module\.html falls back to "dark"/, /file "\.\.\/\.\.\/images\/gone\.svg" is not in the theme/].forEach((found) => assert.match(stdout, found));
+  [/fixed color in "\.y"/, /turns the rest of the file red/, /more than one rule on a line/, /"footer\.logo_width": header and footer settings are colors only/, /font field "forms\.extra"/, /Global colors is always open/, /global color "Spare" is not used/, /"Primary" and "Spare" are the same color/, /cards-grid\.module: size setting "icon_size"/, /cards-grid\.module: field "icon_size" is never used/, /HubSpot refuses the field name "label"/, /depending on "gone", which does not exist/, /"sorting_label_field" is "rows\.name"/, /"rows": "default" in "occurrence" must be 2/, /"mark" starts with the global color "white", but module\.html falls back to "dark"/, /font weight 300 is not in any font/, /file "\.\.\/\.\.\/images\/gone\.svg" is not in the theme/].forEach((found) => assert.match(stdout, found));
   assert.doesNotMatch(stdout, /37px/);
-  assert.match(stdout, /18 problem/);
+  assert.match(stdout, /19 problem/);
 });
 
 test('clear errors for wrong input', async () => {

@@ -138,6 +138,26 @@ const measureInPage = (requests) => requests.map(({ block, start, end }) => {
   return { ...styleOf(main), left, right, center: (left + right) / 2, lines: lines.length, firstCy: lines[0].cy, lastCy: lines[lines.length - 1].cy, top: lines[0].cy - lines[0].h / 2, bottom: lines[lines.length - 1].cy + lines[lines.length - 1].h / 2, boxes: holders(main) };
 });
 
+// Weights that the texts ask for, but that the web font on the page does not have: the browser draws another weight.
+const weightsInPage = () => {
+  const clean = (name) => name.replace(/["']/g, '').trim().toLowerCase();
+  const number = (w) => (w === 'normal' ? 400 : w === 'bold' ? 700 : Number(w));
+  const faces = {};
+  document.fonts.forEach((f) => { const [from, to] = f.weight.split(' ').map(number); (faces[clean(f.family)] = faces[clean(f.family)] || []).push([from, to || from]); });
+  const missing = new Map();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const el = walker.currentNode.parentElement;
+    if (!walker.currentNode.data.trim() || !el.getClientRects().length) continue;
+    const s = getComputedStyle(el);
+    const family = s.fontFamily.split(',')[0];
+    const has = faces[clean(family)];
+    const weight = Number(s.fontWeight);
+    if (has && !has.some(([from, to]) => weight >= from && weight <= to)) { const key = `${family.replace(/"/g, '')} ${weight}`; if (!missing.has(key)) missing.set(key, walker.currentNode.data.trim().slice(0, 40)); }
+  }
+  return [...missing].map(([font, text]) => `${font} ("${text}")`);
+};
+
 const findInPage = (selector) => { let el; try { el = document.querySelector(selector); } catch { return -1; } return el ? window.__dq.findIndex((b) => el === b.g.el || el.contains(b.g.el)) : -1; };
 
 const openPage = async (browser, { url, width, ignore = [], shot }) => {
@@ -156,6 +176,7 @@ const openPage = async (browser, { url, width, ignore = [], shot }) => {
   });
   await page.waitForTimeout(200);
   const info = await page.evaluate(collectInPage, { width });
+  info.weights = await page.evaluate(weightsInPage);
   await page.screenshot({ path: shot, fullPage: true });
   return { info, errors, measure: (requests) => page.evaluate(measureInPage, requests), find: (selector) => page.evaluate(findInPage, selector), interact: () => interactionChecks(page), close: () => page.close() };
 };

@@ -247,6 +247,7 @@ const generalChecks = ({ info, errors, first }) => {
   const bad = info.images.filter((i) => i.broken);
   add(!bad.length, 'Images load', 'All images load', `Not loading: ${bad.map((i) => i.src).join(', ')}`);
   if (!first) return rows;
+  add(!info.weights.length, 'Font weights', 'Every weight in use is loaded', `Not loaded, so the browser shows another weight: ${info.weights.slice(0, 6).join(', ')}`);
   const h1 = info.headings.filter((h) => h.level === 1).length;
   add(h1 === 1, 'One H1', 'One H1', `${h1} H1 headings`);
   const skips = info.headings.filter((h, i) => i > 0 && h.level > info.headings[i - 1].level + 1);

@@ -116,6 +116,10 @@ if (colors) {
   });
 }
 
+const weightOf = (v) => (/^\d+/.exec(String(v || 'regular').replace(/^(regular|italic)$/, '400')) || ['400'])[0];
+const loaded = new Set(allTheme.filter((f) => f.type === 'font').map((f) => weightOf((f.default || {}).variant)));
+[...new Set([...css.matchAll(/(?:font-weight|--fw-[\w-]+)\s*:\s*(\d{3})\b/g)].map((m) => m[1]))].filter((w) => !loaded.has(w)).forEach((w) => add('main.css', `font weight ${w} is not in any font of Theme settings > Text, so HubSpot does not load it and browsers show another weight`));
+
 const crowded = css.split('\n').filter((l) => /@(media|supports)[^{]*\{\s*\S/.test(l) || (/\}\s*[^\s}]/.test(l.replace(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}/g, '')) && !/@keyframes/.test(l)));
 crowded.forEach((l) => add('main.css', `more than one rule on a line, write one rule per line, also inside @media: "${l.trim().slice(0, 80)}"`));
 if (/url\(\s*["']\s*\{\{/.test(css)) add('main.css', 'url("{{ ... }}") turns the rest of the file red in the HubSpot editor: put the URL in a {% set %} variable and write url({{ variable }})');

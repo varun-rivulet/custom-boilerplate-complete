@@ -85,6 +85,7 @@ Update the existing modules (`header`, `header-simple`, `footer`) to match the d
    - One kind of text = one setting. Never two settings (such as "Text" and "Description") for text that looks the same.
    - A setting must do something an editor of this site would want. In doubt, leave it out. Help texts name only options that exist in this theme.
    - A color's `inherited_value` and its fallback in `module.html` are the same global color. On HubSpot the inherited color wins, so a card that "falls back" to Dark but inherits White is white on the live page.
+   - HubSpot loads only the font weights that a font field in Theme settings uses. A weight written only in `main.css` (such as 600 for the menu) is not loaded and shows as bold. Give it its own text style in the Text group and read the weight from there.
    - A repeated group with default items has `"default": <number of items>` in `occurrence`; without it the live page shows an empty list.
    - The design's value is the default. Never select it again in the module or on the page: a page stores only what differs from the defaults.
    - Only choices the design uses: button style lists, layouts and card styles without spare options. A decoration that one card or item has in the design is part of the CSS, not a toggle.
