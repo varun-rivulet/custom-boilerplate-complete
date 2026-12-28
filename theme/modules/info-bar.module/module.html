@@ -1,0 +1,92 @@
+{# Info bar #}
+{% set s = module.style %}
+{% set bg = s.background %}
+{% set sp = s.spacing %}
+{% set ca = s.content_align %}
+{% set adv = module.advanced %}
+{% set colors = theme.global_colors %}
+{% set has_bg_color = bg.type == "color" %}
+{% set has_bg_image = bg.type == "image" and bg.image.src %}
+{% set has_bg_gradient = bg.type == "gradient" %}
+{% set section_id = (adv.section_id or "")|trim|lower|regex_replace("[^a-z0-9 -]", "")|regex_replace("[ -]+", "-")|regex_replace("^-+|-+$", "") %}
+{% set lay = s.layout %}
+{% set size = lay.size if lay.size == "large" else "small" %}
+{% set border = lay.border if lay.border in ["top", "bottom", "both"] else "none" %}
+{% set rows = [] %}
+{% for it in module.items %}{% if (it.text or "")|striptags|trim or it.image.src %}{% do rows.append(it) %}{% endif %}{% endfor %}
+
+{% set bg_hex = "" %}
+{% if has_bg_color %}
+  {% set bg_hex = bg.color.color or colors.secondary.color %}
+  {% set bg_alpha = (bg.color.opacity if bg.color.color and bg.color.opacity is number else 100) / 100 %}
+{% elif has_bg_image %}
+  {% set bg_hex = bg.overlay_color.color or colors.secondary.color %}
+  {% set bg_alpha = (bg.overlay_color.opacity if bg.overlay_color.opacity is number else 50) / 100 %}
+{% endif %}
+{% if bg_hex %}
+  {% set bg_rgb = bg_hex|convert_rgb|replace(" ", "")|split(",") %}
+  {% set bg_css = bg_hex if bg_alpha >= 1 else "rgba(" ~ (bg_rgb|join(",")) ~ "," ~ bg_alpha ~ ")" %}
+{% elif has_bg_gradient %}
+  {% set grad_start = bg.gradient_start.color or colors.secondary.color %}
+  {% set grad_end = bg.gradient_end.color or colors.secondary.color %}
+{% endif %}
+
+{% if adv.show_section and rows %}
+  {% set classes = ["info-bar", "text-align-" ~ ca.text_align_desktop] %}
+  {% if ca.text_align_mobile != "inherit" %}{% do classes.append("text-align-mobile-" ~ ca.text_align_mobile) %}{% endif %}
+  {% do classes.append("info-bar-size-" ~ size) %}{% if border != "none" %}{% do classes.append("info-bar-border-" ~ border) %}{% endif %}
+  {% set pad_preset = sp.preset if sp.preset in ["s", "m", "l"] else "m" %}
+  {% if not sp.change_spacing %}{% do classes.append("section-pt-" ~ pad_preset) %}{% do classes.append("section-pb-" ~ pad_preset) %}{% endif %}
+  {% if has_bg_image %}{% do classes.append("has-bg-image") %}{% do classes.append("bg-position-" ~ (bg.position or "center")) %}{% endif %}
+  {% if adv.hide_desktop %}{% do classes.append("hide-desktop") %}{% endif %}
+  {% if adv.hide_tablet %}{% do classes.append("hide-tablet") %}{% endif %}
+  {% if adv.hide_mobile %}{% do classes.append("hide-mobile") %}{% endif %}
+  {% if (adv.custom_class or "")|trim %}{% do classes.append((adv.custom_class or "")|trim|escape_attr) %}{% endif %}
+
+  {% if sp.change_spacing or has_bg_color or has_bg_image or has_bg_gradient %}
+    {% require_css %}
+    <style>
+    {% scope_css %}
+    {% for row in [["desktop", ""], ["laptop", "1200.98"], ["tablet", "991.98"], ["mobile", "767.98"]] %}
+      {% set tier = row[0] %}
+      {% set decl = [] %}
+      {% if sp.change_spacing %}
+        {% set pad = sp[tier].padding %}
+        {% for side in ["top", "right", "bottom", "left"] %}{% if pad[side].value is number %}{% do decl.append("padding-" ~ side ~ ":" ~ pad[side].value ~ (pad[side].units or "px")) %}{% endif %}{% endfor %}
+      {% endif %}
+      {% if tier == "desktop" and has_bg_color %}{% do decl.append("background-color:" ~ bg_css) %}{% endif %}
+      {% if tier == "desktop" and has_bg_image %}{% do decl.append('background-image:url("' ~ resize_image_url(bg.image.src, 1920) ~ '")') %}{% do decl.append("background-color:" ~ bg_hex) %}{% do decl.append("--overlay-color:" ~ bg_hex) %}{% do decl.append("--overlay-opacity:" ~ bg_alpha) %}{% endif %}
+      {% if tier == "desktop" and has_bg_gradient %}{% do decl.append("background-color:" ~ grad_end) %}{% do decl.append("background-image:linear-gradient(to " ~ (bg.gradient_direction or "right")|replace("-", " ") ~ "," ~ grad_start ~ "," ~ grad_end ~ ")") %}{% endif %}
+      {% if decl %}{% if row[1] %}@media (max-width:{{ row[1] }}px){.info-bar{ {{- decl|join(";") -}} }}{% else %}.info-bar{ {{- decl|join(";") -}} }{% endif %}
+      {% endif %}
+    {% endfor %}
+    {% end_scope_css %}
+    </style>
+    {% end_require_css %}
+  {% endif %}
+
+  <section{% if section_id %} id="{{ section_id }}"{% endif %} class="{{ classes|join(' ') }}">
+    <div class="container">
+      <div class="info-bar-row flex flex-wrap items-center justify-between">
+        {% for pos in ["start", "end"] %}
+          {% set group = [] %}{% for it in rows %}{% if (it.position == "end") == (pos == "end") %}{% do group.append(it) %}{% endif %}{% endfor %}
+          {% if group|length %}
+          <div class="info-bar-group info-bar-{{ pos }} flex flex-wrap items-center">
+            {% for it in group %}
+              {% set l_url = it.link.url %}{% set l_href = l_url.href or "" %}{% if l_href and l_url.type == "EMAIL_ADDRESS" and "mailto:" not in l_href %}{% set l_href = "mailto:" ~ l_href %}{% endif %}{% if l_href and l_url.type in ["PHONE", "PHONE_NUMBER"] and "tel:" not in l_href %}{% set l_href = "tel:" ~ l_href %}{% endif %}{% set l_rel = [] %}{% if it.link.open_in_new_tab %}{% do l_rel.append("noopener") %}{% endif %}{% if it.link.no_follow %}{% do l_rel.append("nofollow") %}{% endif %}
+              <div class="info-bar-item flex items-center{% if it.highlight %} is-highlight{% endif %}{% if it.separator %} has-separator{% endif %}">
+                {% if it.image.src %}<span class="info-bar-icon"><img src="{{ it.image.src }}" alt="{{ (it.image.alt or "")|escape_attr }}"{% if it.image.width %} width="{{ it.image.width }}"{% endif %}{% if it.image.height %} height="{{ it.image.height }}"{% endif %} loading="lazy"></span>{% endif %}
+                {% if it.stars and it.stars|int > 0 %}<span class="info-bar-stars" aria-hidden="true">{% for i in range(it.stars|int) %}<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" focusable="false"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.1 5.5 22l1.7-7.4-5.7-5 7.5-.7z"/></svg>{% endfor %}</span>{% endif %}
+                {% if (it.text or "")|striptags|trim %}
+                  {% if l_href %}<div class="info-bar-text section-description"><a href="{{ l_href|escape_attr }}"{% if it.link.open_in_new_tab %} target="_blank"{% endif %}{% if l_rel %} rel="{{ l_rel|join(' ') }}"{% endif %}>{{ it.text|striptags|trim }}</a></div>
+                  {% else %}<div class="info-bar-text section-description">{{ it.text }}</div>{% endif %}
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}

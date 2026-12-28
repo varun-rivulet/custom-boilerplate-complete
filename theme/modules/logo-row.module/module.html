@@ -1,0 +1,96 @@
+{# Logo row #}
+{% set s = module.style %}
+{% set bg = s.background %}
+{% set sp = s.spacing %}
+{% set ca = s.content_align %}
+{% set adv = module.advanced %}
+{% set colors = theme.global_colors %}
+{% set has_eyebrow = (module.eyebrow or "")|striptags|trim %}
+{% set has_heading = module.heading and (module.heading or "")|striptags|trim %}
+{% set has_description = module.description and ((module.description or "")|striptags|trim or "<img" in module.description or "<iframe" in module.description) %}
+{% set has_bg_color = bg.type == "color" %}
+{% set has_bg_image = bg.type == "image" and bg.image.src %}
+{% set has_bg_gradient = bg.type == "gradient" %}
+{% set section_id = (adv.section_id or "")|trim|lower|regex_replace("[^a-z0-9 -]", "")|regex_replace("[ -]+", "-")|regex_replace("^-+|-+$", "") %}
+{% set lay = s.layout %}
+{% set arr = lay.arrangement if lay.arrangement == "center" else "spread" %}
+{% set mob = lay.mobile if lay.mobile == "wrap" else "stack" %}
+{% set container_max = theme.spacing.maximum_content_width or 1320 %}
+{% set width_value = ca.width or 860 %}
+{% set content_width = (width_value if width_value < container_max else container_max) if ca.custom_width else 0 %}
+{% set row_w = "narrow" if lay.row_width == "narrow" else "full" %}
+{% set logos = [] %}
+{% for c in module.logos %}{% if c.image.src %}{% do logos.append(c) %}{% endif %}{% endfor %}
+
+{% set bg_hex = "" %}
+{% if has_bg_color %}
+  {% set bg_hex = bg.color.color or colors.secondary.color %}
+  {% set bg_alpha = (bg.color.opacity if bg.color.color and bg.color.opacity is number else 100) / 100 %}
+{% elif has_bg_image %}
+  {% set bg_hex = bg.overlay_color.color or colors.secondary.color %}
+  {% set bg_alpha = (bg.overlay_color.opacity if bg.overlay_color.opacity is number else 50) / 100 %}
+{% endif %}
+{% if bg_hex %}
+  {% set bg_rgb = bg_hex|convert_rgb|replace(" ", "")|split(",") %}
+  {% set bg_css = bg_hex if bg_alpha >= 1 else "rgba(" ~ (bg_rgb|join(",")) ~ "," ~ bg_alpha ~ ")" %}
+{% elif has_bg_gradient %}
+  {% set grad_start = bg.gradient_start.color or colors.secondary.color %}
+  {% set grad_end = bg.gradient_end.color or colors.secondary.color %}
+{% endif %}
+
+{% if adv.show_section and (has_eyebrow or has_heading or has_description or logos) %}
+  {% set classes = ["logo-row", "text-align-" ~ ca.text_align_desktop] %}
+  {% if ca.text_align_mobile != "inherit" %}{% do classes.append("text-align-mobile-" ~ ca.text_align_mobile) %}{% endif %}
+  {% do classes.append("logo-row-" ~ arr) %}{% do classes.append("logo-row-mobile-" ~ mob) %}{% if row_w == "narrow" %}{% do classes.append("logo-row-narrow") %}{% endif %}
+  {% set pad_preset = sp.preset if sp.preset in ["s", "m", "l"] else "m" %}
+  {% if not sp.change_spacing %}{% do classes.append("section-pt-" ~ pad_preset) %}{% do classes.append("section-pb-" ~ pad_preset) %}{% endif %}
+  {% if has_bg_image %}{% do classes.append("has-bg-image") %}{% do classes.append("bg-position-" ~ (bg.position or "center")) %}{% endif %}
+  {% if adv.hide_desktop %}{% do classes.append("hide-desktop") %}{% endif %}
+  {% if adv.hide_tablet %}{% do classes.append("hide-tablet") %}{% endif %}
+  {% if adv.hide_mobile %}{% do classes.append("hide-mobile") %}{% endif %}
+  {% if (adv.custom_class or "")|trim %}{% do classes.append((adv.custom_class or "")|trim|escape_attr) %}{% endif %}
+
+  {% if sp.change_spacing or has_bg_color or has_bg_image or has_bg_gradient or content_width %}
+    {% require_css %}
+    <style>
+    {% scope_css %}
+    {% for row in [["desktop", ""], ["laptop", "1200.98"], ["tablet", "991.98"], ["mobile", "767.98"]] %}
+      {% set tier = row[0] %}
+      {% set decl = [] %}
+      {% if sp.change_spacing %}
+        {% set pad = sp[tier].padding %}
+        {% for side in ["top", "right", "bottom", "left"] %}{% if pad[side].value is number %}{% do decl.append("padding-" ~ side ~ ":" ~ pad[side].value ~ (pad[side].units or "px")) %}{% endif %}{% endfor %}
+      {% endif %}
+      {% if tier == "desktop" and has_bg_color %}{% do decl.append("background-color:" ~ bg_css) %}{% endif %}
+      {% if tier == "desktop" and has_bg_image %}{% do decl.append('background-image:url("' ~ resize_image_url(bg.image.src, 1920) ~ '")') %}{% do decl.append("background-color:" ~ bg_hex) %}{% do decl.append("--overlay-color:" ~ bg_hex) %}{% do decl.append("--overlay-opacity:" ~ bg_alpha) %}{% endif %}
+      {% if tier == "desktop" and has_bg_gradient %}{% do decl.append("background-color:" ~ grad_end) %}{% do decl.append("background-image:linear-gradient(to " ~ (bg.gradient_direction or "right")|replace("-", " ") ~ "," ~ grad_start ~ "," ~ grad_end ~ ")") %}{% endif %}
+      {% if decl %}{% if row[1] %}@media (max-width:{{ row[1] }}px){.logo-row{ {{- decl|join(";") -}} }}{% else %}.logo-row{ {{- decl|join(";") -}} }{% endif %}
+      {% endif %}
+    {% endfor %}
+    {% if content_width %}.logo-row .section-intro{max-width:{{ content_width }}px}{% endif %}
+    {% end_scope_css %}
+    </style>
+    {% end_require_css %}
+  {% endif %}
+
+  <section{% if section_id %} id="{{ section_id }}"{% endif %} class="{{ classes|join(' ') }}">
+    <div class="container">
+      {% if has_eyebrow or has_heading or has_description %}
+      <div class="section-intro section-content{% if content_width %} content-align-{{ ca.block_position or 'center' }}{% endif %}">
+        {% if has_eyebrow %}<div class="section-eyebrow">{{ module.eyebrow if "<" in module.eyebrow else "<p>" ~ module.eyebrow|escape_html ~ "</p>" }}</div>{% endif %}
+        {% if has_heading %}<div class="section-title">{{ module.heading }}</div>{% endif %}
+        {% if has_description %}<div class="section-description">{{ module.description|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}</div>{% endif %}
+      </div>
+      {% endif %}
+      {% if logos %}
+      <ul class="logo-row-list list-reset flex flex-wrap items-center">
+        {% for c in logos %}
+          {% set l_url = c.link.url %}{% set l_href = l_url.href or "" %}
+          {% set img %}<img src="{{ c.image.src }}" alt="{{ (c.image.alt or "")|escape_attr }}"{% if c.image.width %} width="{{ c.image.width }}"{% endif %}{% if c.image.height %} height="{{ c.image.height }}"{% endif %} loading="lazy">{% endset %}
+          <li class="logo-row-item">{% if l_href and (c.image.alt or "")|trim %}<a href="{{ l_href|escape_attr }}"{% if c.link.open_in_new_tab %} target="_blank" rel="noopener{% if c.link.no_follow %} nofollow{% endif %}"{% elif c.link.no_follow %} rel="nofollow"{% endif %}>{{ img }}</a>{% else %}{{ img }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}

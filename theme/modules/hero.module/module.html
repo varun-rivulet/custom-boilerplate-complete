@@ -115,7 +115,7 @@
                 {% if item.link.no_follow %}{% do rel.append("nofollow") %}{% endif %}
                 {% if item.link.sponsored %}{% do rel.append("sponsored") %}{% endif %}
                 {% if item.link.user_generated_content %}{% do rel.append("ugc") %}{% endif %}
-                <a class="{{ 'text-link' if item.style == 'text-link' else 'btn btn-' ~ item.style }}{% if item.arrow %} has-arrow{% endif %}"{% if href %} href="{{ href|escape_attr }}"{% endif %}{% if item.link.open_in_new_tab %} target="_blank"{% endif %}{% if rel %} rel="{{ rel|join(' ') }}"{% endif %}>{{ item.text|escape_html }}{% if item.arrow %}<svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}</a>
+                <a class="{{ 'text-link' if item.style == 'text-link' else 'btn btn-' ~ item.style }}{% if item.arrow %} has-arrow{% endif %}"{% if href %} href="{{ href|escape_attr }}"{% endif %}{% if item.link.open_in_new_tab %} target="_blank"{% endif %}{% if rel %} rel="{{ rel|join(' ') }}"{% endif %}>{{ item.text|escape_html }}{% if item.arrow %}<span class="btn-arrow" aria-hidden="true"></span>{% endif %}</a>
             {% endfor %}
           </div>
         {% endif %}

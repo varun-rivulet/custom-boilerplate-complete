@@ -83,11 +83,42 @@ test('Figma only: button, card, image, field, letter case and letter spacing', a
   assert.deepStrictEqual(await one('tracking', '.eyebrow{letter-spacing:0}'), ['letter spacing: Letter spacing: design 1.6px, page 0px']);
 });
 
+test('Figma only: a box with a line on one side only, same color as the page', async () => {
+  const doc = JSON.parse(fs.readFileSync(path.join(dir, 'figma.json'), 'utf8'));
+  const cards = [];
+  const walk = (n) => { if (n.name === 'Card') cards.push(n); (n.children || []).forEach(walk); };
+  walk(doc.nodes['1:1'].document);
+  const last = cards[cards.length - 1];
+  last.fills = [{ type: 'SOLID', blendMode: 'NORMAL', color: { r: 0xF8 / 255, g: 0xFA / 255, b: 0xFC / 255, a: 1 } }];
+  last.individualStrokeWeights = { top: 1, right: 0, bottom: 0, left: 0 };
+  fs.writeFileSync(path.join(dir, 'figma-line.json'), JSON.stringify(doc));
+  const css = '.card:last-child{background:#F8FAFC;border:0;border-top:1px solid #CBD5E1}';
+  const good = await run('line-good', variant('line-good', css), { figmaJson: path.join(dir, 'figma-line.json') });
+  assert.deepStrictEqual(fails(good.rows).filter((f) => f.includes('"Card"')), []);
+  last.strokes = [{ type: 'SOLID', blendMode: 'NORMAL', color: { r: 254 / 255, g: 0, b: 0, a: 1 } }];
+  fs.writeFileSync(path.join(dir, 'figma-red.json'), JSON.stringify(doc));
+  const red = await run('line-red', variant('line-red', '.card:last-child{background:#F8FAFC;border:0;border-top:1px solid #FE0000}'), { figmaJson: path.join(dir, 'figma-red.json') });
+  assert.deepStrictEqual(fails(red.rows).filter((f) => f.includes('"Card"')), []);
+  const gone = await run('line-gone', variant('line-gone', '.card:last-child{background:#F8FAFC;border:0}'), { figmaJson: path.join(dir, 'figma-line.json') });
+  assert.ok(fails(gone.rows).some((f) => f.includes('"Card"') && f.includes('the page has none of that size')));
+});
+
 test('Figma only: missing and extra backgrounds', async () => {
   const one = async (name, css) => (await run(name, variant(name, css), figma())).rows.filter((r) => r.status === 'FAIL').map((r) => `${r.item}: ${r.detail}`);
   assert.deepStrictEqual(await one('no-card', '.card:last-child{background:none;border-color:transparent}'), ['Box "Card" around "Checks": The design has a background or border here (#FFFFFF), the page has none of that size']);
   assert.deepStrictEqual(await one('wrong-font', '.card h3{font-family:Georgia,serif}'), ['3 text(s): Font: design Arial, page Georgia. Texts: "Themes", "Pages", "Checks"']);
   assert.deepStrictEqual(await one('extra-box', '.cards h2{background:#FDE68A}'), ['Box h2 around "What we do": The page has a background or border here (#FDE68A), the design has none']);
+});
+
+test('Figma: each paragraph of one text keeps its own color and weight', () => {
+  const white = [{ type: 'SOLID', color: { r: 1, g: 1, b: 1, a: 1 } }];
+  const red = [{ type: 'SOLID', color: { r: 1, g: 0, b: 0, a: 1 } }];
+  const characters = 'Street 1\nGet Directions';
+  const overrides = [...Array(9).fill(0), ...Array(14).fill(2)];
+  const d = parseFigma({ document: { id: 'r', name: 'r', type: 'FRAME', absoluteBoundingBox: { x: 0, y: 0, width: 500, height: 200 }, fills: [{ type: 'SOLID', color: { r: 0, g: 0, b: 0, a: 1 } }], children: [
+    { id: 't', name: 't', type: 'TEXT', characters, absoluteBoundingBox: { x: 10, y: 10, width: 100, height: 40 }, fills: white, characterStyleOverrides: overrides, styleOverrideTable: { 2: { fills: red, fontWeight: 700 } }, style: { fontFamily: 'Inter', fontWeight: 400, fontSize: 16, lineHeightPx: 20, textAutoResize: 'WIDTH_AND_HEIGHT' } },
+  ] } });
+  assert.deepStrictEqual(d.texts[0].paras, [{ color: '#FFFFFF', weight: 400 }, { color: '#FF0000', weight: 700 }]);
 });
 
 test('Figma: repeated, clipped, masked and see-through layers', () => {
@@ -106,6 +137,8 @@ test('Figma: repeated, clipped, masked and see-through layers', () => {
   assert.deepStrictEqual(d.texts.map((t) => t.id), ['b', 'e', 's']);
   assert.deepStrictEqual(d.texts[2].boxes.map((b) => [b.id, b.x, b.w]), [['q', 0, 240]]);
   assert.strictEqual(d.repeated, 1);
+  const line = parseFigma({ document: { id: 'r', name: 'r', type: 'FRAME', ...at(0, 0, 1000, 800), fills: paint(0), children: [text('t', 'Learn more', at(10, 10, 80, 19)), { id: 'u', name: 'Button', type: 'INSTANCE', fills: [], strokes: paint(1), strokeWeight: 2, individualStrokeWeights: { top: 0, right: 0, bottom: 2, left: 0 }, ...at(10, 10, 80, 23) }] } });
+  assert.deepStrictEqual(line.texts[0].boxes, []);
   assert.strictEqual(d.texts[1].color, '#808080');
   assert.deepStrictEqual(d.texts[1].boxes.map((b) => [b.id, b.fill, b.stroke.hex, b.strokeWidth]), [['f', null, '#333333', 1]]);
   assert.deepStrictEqual(d.images.map(({ x, y, w, h }) => [x, y, w, h]), [[100, 400, 400, 200]]);
@@ -139,6 +172,18 @@ test('pictures: a wrong crop, a pale photo and a wrong icon are found', async ()
   assert.deepStrictEqual(await check('pic-crop', page('pic-c', art(290, '#eee'), arrow)), ['picture | Image "Hero image"']);
   assert.deepStrictEqual(await check('pic-pale', page('pic-p', art(180, '#eee'), arrow, '.hero img{filter:brightness(1.6)}')), ['picture | Image "Hero image"']);
   assert.deepStrictEqual(await check('pic-icon', page('pic-i', art(180, '#eee'), 'M4 4h5v22H4z')), ['picture | Icon near "Acme Studio"']);
+});
+
+test('behavior: slider, play button and chevron in the design must exist on the page', () => {
+  const { behaviorChecks } = require('./compare');
+  const node = (name, w = 20, h = 20, type = 'FRAME') => ({ name, type, absoluteBoundingBox: { x: 0, y: 0, width: w, height: h }, fills: [{ type: 'SOLID', color: { r: 0, g: 0, b: 0, a: 1 } }], children: [] });
+  const frame = { id: '1:1', name: 'Page', type: 'FRAME', absoluteBoundingBox: { x: 0, y: 0, width: 400, height: 300 }, children: [node('Slider'), node('Video'), node('Vector', 4, 6, 'VECTOR')] };
+  const design = parseFigma({ nodes: { '1:1': { document: frame } } });
+  assert.deepStrictEqual(design.hints, { slider: 1, play: 1, chevrons: 1 });
+  const bad = behaviorChecks({ design, info: { behavior: { sliders: 0, play: 0, arrows: [1] } } }).map((r) => `${r.status} ${r.item}`);
+  assert.deepStrictEqual(bad, ['FAIL Slider', 'FAIL Video', 'FAIL Arrow shape']);
+  const good = behaviorChecks({ design, info: { behavior: { sliders: 1, play: 2, arrows: [0.67] } } }).map((r) => r.status);
+  assert.deepStrictEqual(good, ['PASS', 'PASS', 'PASS']);
 });
 
 test('map and skipText', async () => {

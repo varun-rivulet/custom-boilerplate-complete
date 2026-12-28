@@ -1733,6 +1733,24 @@
     "label": "Buttons Group",
     "children": [
       {
+        "type": "choice",
+        "name": "arrow_icon",
+        "label": "Button arrow icon",
+        "help_text": "Shape of the optional arrow after button and link text (all modules and the header).",
+        "display": "radio",
+        "choices": [
+          [
+            "arrow",
+            "Arrow"
+          ],
+          [
+            "chevron",
+            "Chevron"
+          ]
+        ],
+        "default": "arrow"
+      },
+      {
         "type": "group",
         "name": "primary",
         "label": "Primary button",

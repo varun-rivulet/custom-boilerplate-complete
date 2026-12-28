@@ -53,6 +53,7 @@ npm run design -- --url=<page> --pdf=../Design/home.pdf --pdf-page=1 --width=144
 npm run design -- --url=<page> --image=../Design/home.png --width=1440
 npm run design -- --config=../Design/design-qa.json --page="Home"
 npm run design:test     # self-test on a local sample page
+node preview/svg-sheet.js <folder with SVG files> <out.png>   # contact sheet of exported SVGs: look for lost masks (black blocks)
 ```
 
 What each design source gives:

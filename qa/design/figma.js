@@ -83,6 +83,24 @@ const applyCase = (text, textCase) => {
   return text;
 };
 
+const PARA = /[\n\u2029]+/;
+const paragraphsOf = (node, opacity) => {
+  const parts = [];
+  const re = new RegExp(PARA.source, 'g');
+  let from = 0;
+  for (let m = re.exec(node.characters); ; m = re.exec(node.characters)) {
+    const to = m ? m.index : node.characters.length;
+    if (node.characters.slice(from, to).trim()) parts.push({ from, to });
+    if (!m) break;
+    from = m.index + m[0].length;
+  }
+  if (parts.length < 2) return null;
+  return parts.map(({ from: a, to: b }) => {
+    const { style, fills } = mainStyle({ ...node, characters: node.characters.slice(a, b), characterStyleOverrides: (node.characterStyleOverrides || []).slice(a, b) });
+    return { paint: paintOf(fills, opacity), weight: style.fontWeight };
+  });
+};
+
 const textItem = (node, box, opacity) => {
   const { style, fills } = mainStyle(node);
   const paint = paintOf(fills, opacity);
@@ -92,7 +110,7 @@ const textItem = (node, box, opacity) => {
   const item = {
     id: node.id, text: applyCase(node.characters, style.textCase), ...box, align: style.textAlignHorizontal || 'LEFT',
     size: style.fontSize, weight: style.fontWeight, family: style.fontFamily, lineHeight: lh, autoLineHeight: style.lineHeightUnit === 'INTRINSIC_%' || !style.lineHeightPx, letterSpacing: style.letterSpacing || 0,
-    paint, lines, firstCy: box.y + lh / 2, lastCy: box.y + box.h - lh / 2, boxes: [],
+    paint, lines, firstCy: box.y + lh / 2, lastCy: box.y + box.h - lh / 2, boxes: [], paras: paragraphsOf(node, opacity),
   };
   if (!fixed) return item;
   if (style.textAlignVertical === 'CENTER' && lines === 1) return { ...item, lines: null, firstCy: box.y + box.h / 2, lastCy: box.y + box.h / 2 };
@@ -156,12 +174,17 @@ const parseFigma = (json) => {
   const images = [];
   const shapes = [];
   const marks = [];
+  const hints = { slider: 0, play: 0, chevrons: 0 };
   let z = 0;
   const walk = (node, opacity, clip) => {
     if (node.visible === false) return;
     const op = opacity * (node.opacity === undefined ? 1 : node.opacity);
     if (op < 0.01) return;
     z++;
+    if (node !== root) {
+      if (/slider|carousel|swiper|pagination/i.test(node.name || '')) hints.slider++;
+      if (/^(play|video)\b|play[ _-]?button/i.test(node.name || '')) hints.play++;
+    }
     const b = node.absoluteBoundingBox;
     const full = b && { x: b.x - o.x, y: b.y - o.y, w: b.width, h: b.height };
     const box = full && intersect(full, clip);
@@ -172,7 +195,9 @@ const parseFigma = (json) => {
     }
     if (inside && node !== root && !['GROUP', 'LINE', 'VECTOR', 'BOOLEAN_OPERATION', 'STAR', 'REGULAR_POLYGON'].includes(node.type)) {
       const fill = paintOf(node.fills, op);
-      const stroke = node.strokeWeight > 0 ? paintOf(node.strokes, op) : null;
+      const sides = node.individualStrokeWeights;
+      const underline = sides && !(sides.top > 0 && sides.right > 0 && sides.bottom > 0 && sides.left > 0);
+      const stroke = node.strokeWeight > 0 && !(underline && !paintOf(node.fills, op)) ? paintOf(node.strokes, op) : null;
       const radius = node.type === 'ELLIPSE' ? Math.min(box.w, box.h) / 2 : node.cornerRadius !== undefined ? node.cornerRadius : node.rectangleCornerRadii ? null : 0;
       const soft = node.type === 'ELLIPSE' || (node.effects || []).some((e) => e.type === 'LAYER_BLUR' && e.visible !== false);
       const shape = { id: node.id, name: node.name, ...box, z, soft, fill, stroke, strokeWidth: node.individualStrokeWeights ? null : stroke ? node.strokeWeight : 0, radius };
@@ -191,12 +216,13 @@ const parseFigma = (json) => {
   const rootFill = paintOf(root.fills || root.background, 1);
   const background = opaque(rootFill) ? rootFill.hex : '#FFFFFF';
   const last = (list, same) => list.filter((a, i) => !list.slice(i + 1).some((b) => same(a, b)));
-  const kept = last(texts, (a, b) => a.text === b.text && sameBox(a, b)).map(({ paint, ...t }) => {
+  const kept = last(texts, (a, b) => a.text === b.text && sameBox(a, b)).map(({ paint, paras, ...t }) => {
     const { boxes, under } = boxesOf(t, shapes, background);
-    const color = !paint || paint.type !== 'SOLID' ? null : paint.alpha > 0.99 ? paint.hex : under ? blend(paint.hex, paint.alpha, under) : null;
-    return { ...t, boxes, color };
+    const colorOf = (p) => (!p || p.type !== 'SOLID' ? null : p.alpha > 0.99 ? p.hex : under ? blend(p.hex, p.alpha, under) : null);
+    return { ...t, boxes, color: colorOf(paint), paras: paras && paras.map((q) => ({ color: colorOf(q.paint), weight: q.weight })) };
   });
-  return { source: 'figma', width: o.width, height: o.height, background, repeated: texts.length - kept.length, texts: kept, images: last(images, sameBox), icons: joinMarks(marks) };
+  hints.chevrons = marks.filter((m) => Math.max(m.w, m.h) <= 10 && m.w / m.h >= 0.4 && m.w / m.h <= 0.8).length;
+  return { hints, source: 'figma', width: o.width, height: o.height, background, repeated: texts.length - kept.length, texts: kept, images: last(images, sameBox), icons: joinMarks(marks) };
 };
 
 module.exports = { parseFigmaUrl, fetchFigma, parseFigma };

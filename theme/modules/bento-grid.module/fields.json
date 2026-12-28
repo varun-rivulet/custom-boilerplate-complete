@@ -1,0 +1,1443 @@
+[
+  {
+    "type": "richtext",
+    "name": "eyebrow",
+    "label": "Eyebrow",
+    "default": "<p>Eyebrow</p>"
+  },
+  {
+    "type": "richtext",
+    "name": "heading",
+    "label": "Heading",
+    "default": "<h2>Section heading</h2>",
+    "help_text": "Pick the heading level (H1–H6) or Paragraph in the format menu. Use one H1 per page."
+  },
+  {
+    "type": "richtext",
+    "name": "description",
+    "label": "Description",
+    "default": "<p>Add a short description for this section.</p>"
+  },
+  {
+    "type": "choice",
+    "name": "first_title_h1",
+    "label": "First tile title is the page heading",
+    "display": "select",
+    "choices": [
+      [
+        "no",
+        "No (H3)"
+      ],
+      [
+        "yes",
+        "Yes (H1)"
+      ]
+    ],
+    "default": "no",
+    "help_text": "Use Yes once per page, on the first tile, when the page has no other H1."
+  },
+  {
+    "type": "choice",
+    "name": "title_level",
+    "label": "Tile title level",
+    "display": "select",
+    "choices": [
+      [
+        "h3",
+        "H3"
+      ],
+      [
+        "h2",
+        "H2"
+      ]
+    ],
+    "default": "h3",
+    "help_text": "Use H2 when the tiles come straight after the page heading (H1) with no H2 in between, so the heading order has no gap. The look does not change."
+  },
+  {
+    "type": "group",
+    "name": "tiles",
+    "label": "Tiles",
+    "expanded": false,
+    "children": [
+      {
+        "type": "image",
+        "name": "image",
+        "label": "Image",
+        "resizable": false,
+        "show_loading": false,
+        "help_text": "Photo or picture of the tile. Leave the alt text empty for a decorative picture.",
+        "default": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "type": "choice",
+        "name": "media_position",
+        "label": "Image position",
+        "display": "select",
+        "choices": [
+          [
+            "top",
+            "Top"
+          ],
+          [
+            "left",
+            "Left"
+          ],
+          [
+            "right",
+            "Right"
+          ],
+          [
+            "cover",
+            "Fills the tile"
+          ]
+        ],
+        "default": "top",
+        "help_text": "Fills the tile puts the text over the picture."
+      },
+      {
+        "type": "image",
+        "name": "badge",
+        "label": "Small logo",
+        "resizable": false,
+        "show_loading": false,
+        "help_text": "Optional small picture (for example a certification mark) in the corner opposite the text.",
+        "default": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "type": "boolean",
+        "name": "badge_hide_mobile",
+        "label": "Hide badge on mobile",
+        "display": "toggle",
+        "default": false
+      },
+      {
+        "type": "text",
+        "name": "title",
+        "label": "Title",
+        "default": "Tile title"
+      },
+      {
+        "type": "choice",
+        "name": "title_size",
+        "label": "Title size",
+        "display": "select",
+        "choices": [
+          [
+            "h1",
+            "H1 size"
+          ],
+          [
+            "h2",
+            "H2 size"
+          ],
+          [
+            "h3",
+            "H3 size"
+          ],
+          [
+            "h4",
+            "H4 size"
+          ],
+          [
+            "h5",
+            "H5 size"
+          ],
+          [
+            "h6",
+            "H6 size"
+          ]
+        ],
+        "default": "h5",
+        "help_text": "Only the size; the heading level in the page outline is fixed (see the first tile setting)."
+      },
+      {
+        "type": "richtext",
+        "name": "text",
+        "label": "Text",
+        "default": "<p>Short description of this tile.</p>"
+      },
+      {
+        "type": "text",
+        "name": "link_text",
+        "label": "Link text",
+        "default": "",
+        "help_text": "The card link only shows with link text and a URL."
+      },
+      {
+        "type": "link",
+        "name": "link",
+        "label": "Link",
+        "show_advanced_rel_options": true,
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "type": "choice",
+        "name": "tile_color",
+        "label": "Tile color",
+        "display": "select",
+        "choices": [
+          [
+            "tint",
+            "Secondary tint"
+          ],
+          [
+            "white",
+            "White"
+          ],
+          [
+            "none",
+            "None"
+          ]
+        ],
+        "default": "tint"
+      },
+      {
+        "type": "choice",
+        "name": "text_color",
+        "label": "Text color",
+        "display": "select",
+        "choices": [
+          [
+            "dark",
+            "Dark"
+          ],
+          [
+            "light",
+            "Light"
+          ]
+        ],
+        "default": "dark",
+        "help_text": "Use Light on dark pictures."
+      },
+      {
+        "type": "choice",
+        "name": "text_position",
+        "label": "Text position",
+        "display": "select",
+        "choices": [
+          [
+            "bottom",
+            "Bottom"
+          ],
+          [
+            "top",
+            "Top"
+          ]
+        ],
+        "default": "bottom"
+      },
+      {
+        "type": "choice",
+        "name": "text_align",
+        "label": "Text alignment",
+        "display": "select",
+        "choices": [
+          [
+            "left",
+            "Left"
+          ],
+          [
+            "right",
+            "Right"
+          ]
+        ],
+        "default": "left"
+      },
+      {
+        "type": "choice",
+        "name": "padding",
+        "label": "Tile padding",
+        "display": "select",
+        "choices": [
+          [
+            "normal",
+            "Normal"
+          ],
+          [
+            "large",
+            "Large (double)"
+          ]
+        ],
+        "default": "normal",
+        "help_text": "Large doubles the space around the text. Mobile always uses normal."
+      },
+      {
+        "type": "boolean",
+        "name": "link_inline",
+        "label": "Link next to the text",
+        "default": false,
+        "help_text": "Puts the link on the same line as the text when there is room. On mobile it goes below."
+      },
+      {
+        "type": "choice",
+        "name": "mobile_layout",
+        "label": "On mobile (up to 767px)",
+        "display": "select",
+        "choices": [
+          [
+            "stack",
+            "Picture and text below each other"
+          ],
+          [
+            "over",
+            "Text over the picture"
+          ]
+        ],
+        "default": "stack",
+        "help_text": "Text over the picture fills the tile with the picture and puts the text on top of it."
+      },
+      {
+        "type": "choice",
+        "name": "mobile_height",
+        "label": "Tile height on mobile",
+        "display": "select",
+        "choices": [
+          [
+            "auto",
+            "Automatic"
+          ],
+          [
+            "short",
+            "Short"
+          ],
+          [
+            "medium",
+            "Medium"
+          ]
+        ],
+        "default": "auto",
+        "help_text": "Short and Medium give the tile a fixed height; the picture fills the space that the text leaves."
+      },
+      {
+        "type": "choice",
+        "name": "mobile_focus",
+        "label": "Picture position on mobile",
+        "display": "select",
+        "choices": [
+          [
+            "auto",
+            "Automatic"
+          ],
+          [
+            "left",
+            "Left"
+          ],
+          [
+            "left-center",
+            "Left-center"
+          ],
+          [
+            "center",
+            "Center"
+          ],
+          [
+            "right-center",
+            "Right-center"
+          ],
+          [
+            "right",
+            "Right"
+          ]
+        ],
+        "default": "auto",
+        "help_text": "Which part of a wide picture stays visible when the tile height is fixed on mobile."
+      },
+      {
+        "type": "image",
+        "name": "mobile_image",
+        "label": "Picture on mobile",
+        "resizable": false,
+        "show_loading": false,
+        "help_text": "Optional. A different picture (or crop) for phones, up to 767px. Leave empty to use the tile picture.",
+        "default": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "type": "choice",
+        "name": "mobile_picture_height",
+        "label": "Picture height on mobile",
+        "display": "select",
+        "choices": [
+          [
+            "100",
+            "Full tile"
+          ],
+          [
+            "75",
+            "Three quarters of the tile"
+          ],
+          [
+            "67",
+            "Two thirds of the tile"
+          ],
+          [
+            "50",
+            "Half of the tile"
+          ]
+        ],
+        "default": "100",
+        "help_text": "With text over the picture, a lower picture ends above the text so the text never covers the subject."
+      },
+      {
+        "type": "boolean",
+        "name": "media_whole",
+        "label": "Show whole picture on tablet",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Between 576px and 1200px the picture is shown whole at the bottom right of the tile instead of cropped, and the text keeps clear of it. Use it when the picture has a subject (a person, a product) that must not be cut."
+      }
+    ],
+    "occurrence": {
+      "min": 1,
+      "max": 6,
+      "default": 4,
+      "sorting_label_field": "tiles.title"
+    },
+    "default": [
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "media_position": "top",
+        "badge": {
+          "src": "",
+          "alt": ""
+        },
+        "title": "Tile title 1",
+        "title_size": "h5",
+        "text": "<p>Short description of this tile.</p>",
+        "link_text": "",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "tile_color": "tint",
+        "text_color": "dark",
+        "text_position": "bottom",
+        "text_align": "left",
+        "padding": "normal",
+        "link_inline": false,
+        "mobile_layout": "stack",
+        "mobile_height": "auto"
+      },
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "media_position": "top",
+        "badge": {
+          "src": "",
+          "alt": ""
+        },
+        "title": "Tile title 2",
+        "title_size": "h5",
+        "text": "<p>Short description of this tile.</p>",
+        "link_text": "",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "tile_color": "tint",
+        "text_color": "dark",
+        "text_position": "bottom",
+        "text_align": "left",
+        "padding": "normal",
+        "link_inline": false,
+        "mobile_layout": "stack",
+        "mobile_height": "auto"
+      },
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "media_position": "top",
+        "badge": {
+          "src": "",
+          "alt": ""
+        },
+        "title": "Tile title 3",
+        "title_size": "h5",
+        "text": "<p>Short description of this tile.</p>",
+        "link_text": "",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "tile_color": "tint",
+        "text_color": "dark",
+        "text_position": "bottom",
+        "text_align": "left",
+        "padding": "normal",
+        "link_inline": false,
+        "mobile_layout": "stack",
+        "mobile_height": "auto"
+      },
+      {
+        "image": {
+          "src": "",
+          "alt": ""
+        },
+        "media_position": "top",
+        "badge": {
+          "src": "",
+          "alt": ""
+        },
+        "title": "Tile title 4",
+        "title_size": "h5",
+        "text": "<p>Short description of this tile.</p>",
+        "link_text": "",
+        "link": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "tile_color": "tint",
+        "text_color": "dark",
+        "text_position": "bottom",
+        "text_align": "left",
+        "padding": "normal",
+        "link_inline": false,
+        "mobile_layout": "stack",
+        "mobile_height": "auto"
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "buttons",
+    "label": "Buttons",
+    "expanded": false,
+    "children": [
+      {
+        "type": "text",
+        "name": "text",
+        "label": "Button text",
+        "default": "Button text"
+      },
+      {
+        "type": "choice",
+        "name": "style",
+        "label": "Style",
+        "display": "select",
+        "choices": [
+          [
+            "primary",
+            "Primary"
+          ],
+          [
+            "secondary",
+            "Secondary"
+          ],
+          [
+            "dark",
+            "Dark"
+          ],
+          [
+            "white",
+            "White"
+          ],
+          [
+            "accent",
+            "Accent"
+          ],
+          [
+            "primary-outline",
+            "Primary outline"
+          ],
+          [
+            "secondary-outline",
+            "Secondary outline"
+          ],
+          [
+            "white-outline",
+            "White outline"
+          ],
+          [
+            "dark-outline",
+            "Dark outline"
+          ],
+          [
+            "text-link",
+            "Text link"
+          ]
+        ],
+        "help_text": "On dark backgrounds, choose a suitable variant (e.g. White or White outline).",
+        "default": "primary"
+      },
+      {
+        "type": "boolean",
+        "name": "arrow",
+        "label": "Show arrow",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Adds an arrow icon after the text. It moves slightly to the right on hover (not with reduced motion)."
+      },
+      {
+        "type": "link",
+        "name": "link",
+        "label": "Link",
+        "show_advanced_rel_options": true,
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        },
+        "help_text": "The button only shows with button text and a URL."
+      }
+    ],
+    "occurrence": {
+      "min": 0,
+      "default": 0,
+      "sorting_label_field": "buttons.text"
+    },
+    "default": []
+  },
+  {
+    "type": "group",
+    "name": "advanced",
+    "label": "Advanced",
+    "expanded": false,
+    "children": [
+      {
+        "type": "text",
+        "name": "section_id",
+        "label": "Section ID (anchor)",
+        "default": "",
+        "help_text": "Without #. Converted to lowercase-with-hyphens."
+      },
+      {
+        "type": "text",
+        "name": "custom_class",
+        "label": "Custom class",
+        "default": "",
+        "help_text": "Extra CSS classes, separated by spaces, without a dot."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_desktop",
+        "label": "Hide on desktop (above 991.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section above 991.98px."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_tablet",
+        "label": "Hide on tablet (768–991.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section from 768px to 991.98px."
+      },
+      {
+        "type": "boolean",
+        "name": "hide_mobile",
+        "label": "Hide on mobile (≤767.98px)",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Hides the section at 767.98px and below."
+      },
+      {
+        "type": "boolean",
+        "name": "show_section",
+        "label": "Show section",
+        "display": "toggle",
+        "default": true,
+        "help_text": "Off hides the section without deleting its content."
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "name": "style",
+    "label": "Style",
+    "expanded": false,
+    "children": [
+      {
+        "type": "group",
+        "name": "layout",
+        "label": "Layout",
+        "expanded": true,
+        "children": [
+          {
+            "type": "choice",
+            "name": "layout",
+            "label": "Layout",
+            "display": "select",
+            "choices": [
+              [
+                "mosaic",
+                "Mosaic (large tile left, three right)"
+              ],
+              [
+                "equal",
+                "Equal columns"
+              ]
+            ],
+            "default": "mosaic",
+            "help_text": "Mosaic needs 4 tiles. Equal columns shows 3 per row. Below 1201px both use 2 columns, mobile 1."
+          },
+          {
+            "type": "choice",
+            "name": "columns",
+            "label": "Columns (desktop)",
+            "display": "select",
+            "choices": [
+              [
+                "3",
+                "3 columns"
+              ],
+              [
+                "4",
+                "4 columns"
+              ],
+              [
+                "5",
+                "5 columns"
+              ]
+            ],
+            "default": "3",
+            "help_text": "Tablet shows 3 (from 5 columns) or 2 columns, mobile 1 column.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.layout.layout",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^equal$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "choice",
+            "name": "min_height",
+            "label": "Tile height",
+            "display": "select",
+            "choices": [
+              [
+                "s",
+                "Small (300px)"
+              ],
+              [
+                "m",
+                "Medium (377px)"
+              ],
+              [
+                "l",
+                "Tall (390px)"
+              ]
+            ],
+            "default": "m",
+            "help_text": "Equal columns only.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.layout.layout",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^equal$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "choice",
+            "name": "text_size",
+            "label": "Text size",
+            "display": "select",
+            "choices": [
+              [
+                "normal",
+                "Normal"
+              ],
+              [
+                "small",
+                "Small (14px)"
+              ]
+            ],
+            "default": "normal",
+            "help_text": "Size of the tile text (not the titles)."
+          },
+          {
+            "type": "choice",
+            "name": "buttons_position",
+            "label": "Buttons position",
+            "display": "select",
+            "choices": [
+              [
+                "after",
+                "Below the tiles"
+              ],
+              [
+                "intro",
+                "Under the heading"
+              ]
+            ],
+            "default": "after",
+            "help_text": "Under the heading puts the buttons right after the section text, above the tiles."
+          },
+          {
+            "type": "boolean",
+            "name": "mobile_edge",
+            "label": "Tiles edge to edge on mobile",
+            "default": false,
+            "help_text": "On mobile the tiles use the full screen width, have square corners and a 1px gap. Applies up to 767px wide."
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "background",
+        "label": "Background",
+        "expanded": true,
+        "children": [
+          {
+            "type": "choice",
+            "name": "type",
+            "label": "Background type",
+            "display": "select",
+            "placeholder": "Select",
+            "choices": [
+              [
+                "color",
+                "Color"
+              ],
+              [
+                "image",
+                "Image"
+              ],
+              [
+                "gradient",
+                "Gradient"
+              ]
+            ],
+            "help_text": "Leave empty for no background."
+          },
+          {
+            "type": "color",
+            "name": "color",
+            "label": "Background color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.secondary.color",
+                "opacity": "theme.global_colors.secondary.opacity"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": null
+            },
+            "help_text": "Defaults to the theme's Dark color (Theme settings > Global colors) until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^color$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "image",
+            "name": "image",
+            "label": "Background image",
+            "resizable": false,
+            "show_loading": false,
+            "default": {
+              "src": "",
+              "alt": ""
+            },
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^image$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "choice",
+            "name": "position",
+            "label": "Image position",
+            "display": "select",
+            "choices": [
+              [
+                "top",
+                "Top"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "bottom",
+                "Bottom"
+              ]
+            ],
+            "default": "center",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^image$"
+                }
+              ]
+            },
+            "help_text": "Which part of the image stays visible when it is cropped."
+          },
+          {
+            "type": "color",
+            "name": "overlay_color",
+            "label": "Overlay color",
+            "show_opacity": true,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.secondary.color"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": 50
+            },
+            "help_text": "Color and opacity of the layer over the image. Defaults to the theme's Dark color at 50%. The color is also shown behind the image while it loads.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^image$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "color",
+            "name": "gradient_start",
+            "label": "Gradient start color",
+            "show_opacity": false,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.secondary.color"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": 100
+            },
+            "help_text": "Defaults to the theme's Secondary color until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^gradient$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "color",
+            "name": "gradient_end",
+            "label": "Gradient end color",
+            "show_opacity": false,
+            "inherited_value": {
+              "property_value_paths": {
+                "color": "theme.global_colors.secondary.color"
+              }
+            },
+            "default": {
+              "color": null,
+              "opacity": 100
+            },
+            "help_text": "Defaults to the theme's Dark color until you pick another color.",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^gradient$"
+                }
+              ]
+            }
+          },
+          {
+            "type": "choice",
+            "name": "gradient_direction",
+            "label": "Gradient direction",
+            "display": "select",
+            "choices": [
+              [
+                "right",
+                "Left to right"
+              ],
+              [
+                "left",
+                "Right to left"
+              ],
+              [
+                "bottom",
+                "Top to bottom"
+              ],
+              [
+                "top",
+                "Bottom to top"
+              ],
+              [
+                "bottom-right",
+                "Top left to bottom right"
+              ],
+              [
+                "top-right",
+                "Bottom left to top right"
+              ]
+            ],
+            "default": "right",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.background.type",
+                  "operator": "MATCHES_REGEX",
+                  "controlling_value_regex": "^gradient$"
+                }
+              ]
+            },
+            "help_text": "The direction the gradient runs from the start color to the end color."
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "spacing",
+        "label": "Spacing",
+        "expanded": false,
+        "children": [
+          {
+            "type": "choice",
+            "name": "preset",
+            "label": "Padding",
+            "display": "select",
+            "choices": [
+              [
+                "s",
+                "Small"
+              ],
+              [
+                "m",
+                "Medium"
+              ],
+              [
+                "l",
+                "Large"
+              ]
+            ],
+            "placeholder": "Global default",
+            "help_text": "Top and bottom padding from Theme settings > Spacing > Section padding. Each preset has its own value per breakpoint. Leave empty to use the theme default (Medium).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "false"
+                }
+              ]
+            }
+          },
+          {
+            "type": "boolean",
+            "name": "change_spacing",
+            "label": "Custom spacing",
+            "display": "toggle",
+            "default": false,
+            "help_text": "Off: the padding preset above, the same top and bottom (Theme settings > Spacing > Section padding). On: your own padding per breakpoint for this section."
+          },
+          {
+            "type": "spacing",
+            "name": "desktop",
+            "label": "Desktop & ≤1366.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 100,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 100,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "laptop",
+            "label": "≤1200.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 80,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 80,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "tablet",
+            "label": "≤991.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 60,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 60,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          },
+          {
+            "type": "spacing",
+            "name": "mobile",
+            "label": "≤767.98px",
+            "visibility": {
+              "hidden_subfields": {
+                "margin": true
+              }
+            },
+            "limits": {
+              "padding": {
+                "top": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "right": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "bottom": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                },
+                "left": {
+                  "min": 0,
+                  "max": 400,
+                  "units": [
+                    "px"
+                  ]
+                }
+              }
+            },
+            "default": {
+              "padding": {
+                "top": {
+                  "value": 40,
+                  "units": "px"
+                },
+                "bottom": {
+                  "value": 40,
+                  "units": "px"
+                }
+              }
+            },
+            "help_text": "All four sides apply from this breakpoint down. A side left empty keeps the value from the larger breakpoint (on Desktop: no padding).",
+            "visibility_rules": "ADVANCED",
+            "advanced_visibility": {
+              "boolean_operator": "AND",
+              "criteria": [
+                {
+                  "controlling_field_path": "style.spacing.change_spacing",
+                  "operator": "EQUAL",
+                  "controlling_value_regex": "true"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "content_align",
+        "label": "Content align",
+        "expanded": false,
+        "children": [
+          {
+            "type": "choice",
+            "name": "text_align_desktop",
+            "label": "Text alignment",
+            "display": "select",
+            "choices": [
+              [
+                "left",
+                "Left"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "right",
+                "Right"
+              ]
+            ],
+            "default": "left"
+          },
+          {
+            "type": "choice",
+            "name": "text_align_mobile",
+            "label": "Text alignment (mobile ≤767.98px)",
+            "display": "select",
+            "choices": [
+              [
+                "inherit",
+                "Same as desktop"
+              ],
+              [
+                "left",
+                "Left"
+              ],
+              [
+                "center",
+                "Center"
+              ],
+              [
+                "right",
+                "Right"
+              ]
+            ],
+            "default": "inherit",
+            "help_text": "Inherit uses the desktop alignment."
+          }
+        ]
+      }
+    ],
+    "tab": "STYLE"
+  }
+]

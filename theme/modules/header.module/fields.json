@@ -235,6 +235,84 @@
   },
   {
     "type": "group",
+    "name": "utility",
+    "label": "Phone and icons",
+    "expanded": false,
+    "children": [
+      {
+        "type": "group",
+        "name": "phone",
+        "label": "Phone",
+        "expanded": false,
+        "children": [
+          {
+            "type": "text",
+            "name": "text",
+            "label": "Phone text",
+            "default": "",
+            "help_text": "Shows with a link only. Below 1367px wide only a phone icon shows."
+          },
+          {
+            "type": "link",
+            "name": "link",
+            "label": "Phone link",
+            "show_advanced_rel_options": false,
+            "default": {
+              "url": {
+                "type": "EXTERNAL",
+                "href": "",
+                "content_id": null
+              },
+              "open_in_new_tab": false,
+              "no_follow": false
+            }
+          }
+        ]
+      },
+      {
+        "type": "link",
+        "name": "account_link",
+        "label": "Account link",
+        "show_advanced_rel_options": false,
+        "help_text": "Shows the account icon when it has a link. Hidden on mobile.",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "type": "link",
+        "name": "cart_link",
+        "label": "Cart link",
+        "show_advanced_rel_options": false,
+        "help_text": "Shows the cart icon when it has a link.",
+        "default": {
+          "url": {
+            "type": "EXTERNAL",
+            "href": "",
+            "content_id": null
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      },
+      {
+        "type": "boolean",
+        "name": "show_search",
+        "label": "Search",
+        "display": "toggle",
+        "default": false,
+        "help_text": "Shows a search button that opens a field and sends the search to the HubSpot site search results page (/hs-search-results)."
+      }
+    ]
+  },
+  {
+    "type": "group",
     "name": "style",
     "label": "Header style",
     "expanded": false,

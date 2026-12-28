@@ -76,6 +76,24 @@ const initSiteHeader = (root = document) => {
 
     const mobileQuery = window.matchMedia('(max-width: 991.98px)');
     const navToggle = header.querySelector('[data-header-toggle]');
+    const searchToggle = header.querySelector('[data-header-search-toggle]');
+    const searchPanel = header.querySelector('[data-header-search]');
+    if (searchToggle && searchPanel) {
+      const setSearch = (open) => {
+        searchPanel.hidden = !open;
+        searchToggle.setAttribute('aria-expanded', String(open));
+        if (open) searchPanel.querySelector('input').focus();
+      };
+      searchToggle.addEventListener('click', () => setSearch(searchPanel.hidden));
+      header.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || searchPanel.hidden) return;
+        setSearch(false);
+        searchToggle.focus();
+      });
+      document.addEventListener('click', (event) => {
+        if (!searchPanel.hidden && !header.contains(event.target)) setSearch(false);
+      });
+    }
     const items = Array.from(header.querySelectorAll('[data-header-item]'));
     const timers = new Map();
     let animTimer = null;

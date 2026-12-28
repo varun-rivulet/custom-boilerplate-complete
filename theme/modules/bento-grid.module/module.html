@@ -1,0 +1,126 @@
+{# Bento grid #}
+{% set s = module.style %}
+{% set bg = s.background %}
+{% set sp = s.spacing %}
+{% set ca = s.content_align %}
+{% set adv = module.advanced %}
+{% set colors = theme.global_colors %}
+{% set has_eyebrow = (module.eyebrow or "")|striptags|trim %}
+{% set has_heading = module.heading and (module.heading or "")|striptags|trim %}
+{% set has_description = module.description and ((module.description or "")|striptags|trim or "<img" in module.description or "<iframe" in module.description) %}
+{% set has_bg_color = bg.type == "color" %}
+{% set has_bg_image = bg.type == "image" and bg.image.src %}
+{% set has_bg_gradient = bg.type == "gradient" %}
+{% set section_id = (adv.section_id or "")|trim|lower|regex_replace("[^a-z0-9 -]", "")|regex_replace("[ -]+", "-")|regex_replace("^-+|-+$", "") %}
+{% set lay = s.layout %}
+{% set layout = lay.layout if lay.layout in ["mosaic", "equal"] else "mosaic" %}
+{% set cols = lay.columns if lay.columns in ["3", "4", "5"] else "3" %}
+{% set small_text = lay.text_size == "small" %}
+{% set min_h = lay.min_height if lay.min_height in ["s", "m", "l"] else "m" %}
+{% set container_max = theme.spacing.maximum_content_width or 1320 %}
+{% set buttons_intro = s.layout.buttons_position == "intro" %}
+{% set valid_buttons = [] %}
+{% for item in module.buttons %}{% if (item.text or "")|trim and (item.link.url.href or is_in_editor) %}{% do valid_buttons.append(item) %}{% endif %}{% endfor %}
+{% set tiles = [] %}
+{% for c in module.tiles %}{% if (c.title or "")|trim or (c.text or "")|striptags|trim or c.image.src %}{% do tiles.append(c) %}{% endif %}{% endfor %}
+
+{% set bg_hex = "" %}
+{% if has_bg_color %}
+  {% set bg_hex = bg.color.color or colors.secondary.color %}
+  {% set bg_alpha = (bg.color.opacity if bg.color.color and bg.color.opacity is number else 100) / 100 %}
+{% elif has_bg_image %}
+  {% set bg_hex = bg.overlay_color.color or colors.secondary.color %}
+  {% set bg_alpha = (bg.overlay_color.opacity if bg.overlay_color.opacity is number else 50) / 100 %}
+{% endif %}
+{% if bg_hex %}
+  {% set bg_rgb = bg_hex|convert_rgb|replace(" ", "")|split(",") %}
+  {% set bg_css = bg_hex if bg_alpha >= 1 else "rgba(" ~ (bg_rgb|join(",")) ~ "," ~ bg_alpha ~ ")" %}
+{% elif has_bg_gradient %}
+  {% set grad_start = bg.gradient_start.color or colors.secondary.color %}
+  {% set grad_end = bg.gradient_end.color or colors.secondary.color %}
+{% endif %}
+
+{% if adv.show_section and (has_eyebrow or has_heading or has_description or tiles or valid_buttons) %}
+  {% set classes = ["bento-grid", "text-align-" ~ ca.text_align_desktop] %}
+  {% if buttons_intro %}{% do classes.append("bento-grid-buttons-intro") %}{% endif %}{% if lay.mobile_edge %}{% do classes.append("bento-grid-edge") %}{% endif %}
+  {% if ca.text_align_mobile != "inherit" %}{% do classes.append("text-align-mobile-" ~ ca.text_align_mobile) %}{% endif %}
+  {% do classes.append("bento-grid-layout-" ~ layout) %}{% if layout == "equal" %}{% do classes.append("bento-grid-height-" ~ min_h) %}{% do classes.append("bento-grid-cols-" ~ cols) %}{% endif %}{% if small_text %}{% do classes.append("bento-grid-text-small") %}{% endif %}
+  {% set pad_preset = sp.preset if sp.preset in ["s", "m", "l"] else "m" %}
+  {% if not sp.change_spacing %}{% do classes.append("section-pt-" ~ pad_preset) %}{% do classes.append("section-pb-" ~ pad_preset) %}{% endif %}
+  {% if has_bg_image %}{% do classes.append("has-bg-image") %}{% do classes.append("bg-position-" ~ (bg.position or "center")) %}{% endif %}
+  {% if adv.hide_desktop %}{% do classes.append("hide-desktop") %}{% endif %}
+  {% if adv.hide_tablet %}{% do classes.append("hide-tablet") %}{% endif %}
+  {% if adv.hide_mobile %}{% do classes.append("hide-mobile") %}{% endif %}
+  {% if (adv.custom_class or "")|trim %}{% do classes.append((adv.custom_class or "")|trim|escape_attr) %}{% endif %}
+
+  {% if sp.change_spacing or has_bg_color or has_bg_image or has_bg_gradient %}
+    {% require_css %}
+    <style>
+    {% scope_css %}
+    {% for row in [["desktop", ""], ["laptop", "1200.98"], ["tablet", "991.98"], ["mobile", "767.98"]] %}
+      {% set tier = row[0] %}
+      {% set decl = [] %}
+      {% if sp.change_spacing %}
+        {% set pad = sp[tier].padding %}
+        {% for side in ["top", "right", "bottom", "left"] %}{% if pad[side].value is number %}{% do decl.append("padding-" ~ side ~ ":" ~ pad[side].value ~ (pad[side].units or "px")) %}{% endif %}{% endfor %}
+      {% endif %}
+      {% if tier == "desktop" and has_bg_color %}{% do decl.append("background-color:" ~ bg_css) %}{% endif %}
+      {% if tier == "desktop" and has_bg_image %}{% do decl.append('background-image:url("' ~ resize_image_url(bg.image.src, 1920) ~ '")') %}{% do decl.append("background-color:" ~ bg_hex) %}{% do decl.append("--overlay-color:" ~ bg_hex) %}{% do decl.append("--overlay-opacity:" ~ bg_alpha) %}{% endif %}
+      {% if tier == "desktop" and has_bg_gradient %}{% do decl.append("background-color:" ~ grad_end) %}{% do decl.append("background-image:linear-gradient(to " ~ (bg.gradient_direction or "right")|replace("-", " ") ~ "," ~ grad_start ~ "," ~ grad_end ~ ")") %}{% endif %}
+      {% if decl %}{% if row[1] %}@media (max-width:{{ row[1] }}px){.bento-grid{ {{- decl|join(";") -}} }}{% else %}.bento-grid{ {{- decl|join(";") -}} }{% endif %}
+      {% endif %}
+    {% endfor %}
+    {% end_scope_css %}
+    </style>
+    {% end_require_css %}
+  {% endif %}
+
+  <section{% if section_id %} id="{{ section_id }}"{% endif %} class="{{ classes|join(' ') }}">
+    {% set btn_html %}
+        <div class="section-buttons btn-group flex flex-wrap items-center">
+          {% for item in valid_buttons %}
+            {% set b_url = item.link.url %}{% set b_href = b_url.href or "" %}{% if b_href and b_url.type == "EMAIL_ADDRESS" and "mailto:" not in b_href %}{% set b_href = "mailto:" ~ b_href %}{% endif %}{% if b_href and b_url.type in ["PHONE", "PHONE_NUMBER"] and "tel:" not in b_href %}{% set b_href = "tel:" ~ b_href %}{% endif %}{% set b_rel = [] %}{% if item.link.open_in_new_tab %}{% do b_rel.append("noopener") %}{% do b_rel.append("noreferrer") %}{% endif %}{% if item.link.no_follow %}{% do b_rel.append("nofollow") %}{% endif %}{% if item.link.sponsored %}{% do b_rel.append("sponsored") %}{% endif %}{% if item.link.user_generated_content %}{% do b_rel.append("ugc") %}{% endif %}
+            <a class="{{ 'text-link' if item.style == 'text-link' else 'btn btn-' ~ item.style }}{% if item.arrow %} has-arrow{% endif %}"{% if b_href %} href="{{ b_href|escape_attr }}"{% endif %}{% if item.link.open_in_new_tab %} target="_blank"{% endif %}{% if b_rel %} rel="{{ b_rel|join(' ') }}"{% endif %}>{{ item.text|escape_html }}{% if item.arrow %}<span class="btn-arrow" aria-hidden="true"></span>{% endif %}</a>
+          {% endfor %}
+        </div>
+{% endset %}
+    <div class="container">
+      {% if has_eyebrow or has_heading or has_description or (buttons_intro and valid_buttons) %}
+      <div class="section-intro section-content">
+        {% if has_eyebrow %}<div class="section-eyebrow">{{ module.eyebrow if "<" in module.eyebrow else "<p>" ~ module.eyebrow|escape_html ~ "</p>" }}</div>{% endif %}
+        {% if has_heading %}<div class="section-title">{{ module.heading }}</div>{% endif %}
+        {% if has_description %}<div class="section-description">{{ module.description|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}</div>{% endif %}
+        {% if buttons_intro and valid_buttons %}{{ btn_html }}{% endif %}
+      </div>
+      {% endif %}
+      {% if tiles %}
+      <ul class="bento-grid-list list-reset grid gap-grid">
+        {% for t in tiles %}
+          {% set size = t.title_size if t.title_size in ["h1", "h2", "h3", "h4", "h5", "h6"] else "h5" %}
+          {% set mp = t.media_position if t.media_position in ["top", "left", "right", "cover"] else "top" %}
+          {% set tag = "h1" if loop.first and module.first_title_h1 == "yes" else ("h2" if module.title_level == "h2" else "h3") %}
+          {% set tcls = ["bento-grid-tile", "is-media-" ~ mp, "is-text-" ~ (t.text_position if t.text_position == "top" else "bottom"), "is-align-" ~ (t.text_align if t.text_align == "right" else "left"), "is-" ~ (t.text_color if t.text_color == "light" else "dark"), "is-size-" ~ size] %}
+          {% do tcls.append("has-" ~ (t.tile_color if t.tile_color in ["white", "none"] else "tint")) %}{% if t.padding == "large" %}{% do tcls.append("is-pad-large") %}{% endif %}{% if t.link_inline %}{% do tcls.append("is-link-inline") %}{% endif %}{% set mh = t.mobile_height if t.mobile_height in ["short", "medium"] else "" %}{% set mover = t.mobile_layout == "over" %}{% if t.media_whole and t.media_position == "cover" %}{% do tcls.append("is-whole-tablet") %}{% endif %}{% if t.badge_hide_mobile %}{% do tcls.append("has-badge-hidden-mobile") %}{% endif %}{% if mh %}{% do tcls.append("is-mh-" ~ mh) %}{% endif %}{% if t.mobile_focus in ["left", "left-center", "center", "right-center", "right"] %}{% do tcls.append("is-focus-" ~ t.mobile_focus) %}{% endif %}{% if mover %}{% do tcls.append("is-mobile-over") %}{% endif %}{% if mh or mover %}{% do tcls.append("is-mobile-sized") %}{% endif %}
+          {% if t.mobile_image.src and t.mobile_picture_height in ["75", "67", "50"] %}{% do tcls.append("is-mpic-" ~ t.mobile_picture_height) %}{% endif %}
+          <li class="{{ tcls|join(' ') }}">
+            {% if t.image.src %}
+              {% set isvg = ".svg" in t.image.src %}
+              <div class="bento-grid-media">{% if t.mobile_image.src %}<picture><source media="(max-width:767.98px)" srcset="{{ resize_image_url(t.mobile_image.src, 1600) }}">{% endif %}<img src="{{ t.image.src if isvg else resize_image_url(t.image.src, 1600) }}" alt="{{ (t.image.alt or "")|escape_attr }}"{% if t.image.width %} width="{{ t.image.width }}"{% endif %}{% if t.image.height %} height="{{ t.image.height }}"{% endif %} loading="lazy">{% if t.mobile_image.src %}</picture>{% endif %}</div>
+            {% endif %}
+            <div class="bento-grid-body">
+              {% if (t.title or "")|trim %}<div class="bento-grid-title"><{{ tag }} class="{{ size }}">{{ t.title|escape_html }}</{{ tag }}></div>{% endif %}
+              {% if (t.text or "")|striptags|trim %}<div class="bento-grid-text section-description">{{ t.text }}</div>{% endif %}
+        {% if (t.link_text or "")|trim and (t.link.url.href or is_in_editor) %}
+          {% set l_url = t.link.url %}{% set l_href = l_url.href or "" %}{% if l_href and l_url.type == "EMAIL_ADDRESS" and "mailto:" not in l_href %}{% set l_href = "mailto:" ~ l_href %}{% endif %}{% if l_href and l_url.type in ["PHONE", "PHONE_NUMBER"] and "tel:" not in l_href %}{% set l_href = "tel:" ~ l_href %}{% endif %}{% set l_rel = [] %}{% if t.link.open_in_new_tab %}{% do l_rel.append("noopener") %}{% do l_rel.append("noreferrer") %}{% endif %}{% if t.link.no_follow %}{% do l_rel.append("nofollow") %}{% endif %}{% if t.link.sponsored %}{% do l_rel.append("sponsored") %}{% endif %}{% if t.link.user_generated_content %}{% do l_rel.append("ugc") %}{% endif %}
+          <div class="bento-grid-link"><a class="text-link has-arrow"{% if l_href %} href="{{ l_href|escape_attr }}"{% endif %}{% if t.link.open_in_new_tab %} target="_blank"{% endif %}{% if l_rel %} rel="{{ l_rel|join(' ') }}"{% endif %}>{{ t.link_text|escape_html }}<span class="btn-arrow" aria-hidden="true"></span></a></div>
+        {% endif %}
+            </div>
+            {% if t.badge.src %}<div class="bento-grid-badge"><img src="{{ t.badge.src }}" alt="{{ (t.badge.alt or "")|escape_attr }}"{% if t.badge.width %} width="{{ t.badge.width }}"{% endif %}{% if t.badge.height %} height="{{ t.badge.height }}"{% endif %} loading="lazy"></div>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if valid_buttons and not buttons_intro %}{{ btn_html }}{% endif %}
+    </div>
+  </section>
+{% endif %}

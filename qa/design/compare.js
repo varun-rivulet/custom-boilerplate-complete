@@ -11,7 +11,7 @@ const caseOf = (text, transform) => (transform === 'uppercase' ? text.toUpperCas
 const splitParagraphs = (t) => {
   const parts = t.text.split(/[\n\u2029]+/).filter((p) => p.trim());
   if (parts.length < 2) return null;
-  return parts.map((text, i) => ({ ...t, id: `${t.id}#${i + 1}`, text, lines: null, firstCy: i === 0 ? t.firstCy : null, lastCy: i === parts.length - 1 ? t.lastCy : null }));
+  return parts.map((text, i) => ({ ...t, ...(t.paras && t.paras.length === parts.length ? { color: t.paras[i].color, weight: t.paras[i].weight || t.weight } : {}), id: `${t.id}#${i + 1}`, text, lines: null, firstCy: i === 0 ? t.firstCy : null, lastCy: i === parts.length - 1 ? t.lastCy : null }));
 };
 
 const matchTexts = (design, blocks, overrides) => {
@@ -237,6 +237,18 @@ const compareFrame = ({ design, pairs, missing, extra, info, tolerance }) => {
   return rows;
 };
 
+const behaviorChecks = ({ design, info }) => {
+  const h = design.hints;
+  const b = info.behavior;
+  if (!h || !b) return [];
+  const rows = [];
+  const add = (ok, item, good, bad) => rows.push({ status: ok ? 'PASS' : 'FAIL', area: 'behavior', item, detail: ok ? good : bad });
+  if (h.slider) add(b.sliders > 0, 'Slider', 'The design has a slider and so has the page', 'The design has a slider (arrows or dots), the page has none');
+  if (h.play) add(b.play > 0, 'Video', 'The design has a video with a play button and so has the page', 'The design has a video with a play button, the page has no video or play button');
+  if (h.chevrons && b.arrows.length) add(b.arrows.every((r) => r < 0.9), 'Arrow shape', 'The arrows are chevrons as in the design', 'The design uses a chevron (narrow, no shaft), the page shows a square arrow');
+  return rows;
+};
+
 const generalChecks = ({ info, errors, first }) => {
   const rows = [];
   const add = (ok, item, good, bad) => rows.push({ status: ok ? 'PASS' : 'FAIL', area: 'page', item, detail: ok ? good : bad });
@@ -256,4 +268,4 @@ const generalChecks = ({ info, errors, first }) => {
   return rows;
 };
 
-module.exports = { DEFAULT_TOLERANCE, matchTexts, compareFrame, generalChecks };
+module.exports = { behaviorChecks, DEFAULT_TOLERANCE, matchTexts, compareFrame, generalChecks };

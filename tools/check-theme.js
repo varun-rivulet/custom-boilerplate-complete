@@ -122,7 +122,7 @@ if (colors) {
     const used = inherited.includes(`theme.global_colors.${c.name}.`) || css.includes(`var(${cssName})`) || css.includes(`var(${cssName},`);
     if (!used) add('theme settings', `global color "${c.label}" is not used anywhere`);
     const hex = ((c.default && c.default.color) || '').toUpperCase();
-    if (seen[hex]) add('theme settings', `global colors "${seen[hex]}" and "${c.label}" are the same color (${hex}): keep one`);
+    if (seen[hex]) add('theme settings', `global colors "${seen[hex]}" and "${c.label}" are the same color (${hex}): keep one. Delete the other slot and point every use to the kept one: theme.global_colors.<slot> (fields.json), --color-<slot> (main.css), colors.<slot>.color (module.html), and remove repeated names from the :root line`);
     else seen[hex] = c.label;
   });
 }
@@ -133,6 +133,7 @@ const loaded = new Set(allTheme.filter((f) => f.type === 'font').map((f) => weig
 
 const crowded = css.split('\n').filter((l) => /@(media|supports)[^{]*\{\s*\S/.test(l) || (/\}\s*[^\s}]/.test(l.replace(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}/g, '')) && !/@keyframes/.test(l)));
 crowded.forEach((l) => add('main.css', `more than one rule on a line, write one rule per line, also inside @media: "${l.trim().slice(0, 80)}"`));
+css.split('\n').forEach((l, i) => { const t = l.replace(/\{\{.*?\}\}|\{%.*?%\}/g, ''); if (t.trim() && !/^\s*@/.test(t) && !/\{\s*$/.test(t) && t.trim() !== '}' && (t.match(/\{/g) || []).length !== (t.match(/\}/g) || []).length) add('main.css', `unbalanced braces on a rule line (a stray } closes the rule early and the browser drops the rest): "${l.trim().slice(0, 80)}"`); });
 if (/url\(\s*["']\s*\{\{/.test(css)) add('main.css', 'url("{{ ... }}") turns the rest of the file red in the HubSpot editor: put the URL in a {% set %} variable and write url({{ variable }})');
 const rules = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
 rules.forEach(([, raw, body]) => {

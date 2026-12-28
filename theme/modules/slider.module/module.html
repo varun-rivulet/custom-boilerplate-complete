@@ -14,7 +14,7 @@
 {% set section_id = (adv.section_id or "")|trim|lower|regex_replace("[^a-z0-9 -]", "")|regex_replace("[ -]+", "-")|regex_replace("^-+|-+$", "") %}
 {% set lay = s.layout %}
 {% set mode = module.mode if module.mode in ["testimonial", "feature", "logo"] else "feature" %}
-{% set is_card = mode == "feature" and lay.card_style != "plain" %}
+{% set is_card = mode in ["feature", "testimonial"] and lay.card_style != "plain" %}
 {% set container_max = theme.spacing.maximum_content_width or 1320 %}
 {% set valid_buttons = [] %}
 {% for item in module.buttons %}{% if (item.text or "")|trim and (item.link.url.href or is_in_editor) %}{% do valid_buttons.append(item) %}{% endif %}{% endfor %}
@@ -32,10 +32,10 @@
 
 {% set bg_hex = "" %}
 {% if has_bg_color %}
-  {% set bg_hex = bg.color.color or colors.dark.color %}
+  {% set bg_hex = bg.color.color or colors.secondary.color %}
   {% set bg_alpha = (bg.color.opacity if bg.color.color and bg.color.opacity is number else 100) / 100 %}
 {% elif has_bg_image %}
-  {% set bg_hex = bg.overlay_color.color or colors.dark.color %}
+  {% set bg_hex = bg.overlay_color.color or colors.secondary.color %}
   {% set bg_alpha = (bg.overlay_color.opacity if bg.overlay_color.opacity is number else 50) / 100 %}
 {% endif %}
 {% if bg_hex %}
@@ -43,13 +43,13 @@
   {% set bg_css = bg_hex if bg_alpha >= 1 else "rgba(" ~ (bg_rgb|join(",")) ~ "," ~ bg_alpha ~ ")" %}
 {% elif has_bg_gradient %}
   {% set grad_start = bg.gradient_start.color or colors.secondary.color %}
-  {% set grad_end = bg.gradient_end.color or colors.dark.color %}
+  {% set grad_end = bg.gradient_end.color or colors.secondary.color %}
 {% endif %}
 
 {% if adv.show_section and (has_eyebrow or has_heading or has_description or slides or valid_buttons) %}
   {% set classes = ["slider", "text-align-" ~ ca.text_align_desktop] %}
   {% if ca.text_align_mobile != "inherit" %}{% do classes.append("text-align-mobile-" ~ ca.text_align_mobile) %}{% endif %}
-  {% do classes.append("slider-type-" ~ mode) %}{% do classes.append("slider-style-card" if is_card else "slider-style-plain") %}
+  {% do classes.append("slider-type-" ~ mode) %}{% if lay.arrow_position == "sides" %}{% do classes.append("slider-arrows-side") %}{% endif %}{% if mode == "testimonial" and lay.slides_desktop is number and lay.slides_desktop > 1 %}{% do classes.append("slider-multi") %}{% endif %}{% do classes.append("slider-style-card" if is_card else "slider-style-plain") %}
   {% set pad_preset = sp.preset if sp.preset in ["s", "m", "l"] else "m" %}
   {% if not sp.change_spacing %}{% do classes.append("section-pt-" ~ pad_preset) %}{% do classes.append("section-pb-" ~ pad_preset) %}{% endif %}
   {% if has_bg_image %}{% do classes.append("has-bg-image") %}{% do classes.append("bg-position-" ~ (bg.position or "center")) %}{% endif %}
@@ -92,7 +92,7 @@
       {% endif %}
       {% if slides %}
       <div class="slider-body">
-        <div class="swiper slider-swiper" data-slider="{{ mode }}"{% if mode != "testimonial" %}{% for row in [["desktop", lay.slides_desktop], ["large-laptop", lay.slides_large_laptop], ["laptop", lay.slides_laptop], ["tablet", lay.slides_tablet], ["mobile", lay.slides_mobile]] %}{% if row[1] is number and row[1] > 0 %} data-slides-{{ row[0] }}="{{ row[1] }}"{% endif %}{% endfor %}{% endif %}>
+        <div class="swiper slider-swiper" data-slider="{{ mode }}"{% for row in [["desktop", lay.slides_desktop], ["large-laptop", lay.slides_large_laptop], ["laptop", lay.slides_laptop], ["tablet", lay.slides_tablet], ["mobile", lay.slides_mobile]] %}{% if row[1] is number and row[1] > 0 %} data-slides-{{ row[0] }}="{{ row[1] }}"{% endif %}{% endfor %}>
           <div class="swiper-wrapper">
             {% for sl in slides %}
               <div class="swiper-slide slider-slide">
@@ -104,6 +104,7 @@
                       {% if sl.image.src %}{% set simg = sl.image %}<div class="slider-author-photo">{% set simg_max = 240 %}{% set simg_big = simg.width and simg.width > simg_max %}{% set simg_w = simg_max if simg_big else simg.width %}{% set simg_h = (simg.height * simg_max / simg.width)|round|int if simg_big and simg.height else simg.height %}<img src="{{ resize_image_url(simg.src, simg_max) if simg_big else simg.src }}" alt="{{ ((simg.alt or "")|trim or ("" if ".svg" not in (simg.src or "")|lower else simg.src|split("?")|first|split("/")|last|replace(".svg","")|replace(".SVG","")|replace("%20"," ")|replace("-"," ")|replace("_"," ")|trim|capitalize))|escape_attr }}"{% if simg_w %} width="{{ simg_w }}"{% endif %}{% if simg_h %} height="{{ simg_h }}"{% endif %} loading="lazy"></div>{% endif %}
                       <div class="slider-author-text">
                         {% if (sl.author_name or "")|trim %}<div class="slider-author-name">{{ sl.author_name|escape_html }}</div>{% endif %}
+                        {% if sl.stars and sl.stars|int > 0 %}<span class="slider-author-stars" aria-hidden="true">{% for i in range(sl.stars|int) %}<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" focusable="false"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.1 5.5 22l1.7-7.4-5.7-5 7.5-.7z"/></svg>{% endfor %}</span>{% endif %}
                         {% if (sl.author_role or "")|trim %}<div class="slider-author-role">{{ sl.author_role|escape_html }}</div>{% endif %}
                       </div>
                     </figcaption>
@@ -116,7 +117,7 @@
                     {% if (sl.text or "")|striptags|trim %}<div class="slider-text section-description">{{ sl.text }}</div>{% endif %}
                     {% if (sl.link_text or "")|trim and (sl.link.url.href or is_in_editor) %}
                       {% set l_url = sl.link.url %}{% set l_href = l_url.href or "" %}{% if l_href and l_url.type == "EMAIL_ADDRESS" and "mailto:" not in l_href %}{% set l_href = "mailto:" ~ l_href %}{% endif %}{% if l_href and l_url.type in ["PHONE", "PHONE_NUMBER"] and "tel:" not in l_href %}{% set l_href = "tel:" ~ l_href %}{% endif %}{% set l_rel = [] %}{% if sl.link.open_in_new_tab %}{% do l_rel.append("noopener") %}{% do l_rel.append("noreferrer") %}{% endif %}{% if sl.link.no_follow %}{% do l_rel.append("nofollow") %}{% endif %}{% if sl.link.sponsored %}{% do l_rel.append("sponsored") %}{% endif %}{% if sl.link.user_generated_content %}{% do l_rel.append("ugc") %}{% endif %}
-                      <div class="slider-link"><a class="text-link has-arrow"{% if l_href %} href="{{ l_href|escape_attr }}"{% endif %}{% if sl.link.open_in_new_tab %} target="_blank"{% endif %}{% if l_rel %} rel="{{ l_rel|join(' ') }}"{% endif %}>{{ sl.link_text|escape_html }}<svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+                      <div class="slider-link"><a class="text-link has-arrow"{% if l_href %} href="{{ l_href|escape_attr }}"{% endif %}{% if sl.link.open_in_new_tab %} target="_blank"{% endif %}{% if l_rel %} rel="{{ l_rel|join(' ') }}"{% endif %}>{{ sl.link_text|escape_html }}<span class="btn-arrow" aria-hidden="true"></span></a></div>
                     {% endif %}
                   </div>
                 {% else %}
@@ -143,7 +144,7 @@
         <div class="section-buttons btn-group flex flex-wrap items-center">
           {% for item in valid_buttons %}
             {% set b_url = item.link.url %}{% set b_href = b_url.href or "" %}{% if b_href and b_url.type == "EMAIL_ADDRESS" and "mailto:" not in b_href %}{% set b_href = "mailto:" ~ b_href %}{% endif %}{% if b_href and b_url.type in ["PHONE", "PHONE_NUMBER"] and "tel:" not in b_href %}{% set b_href = "tel:" ~ b_href %}{% endif %}{% set b_rel = [] %}{% if item.link.open_in_new_tab %}{% do b_rel.append("noopener") %}{% do b_rel.append("noreferrer") %}{% endif %}{% if item.link.no_follow %}{% do b_rel.append("nofollow") %}{% endif %}{% if item.link.sponsored %}{% do b_rel.append("sponsored") %}{% endif %}{% if item.link.user_generated_content %}{% do b_rel.append("ugc") %}{% endif %}
-            <a class="{{ 'text-link' if item.style == 'text-link' else 'btn btn-' ~ item.style }}{% if item.arrow %} has-arrow{% endif %}"{% if b_href %} href="{{ b_href|escape_attr }}"{% endif %}{% if item.link.open_in_new_tab %} target="_blank"{% endif %}{% if b_rel %} rel="{{ b_rel|join(' ') }}"{% endif %}>{{ item.text|escape_html }}{% if item.arrow %}<svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}</a>
+            <a class="{{ 'text-link' if item.style == 'text-link' else 'btn btn-' ~ item.style }}{% if item.arrow %} has-arrow{% endif %}"{% if b_href %} href="{{ b_href|escape_attr }}"{% endif %}{% if item.link.open_in_new_tab %} target="_blank"{% endif %}{% if b_rel %} rel="{{ b_rel|join(' ') }}"{% endif %}>{{ item.text|escape_html }}{% if item.arrow %}<span class="btn-arrow" aria-hidden="true"></span>{% endif %}</a>
           {% endfor %}
         </div>
       {% endif %}

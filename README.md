@@ -66,9 +66,12 @@ This folder is the complete version of the boilerplate: every Phase 4 module is 
 | Module | Variants |
 | --- | --- |
 | Hero | Split / Boxed |
-| Media + Text | Image or video, left / right / top, plain / card / background box |
+| Media + Text | Image or video, left / right / top, plain / card / background box; optional icon list (icon, title, text) |
 | Cards Grid | Icon / Image / Number, 2 / 3 / 4 columns |
-| Slider | Testimonials / Feature cards / Logos |
+| Bento Grid | Mosaic or equal tiles (3 / 4 / 5 columns), image cover / top / left / right, text over the picture |
+| Logo Row | Row of separate logo images (each its own file, optional link): spread or centered, wraps or stacks on mobile |
+| Info Bar | Strip of icon + text items with optional stars, separators and a right-hand group |
+| Slider | Testimonials (stars, cards, 2+ per view, arrows at the sides) / Feature cards / Logos |
 | Accordion | Default / Stat / Image (native details, no JS) |
 | Form Section | Split (form left or right) / Full-width two-column form |
 | Rich Text | Free text, optional custom width |

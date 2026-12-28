@@ -5,7 +5,7 @@ const { launch } = require('../lib/browser');
 const { fetchFigma, parseFigma } = require('./figma');
 const { openTools, loadPdf, samplePng } = require('./pdf');
 const { openPage } = require('./page');
-const { matchTexts, compareFrame, generalChecks, DEFAULT_TOLERANCE } = require('./compare');
+const { matchTexts, compareFrame, generalChecks, behaviorChecks, DEFAULT_TOLERANCE } = require('./compare');
 const { pictureChecks } = require('./picture');
 const { writeReport } = require('./report');
 const { DesignError, rgbToHex, safeUrl } = require('./util');
@@ -88,6 +88,7 @@ const measureFrame = async ({ browser, tools, page, design, width, file, outDir,
       }
       const compared = compareFrame({ design, pairs, missing, extra, info, tolerance });
       rows.push(...compared);
+      rows.push(...behaviorChecks({ design, info }));
       if (design.source === 'figma' && design.picture) rows.push(...await pictureChecks({ tools, design, designFile: path.join(outDir, design.picture), pageFile: shot, pairs, rows: compared }));
       else if (design.source === 'figma' && design.images.length) rows.push({ status: 'MANUAL', area: 'picture', item: 'Photos and icons', detail: 'No picture of the design was given, so photos and icons were not compared. Add "image" to the frame.' });
     }

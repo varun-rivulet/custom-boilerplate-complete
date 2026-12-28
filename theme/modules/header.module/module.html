@@ -2,10 +2,17 @@
 {% macro link_attrs(link, fallback) %}{% set url = link.url %}{% set href = url.href or fallback or "" %}{% if href and url.type == "EMAIL_ADDRESS" and "mailto:" not in href %}{% set href = "mailto:" ~ href %}{% endif %}{% if href and url.type in ["PHONE", "PHONE_NUMBER"] and "tel:" not in href %}{% set href = "tel:" ~ href %}{% endif %}{% set rel = [] %}{% if link.open_in_new_tab %}{% do rel.append("noopener") %}{% do rel.append("noreferrer") %}{% endif %}{% if link.no_follow %}{% do rel.append("nofollow") %}{% endif %}{% if link.sponsored %}{% do rel.append("sponsored") %}{% endif %}{% if link.user_generated_content %}{% do rel.append("ugc") %}{% endif %}{% if href %} href="{{ href|escape_attr }}"{% endif %}{% if link.open_in_new_tab %} target="_blank"{% endif %}{% if rel %} rel="{{ rel|join(' ') }}"{% endif %}{% endmacro %}
 {% macro node_link(node, cls) %}{% if node.url %}<a class="{{ cls }}" href="{{ node.url|escape_attr }}"{% if node.linkTarget == "_blank" %} target="_blank" rel="noopener noreferrer"{% endif %}{% if node.activeNode %} aria-current="page"{% endif %}>{{ node.label|escape_html }}</a>{% else %}<span class="{{ cls }} is-label">{{ node.label|escape_html }}</span>{% endif %}{% endmacro %}
 {% macro chevron() %}<svg class="site-header-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M2 4.5 6 8.5 10 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endmacro %}
-{% macro arrow() %}<svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endmacro %}
+{% macro arrow() %}<span class="btn-arrow" aria-hidden="true"></span>{% endmacro %}
+{% macro util_icon(name) %}{% if name == "account" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9.5" r="3.2" fill="currentColor"/><path d="M5.6 18.6c1.5-2.4 3.6-3.5 6.4-3.5s4.9 1.1 6.4 3.5" fill="currentColor"/></svg>{% elif name == "cart" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3h3l2.6 11.5h10.8L21 7H6.2"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>{% elif name == "search" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>{% endif %}{% endmacro %}
 {% set s = module.style %}
 {% set logo = module.logo %}
 {% set header_cta = module.cta %}
+{% set util = module.utility %}
+{% set phone_text = (util.phone.text or "")|trim %}
+{% set has_phone = phone_text and (util.phone.link.url.href or is_in_editor) %}
+{% set has_account = util.account_link.url.href or is_in_editor %}
+{% set has_cart = util.cart_link.url.href or is_in_editor %}
+{% set has_search = util.show_search %}
 {% set is_mega = module.menu_type == "mega" %}
 {% set nav = menu(module.menu or "default") %}
 {% set nav_items = nav.children if nav and nav.children else [] %}
@@ -101,6 +108,24 @@
         {% endif %}
       </div>
     {% endif %}
+    {% if has_phone or has_account or has_cart or has_search %}
+      <div class="site-header-tools">
+        {% if has_phone %}<a class="site-header-phone"{{ link_attrs(util.phone.link, "") }}><span class="site-header-phone-text">{{ phone_text|escape_html }}</span><span class="site-header-phone-icon">{{ util_icon("phone") }}</span></a>{% endif %}
+        {% if has_account %}<a class="site-header-icon-link site-header-account"{{ link_attrs(util.account_link, "") }}>{{ util_icon("account") }}<span class="visually-hidden">Account</span></a>{% endif %}
+        {% if has_cart %}<a class="site-header-icon-link"{{ link_attrs(util.cart_link, "") }}>{{ util_icon("cart") }}<span class="visually-hidden">Cart</span></a>{% endif %}
+        {% if has_search %}<button class="site-header-search-toggle" type="button" aria-expanded="false" aria-controls="siteHeaderSearch" data-header-search-toggle>{{ util_icon("search") }}<span class="visually-hidden">Search</span></button>{% endif %}
+      </div>
+    {% endif %}
   </div>
+  {% if has_search %}
+    <div id="siteHeaderSearch" class="site-header-search" data-header-search hidden>
+      <div class="container">
+        <form class="site-header-search-form" role="search" action="/hs-search-results" method="get">
+          <input class="site-header-search-input" type="search" name="term" aria-label="Search">
+          <button class="site-header-search-submit" type="submit">{{ util_icon("search") }}<span class="visually-hidden">Search</span></button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
 </header>
 {% if is_mega and has_panel %}<div class="site-header-overlay" aria-hidden="true"></div>{% endif %}

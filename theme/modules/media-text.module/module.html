@@ -44,10 +44,10 @@
 
 {% set bg_hex = "" %}
 {% if has_bg_color %}
-  {% set bg_hex = bg.color.color or colors.dark.color %}
+  {% set bg_hex = bg.color.color or colors.secondary.color %}
   {% set bg_alpha = (bg.color.opacity if bg.color.color and bg.color.opacity is number else 100) / 100 %}
 {% elif has_bg_image %}
-  {% set bg_hex = bg.overlay_color.color or colors.dark.color %}
+  {% set bg_hex = bg.overlay_color.color or colors.secondary.color %}
   {% set bg_alpha = (bg.overlay_color.opacity if bg.overlay_color.opacity is number else 50) / 100 %}
 {% endif %}
 {% if bg_hex %}
@@ -55,7 +55,7 @@
   {% set bg_css = bg_hex if bg_alpha >= 1 else "rgba(" ~ (bg_rgb|join(",")) ~ "," ~ bg_alpha ~ ")" %}
 {% elif has_bg_gradient %}
   {% set grad_start = bg.gradient_start.color or colors.secondary.color %}
-  {% set grad_end = bg.gradient_end.color or colors.dark.color %}
+  {% set grad_end = bg.gradient_end.color or colors.secondary.color %}
 {% endif %}
 
 {% set panel_css = "" %}
@@ -69,16 +69,21 @@
 {% set video_vars = [] %}
 {% if has_video %}
   {% set vc = s.video %}
-  {% for row in [["--video-thumb-bg", vc.thumbnail_color, colors.dark.color], ["--play-bg", vc.play_color, colors.primary.color], ["--play-bg-hover", vc.play_hover_color, colors.primary_dark.color], ["--play-icon", vc.play_icon_color, colors.white.color]] %}
+  {% for row in [["--video-thumb-bg", vc.thumbnail_color, colors.secondary.color], ["--play-bg", vc.play_color, colors.primary.color], ["--play-bg-hover", vc.play_hover_color, colors.primary_dark.color], ["--play-icon", vc.play_icon_color, colors.white.color]] %}
     {% set c_hex = row[1].color or row[2] %}
     {% set c_alpha = (row[1].opacity if row[1].color and row[1].opacity is number else 100) / 100 %}
     {% if c_hex %}{% do video_vars.append(row[0] ~ ":" ~ (c_hex if c_alpha >= 1 else "rgba(" ~ (c_hex|convert_rgb|replace(" ", "")) ~ "," ~ c_alpha ~ ")")) %}{% endif %}
   {% endfor %}
+  {% set vt = module.video_thumbnail %}
+  {% if module.thumbnail_source == "image" and vt.src and vt.width and vt.height %}{% do video_vars.append("--video-ratio:" ~ vt.width ~ " / " ~ vt.height) %}{% endif %}
 {% endif %}
 
-{% set has_text = has_eyebrow or has_heading or has_description or valid_buttons %}
+{% set feats = [] %}
+{% for it in module.features %}{% if (it.title or "")|trim or (it.text or "")|striptags|trim %}{% do feats.append(it) %}{% endif %}{% endfor %}
+{% set has_text = has_eyebrow or has_heading or has_description or feats or valid_buttons %}
 {% if adv.show_section and (has_text or has_media) %}
   {% set classes = ["media-text", "media-text-" ~ box_style, "text-align-" ~ ca.text_align_desktop] %}
+  {% if lay.text_width == "inset" %}{% do classes.append("media-text-inset") %}{% endif %}
   {% if ca.text_align_mobile != "inherit" %}{% do classes.append("text-align-mobile-" ~ ca.text_align_mobile) %}{% endif %}
   {% set pad_preset = sp.preset if sp.preset in ["s", "m", "l"] else "m" %}
   {% if not sp.change_spacing %}{% do classes.append("section-pt-" ~ pad_preset) %}{% do classes.append("section-pb-" ~ pad_preset) %}{% endif %}
@@ -132,6 +137,19 @@
         {% if has_eyebrow %}<div class="section-eyebrow">{{ module.eyebrow if "<" in module.eyebrow else "<p>" ~ module.eyebrow|escape_html ~ "</p>" }}</div>{% endif %}
         {% if has_heading %}<div class="section-title">{{ module.heading }}</div>{% endif %}
         {% if has_description %}<div class="section-description">{{ module.description|regex_replace("<li((?: [^>]*)?)>([[:space:]]*)<(ul|ol)", "<li$1 data-list-only>$2<$3")|replace("<table", '<div class="table-scroll" tabindex="0"><table')|replace("</table>", "</table></div>") }}</div>{% endif %}
+        {% if feats %}
+          <ul class="media-text-features list-reset">
+            {% for it in feats %}
+              <li class="media-text-feature">
+                {% if it.image.src %}<div class="media-text-feature-icon"><img src="{{ it.image.src }}" alt="{{ (it.image.alt or "")|escape_attr }}"{% if it.image.width %} width="{{ it.image.width }}"{% endif %}{% if it.image.height %} height="{{ it.image.height }}"{% endif %} loading="lazy"></div>{% endif %}
+                <div class="media-text-feature-body">
+                  {% if (it.title or "")|trim %}<div class="media-text-feature-title"><h3 class="h5">{{ it.title|escape_html }}</h3></div>{% endif %}
+                  {% if (it.text or "")|striptags|trim %}<div class="media-text-feature-text section-description">{{ it.text }}</div>{% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
         {% if valid_buttons %}
           <div class="section-buttons btn-group flex flex-wrap items-center">
             {% for item in valid_buttons %}
@@ -144,7 +162,7 @@
                 {% if item.link.no_follow %}{% do rel.append("nofollow") %}{% endif %}
                 {% if item.link.sponsored %}{% do rel.append("sponsored") %}{% endif %}
                 {% if item.link.user_generated_content %}{% do rel.append("ugc") %}{% endif %}
-                <a class="{{ 'text-link' if item.style == 'text-link' else 'btn btn-' ~ item.style }}{% if item.arrow %} has-arrow{% endif %}"{% if href %} href="{{ href|escape_attr }}"{% endif %}{% if item.link.open_in_new_tab %} target="_blank"{% endif %}{% if rel %} rel="{{ rel|join(' ') }}"{% endif %}>{{ item.text|escape_html }}{% if item.arrow %}<svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}</a>
+                <a class="{{ 'text-link' if item.style == 'text-link' else 'btn btn-' ~ item.style }}{% if item.arrow %} has-arrow{% endif %}"{% if href %} href="{{ href|escape_attr }}"{% endif %}{% if item.link.open_in_new_tab %} target="_blank"{% endif %}{% if rel %} rel="{{ rel|join(' ') }}"{% endif %}>{{ item.text|escape_html }}{% if item.arrow %}<span class="btn-arrow" aria-hidden="true"></span>{% endif %}</a>
             {% endfor %}
           </div>
         {% endif %}

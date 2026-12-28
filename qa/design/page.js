@@ -82,8 +82,13 @@ const collectInPage = ({ width }) => {
   }));
   const headings = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(visible).map((h) => ({ level: Number(h.tagName[1]), text: h.textContent.trim().slice(0, 60) }));
   const fonts = [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, ''));
-  const canvas = [document.body, document.documentElement].map((el) => getComputedStyle(el).backgroundColor).find((c) => !/[,/] 0\)$/.test(c)) || 'rgb(255, 255, 255)';
-  return { blocks: list.map(({ text, x, y, w, h }) => ({ text, x, y, w, h })), images, broken: [...new Set(broken)], pageWidth, wide, cut, overlap, headings, fonts, height: document.documentElement.scrollHeight, background: canvas };
+  const canvas = [document.body, document.documentElement].map((el) => getComputedStyle(el).backgroundColor).find((c) => !/(^rgba\(.*,|\/) *0(\.0+)?\)$|^transparent$/.test(c)) || 'rgb(255, 255, 255)';
+  const behavior = {
+    sliders: document.querySelectorAll('.swiper,.slick-slider,.splide,[aria-roledescription="carousel"]').length,
+    play: document.querySelectorAll('video,iframe[src*="youtube"],iframe[src*="vimeo"],iframe[src*="wistia"],[data-video-play]').length + [...document.querySelectorAll('button,a')].filter((e) => /\bplay\b/i.test(e.textContent + ' ' + (e.getAttribute('aria-label') || ''))).length,
+    arrows: [...document.querySelectorAll('.btn-arrow')].filter(visible).map((e) => { const r = e.getBoundingClientRect(); return r.width / r.height; }),
+  };
+  return { behavior, blocks: list.map(({ text, x, y, w, h }) => ({ text, x, y, w, h })), images, broken: [...new Set(broken)], pageWidth, wide, cut, overlap, headings, fonts, height: document.documentElement.scrollHeight, background: canvas };
 };
 
 const measureInPage = (requests) => requests.map(({ block, start, end }) => {
@@ -93,11 +98,14 @@ const measureInPage = (requests) => requests.map(({ block, start, end }) => {
     const found = [];
     for (let p = from; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
       const s = getComputedStyle(p);
-      const border = ['Top', 'Right', 'Bottom', 'Left'].every((k) => parseFloat(s[`border${k}Width`]) > 0 && s[`border${k}Style`] !== 'none' && !/[,/] 0\)$/.test(s[`border${k}Color`]));
-      if (!border && /[,/] 0\)$/.test(s.backgroundColor) && s.backgroundImage === 'none') continue;
+      const drawn = ['Top', 'Right', 'Bottom', 'Left'].filter((k) => parseFloat(s[`border${k}Width`]) > 0 && s[`border${k}Style`] !== 'none' && !/(^rgba\(.*,|\/) *0(\.0+)?\)$|^transparent$/.test(s[`border${k}Color`]));
+      const filled = !/(^rgba\(.*,|\/) *0(\.0+)?\)$|^transparent$/.test(s.backgroundColor) || s.backgroundImage !== 'none';
+      const border = drawn.length === 4 || (drawn.length > 0 && filled);
+      if (!border && !filled) continue;
+      const side = drawn.reduce((a, k) => (parseFloat(s[`border${k}Width`]) > parseFloat(s[`border${a}Width`]) ? k : a), drawn[0]);
       const r = p.getBoundingClientRect();
       const x = Math.max(0, r.left);
-      found.push({ x, y: r.top + scrollY, w: Math.max(0, Math.min(innerWidth, r.right) - x), h: r.height, bg: s.backgroundColor, bgImage: s.backgroundImage !== 'none', radius: s.borderTopLeftRadius.endsWith('%') ? Math.min(r.width, r.height) * parseFloat(s.borderTopLeftRadius) / 100 : Math.min(parseFloat(s.borderTopLeftRadius) || 0, Math.min(r.width, r.height) / 2), borderWidth: border ? parseFloat(s.borderTopWidth) : 0, borderColor: border ? s.borderTopColor : null, name: p.tagName.toLowerCase() + (p.classList.length ? `.${p.classList[0]}` : '') });
+      found.push({ x, y: r.top + scrollY, w: Math.max(0, Math.min(innerWidth, r.right) - x), h: r.height, bg: s.backgroundColor, bgImage: s.backgroundImage !== 'none', radius: s.borderTopLeftRadius.endsWith('%') ? Math.min(r.width, r.height) * parseFloat(s.borderTopLeftRadius) / 100 : Math.min(parseFloat(s.borderTopLeftRadius) || 0, Math.min(r.width, r.height) / 2), borderWidth: border ? parseFloat(s[`border${side}Width`]) : 0, borderColor: border ? s[`border${side}Color`] : null, name: p.tagName.toLowerCase() + (p.classList.length ? `.${p.classList[0]}` : '') });
     }
     return found;
   };

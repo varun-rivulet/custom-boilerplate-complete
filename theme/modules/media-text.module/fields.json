@@ -78,7 +78,7 @@
       ],
       [
         "file",
-        "Video file (MP4)"
+        "Video file (MP4 or WebM)"
       ]
     ],
     "default": "youtube",
@@ -168,7 +168,7 @@
   {
     "type": "file",
     "name": "video_file",
-    "label": "Video file (MP4)",
+    "label": "Video file (MP4 or WebM)",
     "picker": "file",
     "default": "",
     "help_text": "An MP4 file from the HubSpot file manager.",
@@ -249,6 +249,45 @@
         }
       ]
     }
+  },
+  {
+    "type": "group",
+    "name": "features",
+    "label": "Feature list",
+    "expanded": false,
+    "children": [
+      {
+        "type": "image",
+        "name": "image",
+        "label": "Icon",
+        "resizable": false,
+        "show_loading": false,
+        "help_text": "Icon (SVG or PNG; the size comes from the theme). Leave the alt text empty for a decorative icon.",
+        "default": {
+          "src": "",
+          "alt": ""
+        }
+      },
+      {
+        "type": "text",
+        "name": "title",
+        "label": "Title",
+        "default": "Feature title"
+      },
+      {
+        "type": "richtext",
+        "name": "text",
+        "label": "Text",
+        "default": "<p>Short description of this feature.</p>"
+      }
+    ],
+    "occurrence": {
+      "min": 0,
+      "max": 8,
+      "default": 0,
+      "sorting_label_field": "features.title"
+    },
+    "default": []
   },
   {
     "type": "group",
@@ -481,6 +520,24 @@
           },
           {
             "type": "choice",
+            "name": "text_width",
+            "label": "Text column",
+            "display": "select",
+            "choices": [
+              [
+                "full",
+                "Full column width"
+              ],
+              [
+                "inset",
+                "Narrower, centered in its column"
+              ]
+            ],
+            "default": "full",
+            "help_text": "Narrower keeps the text away from the edges of its column. Applies side by side only."
+          },
+          {
+            "type": "choice",
             "name": "mobile_order",
             "label": "Order when stacked",
             "display": "select",
@@ -572,8 +629,8 @@
             "show_opacity": true,
             "inherited_value": {
               "property_value_paths": {
-                "color": "theme.global_colors.dark.color",
-                "opacity": "theme.global_colors.dark.opacity"
+                "color": "theme.global_colors.secondary.color",
+                "opacity": "theme.global_colors.secondary.opacity"
               }
             },
             "default": {
@@ -725,8 +782,8 @@
             "show_opacity": true,
             "inherited_value": {
               "property_value_paths": {
-                "color": "theme.global_colors.dark.color",
-                "opacity": "theme.global_colors.dark.opacity"
+                "color": "theme.global_colors.secondary.color",
+                "opacity": "theme.global_colors.secondary.opacity"
               }
             },
             "default": {
@@ -808,7 +865,7 @@
             "show_opacity": true,
             "inherited_value": {
               "property_value_paths": {
-                "color": "theme.global_colors.dark.color"
+                "color": "theme.global_colors.secondary.color"
               }
             },
             "default": {
@@ -862,7 +919,7 @@
             "show_opacity": false,
             "inherited_value": {
               "property_value_paths": {
-                "color": "theme.global_colors.dark.color"
+                "color": "theme.global_colors.secondary.color"
               }
             },
             "default": {

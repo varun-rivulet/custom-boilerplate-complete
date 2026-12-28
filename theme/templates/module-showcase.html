@@ -98,6 +98,37 @@
       {% end_dnd_module %}
     {% end_dnd_section %}
     {# end:cards-grid #}
+    {# begin:bento-grid #}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/bento-grid", label="Bento Grid – mosaic",
+        heading="<h2>Bento Grid, mosaic</h2>",
+        advanced={"section_id": "", "custom_class": "", "hide_desktop": false, "hide_tablet": false, "hide_mobile": false, "show_section": true},
+        tiles=[{"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "media_position": "top", "title": "Tile one", "title_size": "h4", "text": "<p>Short text for the tile.</p>", "link_text": "Learn more", "link": {"url": {"type": "EXTERNAL", "href": "#"}, "open_in_new_tab": false, "no_follow": false}}, {"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "media_position": "cover", "title": "Tile two", "title_size": "h4", "text": "<p>Short text for the tile.</p>", "link_text": "Learn more", "link": {"url": {"type": "EXTERNAL", "href": "#"}, "open_in_new_tab": false, "no_follow": false}}, {"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "media_position": "cover", "title": "Tile three", "title_size": "h4", "text": "<p>Short text for the tile.</p>", "link_text": "Learn more", "link": {"url": {"type": "EXTERNAL", "href": "#"}, "open_in_new_tab": false, "no_follow": false}}, {"image": {"src": get_asset_url("../images/placeholder-image.svg"), "alt": "Placeholder image", "width": 1600, "height": 900}, "media_position": "top", "title": "Tile four", "title_size": "h4", "text": "<p>Short text for the tile.</p>", "link_text": "Learn more", "link": {"url": {"type": "EXTERNAL", "href": "#"}, "open_in_new_tab": false, "no_follow": false}}],
+        style={"layout": {"layout": "mosaic", "columns": "3", "min_height": "m"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {# end:bento-grid #}
+    {# begin:info-bar #}
+    {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
+      {% dnd_module path="../modules/info-bar", label="Info Bar",
+        advanced={"section_id": "", "custom_class": "", "hide_desktop": false, "hide_tablet": false, "hide_mobile": false, "show_section": true},
+        items=[{"text": "<p>Short line of text</p>", "stars": "0", "position": "start"}, {"text": "<p>Second line of text</p>", "stars": "5", "position": "end"}],
+        style={"layout": {"size": "small", "border": "both"}}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {# end:info-bar #}
+    {# begin:logo-row #}
+    {% dnd_section %}
+      {% dnd_module path="../modules/logo-row", label="Logo Row",
+        eyebrow="<p>Eyebrow</p>", heading="<h2>Trusted by</h2>",
+        advanced={"section_id": "", "custom_class": "", "hide_desktop": false, "hide_tablet": false, "hide_mobile": false, "show_section": true}
+      %}
+      {% end_dnd_module %}
+    {% end_dnd_section %}
+    {# end:logo-row #}
+
     {# begin:slider #}
     {% dnd_section full_width=true, padding={"top": "0px", "bottom": "0px", "left": "0px", "right": "0px"} %}
       {% dnd_module path="../modules/slider", label="Slider – testimonials",

@@ -60,6 +60,40 @@
         "default": "Customer name"
       },
       {
+        "type": "choice",
+        "name": "stars",
+        "label": "Star rating",
+        "display": "select",
+        "choices": [
+          [
+            "0",
+            "None"
+          ],
+          [
+            "1",
+            "1 star"
+          ],
+          [
+            "2",
+            "2 stars"
+          ],
+          [
+            "3",
+            "3 stars"
+          ],
+          [
+            "4",
+            "4 stars"
+          ],
+          [
+            "5",
+            "5 stars"
+          ]
+        ],
+        "default": "0",
+        "help_text": "Decorative stars after the name. Put the rating in words in the role field if it should be read out (for example \"5 stars\")."
+      },
+      {
         "type": "text",
         "name": "author_role",
         "label": "Role / company",
@@ -591,6 +625,23 @@
           },
           {
             "type": "choice",
+            "name": "arrow_position",
+            "label": "Arrow position",
+            "display": "select",
+            "choices": [
+              [
+                "below",
+                "Below the slides"
+              ],
+              [
+                "sides",
+                "At the sides (over the slide edges)"
+              ]
+            ],
+            "default": "below"
+          },
+          {
+            "type": "choice",
             "name": "card_style",
             "label": "Card style",
             "display": "select",
@@ -653,7 +704,7 @@
             "min": 1,
             "max": 8,
             "step": 1,
-            "help_text": "Leave empty for the default (feature 3, logo 6).",
+            "help_text": "Leave empty for the default (testimonials 1, feature 3, logo 6).",
             "visibility_rules": "ADVANCED",
             "advanced_visibility": {
               "boolean_operator": "AND",
@@ -674,7 +725,7 @@
             "min": 1,
             "max": 8,
             "step": 1,
-            "help_text": "Leave empty for the default (feature 3, logo 5).",
+            "help_text": "Leave empty for the default (testimonials 1, feature 3, logo 5).",
             "visibility_rules": "ADVANCED",
             "advanced_visibility": {
               "boolean_operator": "AND",
@@ -695,7 +746,7 @@
             "min": 1,
             "max": 8,
             "step": 1,
-            "help_text": "Leave empty for the default (feature 3, logo 4).",
+            "help_text": "Leave empty for the default (testimonials 1, feature 3, logo 4).",
             "visibility_rules": "ADVANCED",
             "advanced_visibility": {
               "boolean_operator": "AND",
@@ -716,7 +767,7 @@
             "min": 1,
             "max": 8,
             "step": 1,
-            "help_text": "Leave empty for the default (feature 2, logo 3).",
+            "help_text": "Leave empty for the default (testimonials 1, feature 2, logo 3).",
             "visibility_rules": "ADVANCED",
             "advanced_visibility": {
               "boolean_operator": "AND",
@@ -737,7 +788,7 @@
             "min": 1,
             "max": 8,
             "step": 1,
-            "help_text": "Leave empty for the default (feature 1, logo 2).",
+            "help_text": "Leave empty for the default (testimonials 1, feature 1, logo 2).",
             "visibility_rules": "ADVANCED",
             "advanced_visibility": {
               "boolean_operator": "AND",
@@ -787,8 +838,8 @@
             "show_opacity": true,
             "inherited_value": {
               "property_value_paths": {
-                "color": "theme.global_colors.dark.color",
-                "opacity": "theme.global_colors.dark.opacity"
+                "color": "theme.global_colors.secondary.color",
+                "opacity": "theme.global_colors.secondary.opacity"
               }
             },
             "default": {
@@ -870,7 +921,7 @@
             "show_opacity": true,
             "inherited_value": {
               "property_value_paths": {
-                "color": "theme.global_colors.dark.color"
+                "color": "theme.global_colors.secondary.color"
               }
             },
             "default": {
@@ -924,7 +975,7 @@
             "show_opacity": false,
             "inherited_value": {
               "property_value_paths": {
-                "color": "theme.global_colors.dark.color"
+                "color": "theme.global_colors.secondary.color"
               }
             },
             "default": {

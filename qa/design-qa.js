@@ -45,7 +45,7 @@ const readConfig = () => {
 const main = async () => {
   if (args.help) { console.log(USAGE); return; }
   const { config, baseDir } = readConfig();
-  const outDir = path.join(REPORTS_DIR, `design-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}`);
+  const outDir = path.join(REPORTS_DIR, `design-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}-${process.pid}`);
   const { pages, report } = await runDesignQa({ config, baseDir, outDir, refresh: !!args.refresh, log });
   const rows = pages.flatMap((p) => p.frames.flatMap((f) => f.rows));
   log(`done: ${countText(rows)}`);
