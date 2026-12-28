@@ -1,5 +1,5 @@
 # Local preview of module data in the theme CSS, without HubSpot (Python 3 + jinja2).
-# python -I render.py <theme dir> <out dir> <module>[:<data.json>] ...   then: node shot.js <out>/index.html <out>/shot 1440 390
+# python render.py <theme dir> <out dir> <module>[:<data.json>] ...   then: node shot.js <out>/index.html <out>/shot 1440 390
 # "@file" in the data is a picture from ./assets (or PREVIEW_ASSETS). Fonts are not loaded: the browser fallback shows.
 # Local HubL-ish preview (outside the theme). python render.py <theme dir> <out dir> module:path/to/data.json ...
 import json, re, sys, os, datetime

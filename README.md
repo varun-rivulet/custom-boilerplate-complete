@@ -59,6 +59,12 @@ Read first: `CLAUDE.md` (project rules), `library/README.md` (ready-made modules
 
 A reusable HubSpot theme you can clone for each new client. You re-skin it by changing theme settings only (colors, fonts and spacing), with no code edits. The full README and the client clone checklist come in Phase 7. This file covers the foundation (Phase 2) and the Base Module clone checklist (Phase 3).
 
+## Package the skill
+
+`node tools/build-skill.js` makes `dist/design-to-hubspot.zip`: the `design-to-hubspot` skill with this boilerplate, the module library and the design QA inside it. Upload the file under Customize > Skills on claude.ai, or unzip it into `~/.claude/skills/`. With the skill installed, a new project needs no clone: Claude makes the project folder itself.
+
+The package is built from the files in this repository, so fix a fault here, commit, build again and upload the new file. The commit it was built from is in `boilerplate-version.txt` of every project. The build stops when something of the test portal or of another project would end up in the package.
+
 ## Complete theme (this copy)
 
 This folder is the complete version of the boilerplate: every Phase 4 module is installed in `theme/modules` and its CSS is in `theme/css/main.css`. Upload the boilerplate itself under its own name so it never overwrites the minimal theme (a client project uses `<client-name>-website`, step 7): `hs cms upload theme custom-boilerplate-complete --account=<portal ID>`. The "Module showcase" page template shows every module variant. The Form Section needs a form picked in the editor.
