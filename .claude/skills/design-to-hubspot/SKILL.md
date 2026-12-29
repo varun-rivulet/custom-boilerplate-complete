@@ -25,7 +25,7 @@ CLAUDE.md wins over everything here.
 4. **Theme folder** (the upload name in HubSpot): `<client-name>-website` for a client project, `custom-boilerplate-complete` only for the boilerplate itself. Use the same name on every upload.
 
 **Which Figma connection to use (check before the first export).** A View or Collab seat gets 20 calls a month from the official Figma connector, on every plan, and one page needs more than that. So use, in this order:
-1. The Figma Unlimited MCP server, when it is connected: one export gives the whole frame.
+1. The Figma Unlimited MCP server, when it is connected: one export gives the whole frame. The Figma desktop app must be open on the design file with the Figma Unlimited plugin running. Only one Claude session at a time can use it: "Port 3055 is already in use" means that another Claude session on the computer holds the connection. Ask the user to do the export from that session or to close it; never stop the process yourself.
 2. `FIGMA_TOKEN` in the project's `.env`: the design QA reads the frame through Figma's REST API and keeps the answer in `qa/.cache/figma`.
 3. The official Figma connector, only for a Dev or Full seat on a paid plan (`whoami` shows the seat and does not count as a call). Ask for one frame at a time, never the whole page.
 4. None of these: ask the user for a PDF export of the frame (Figma > Export > PDF) in `Design/`, plus the pictures. Do not start with a few connector calls and stop halfway: say at once which connection is missing.
