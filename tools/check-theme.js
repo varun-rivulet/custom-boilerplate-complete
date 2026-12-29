@@ -146,6 +146,49 @@ rules.forEach(([, raw, body]) => {
   if (/(\.[\w-]+)\1(?![\w-])/.test(selector)) add('main.css', `doubled class to win over another rule: "${selector.slice(0, 80)}"`);
 });
 
+// What was deleted in one file must not be used in another: modules, files, global colors, theme settings and button styles.
+const settingPaths = new Set(allTheme.filter((f) => !f.children).map((f) => f.full));
+const themeFiles = fs.readdirSync(root, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => /\.(html|json|css)$/.test(f) && !/\.min\./.test(f));
+const buttonsGroup = themeFields.find((f) => f.name === 'buttons_group');
+const buttonStyles = new Set(((buttonsGroup || {}).children || []).filter((f) => f.type === 'group').map((f) => f.name.replace(/_/g, '-')));
+const BUTTON_STYLE = /^(primary|secondary|dark|white|accent)(-outline)?$/;
+const colorNames = new Set(((colors || {}).children || []).map((c) => c.name));
+themeFiles.forEach((file) => {
+  const text = read(file).replace(/\{#[\s\S]*?#\}/g, '');
+  const report = (found, message) => [...new Set(found)].forEach((name) => add(file, message(name)));
+  const names = (regex) => [...text.matchAll(regex)].map((r) => r[1]);
+  if (colors) {
+    report([...names(/\b(?:theme\.global_colors|colors|gc)\.(\w+)\.color\b/g), ...names(/var\(--color-([\w-]+)/g).map((n) => n.replace(/-/g, '_'))].filter((n) => !colorNames.has(n)), (n) => `uses the global color "${n}", which is not in Theme settings`);
+  }
+  report(names(/"theme\.([\w.]+)"/g).filter((p) => !p.startsWith('global_colors.') && ![...settingPaths].some((s) => p === s || p.startsWith(`${s}.`))), (p) => `follows the setting "theme.${p}", which does not exist`);
+  if (buttonStyles.size) {
+    const styles = file.endsWith('.html') ? [...names(/\bbtn btn-([a-z]+(?:-outline)?)(?![\w-])/g), ...names(/"style":\s*"([a-z-]+)"/g)] : [];
+    report(styles.filter((s) => BUTTON_STYLE.test(s) && !buttonStyles.has(s)), (s) => `uses the button style "${s}", which is not in Theme settings > Buttons`);
+  }
+  if (file.startsWith('templates/')) {
+    const folder = path.dirname(path.join(root, file));
+    report([...names(/\bpath\s*=\s*["'](\.[^"']+)["']/g), ...names(/\{%-?\s*(?:extends|include|import|from)\s+["'](\.[^"']+)["']/g)].filter((p) => ![p, `${p}.module`].some((n) => [folder, path.join(root, 'templates')].some((base) => fs.existsSync(path.join(base, n))))), (p) => `uses "${p}", which is not in the theme, so the upload or the page fails`);
+    report(missingFiles(text, folder).filter((p) => !fs.existsSync(path.join(root, 'templates', p))), (p) => `file "${p}" is not in the theme`);
+  }
+});
+if (buttonStyles.size) {
+  const keys = [...((/set btn_keys = \[([^\]]*)\]/.exec(css) || [])[1] || '').matchAll(/"(\w+)"/g)].map((r) => r[1].replace(/_/g, '-'));
+  keys.filter((k) => !buttonStyles.has(k)).forEach((k) => add('main.css', `"btn_keys" lists the button style "${k}", which is not in Theme settings > Buttons`));
+  [...buttonStyles].filter((k) => !keys.includes(k)).forEach((k) => add('main.css', `button style "${k}" is not in "btn_keys", so it gets no CSS`));
+  const offered = (where, list) => list.forEach((f) => {
+    const styles = (f.choices || []).map((c) => String(c[0]));
+    if (!styles.length || !styles.every((s) => BUTTON_STYLE.test(s) || s === 'text-link')) return;
+    [...new Set([...styles, String(f.default)])].filter((s) => BUTTON_STYLE.test(s) && !buttonStyles.has(s)).forEach((s) => add(where, `field "${f.full}" offers the button style "${s}", which is not in Theme settings > Buttons`));
+  });
+  offered('theme settings', allTheme);
+  modules.forEach((m) => {
+    const list = fieldList(JSON.parse(read('modules', m, 'fields.json')));
+    offered(m, list);
+    const used = [...JSON.stringify(list.filter((f) => f.children).map((f) => f.default)).matchAll(/"style":"([a-z-]+)"/g)].map((r) => r[1]);
+    [...new Set(used)].filter((s) => BUTTON_STYLE.test(s) && !buttonStyles.has(s)).forEach((s) => add(m, `a default item uses the button style "${s}", which is not in Theme settings > Buttons`));
+  });
+}
+
 console.log(problems.length ? problems.map((p) => `- ${p}`).join('\n') : 'No problems found.');
 console.log(`\n${modules.length} modules checked, ${problems.length} problem(s).`);
 process.exit(problems.length ? 1 : 0);

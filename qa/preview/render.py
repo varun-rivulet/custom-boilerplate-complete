@@ -1,5 +1,6 @@
 # Local preview of module data in the theme CSS, without HubSpot (Python 3 + jinja2).
 # python render.py <theme dir> <out dir> <module>[:<data.json>] ...   then: node shot.js <out>/index.html <out>/shot 1440 390
+# "menu": ["Services", {"label": "About", "children": ["Team"]}] in the header data shows the site's own menu items.
 # "@file" in the data is a picture from ./assets (or PREVIEW_ASSETS). Fonts are not loaded: the browser fallback shows.
 # Local HubL-ish preview (outside the theme). python render.py <theme dir> <out dir> module:path/to/data.json ...
 import json, re, sys, os, datetime
@@ -56,7 +57,11 @@ def resolve(theme):
             val = holder.get(name)
             val = dict(val) if isinstance(val, dict) else {}
             for prop, path in paths.items():
-                if val.get(prop) in (None, ""):
+                if "." in prop:  # border sides: the inherited color wins, as on HubSpot
+                    side, key = prop.split(".", 1)
+                    got = lookup(theme, path)
+                    if got is not None and isinstance(val.get(side), dict): val[side] = {**val[side], key: got}
+                elif val.get(prop) in (None, ""):
                     got = lookup(theme, path)
                     if got is not None: val[prop] = got
             if name and ("color" in val or val): holder[name] = val
@@ -76,7 +81,7 @@ def env(theme_dir):
     global THEME_URL
     THEME_URL = "file:///" + os.path.abspath(theme_dir).replace("\\", "/") + "/"
     e = HubEnv(loader=FileSystemLoader(os.path.join(theme_dir, "css")), extensions=[_do, Css, Skip], undefined=ChainableUndefined, autoescape=False)
-    e.filters["regex_replace"] = lambda s, p, r="": re.sub(p, r, str(s or ""))
+    e.filters["regex_replace"] = lambda s, p, r="": re.sub(p.replace("[[:space:]]", r"\s"), re.sub(r"\$(\d)", r"\\\1", r), str(s or ""))
     e.filters["format_datetime"] = lambda d, f="yyyy": str(datetime.date.today().year)
     e.filters["striptags"] = lambda s: re.sub(r"<[^>]*>", "", str(s or ""))
     e.filters["tojson"] = lambda s: json.dumps(s)
@@ -91,11 +96,15 @@ def env(theme_dir):
     e.filters["convert_rgb"] = _rgb
     e.globals.update(
         get_asset_url=lambda p: "file:///" + os.path.abspath(os.path.join(theme_dir, re.sub(r"^(\.\./|\./)+", "", p) if os.path.exists(os.path.join(theme_dir, re.sub(r"^(\.\./|\./)+", "", p))) else os.path.join("css", p))).replace("\\", "/"),
-        is_in_editor=False, local_dt=datetime.datetime.now(), menu=lambda *a, **k: {"children": [{"label": l, "url": "#", "link": "#", "children": [], "activeBranch": False, "activeNode": False} for l in ["Menu item one", "Menu item two", "Menu item three"]]}, resize_image_url=lambda u, *a, **k: u,
+        is_in_editor=False, local_dt=datetime.datetime.now(), menu=lambda *a, **k: {"children": menu_items(MENU)}, resize_image_url=lambda u, *a, **k: u,
         content={"language": "en"}, request={"path": "/"})
     return e
 
 THEME_URL = ""
+MENU = ["Menu item one", "Menu item two", "Menu item three"]
+def menu_items(items):
+    rows = [{"label": i} if isinstance(i, str) else i for i in items]
+    return [{"label": r["label"], "url": "#", "link": "#", "children": menu_items(r.get("children", [])), "activeBranch": False, "activeNode": False} for r in rows]
 
 def at_files(o):
     base = "file:///" + os.path.abspath(os.environ.get("PREVIEW_ASSETS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")).replace("\\", "/") + "/"
@@ -121,7 +130,10 @@ def main():
         mdir = os.path.join(theme_dir, "modules", name + ".module")
         fields = json.load(open(os.path.join(mdir, "fields.json"), encoding="utf8"))
         mod = defaults(fields); resolve(theme)
-        if data: merge(mod, at_files(json.load(open(data, encoding="utf8"))))
+        if data:
+            values = at_files(json.load(open(data, encoding="utf8")))
+            if isinstance(values.get("menu"), list): globals()["MENU"] = values.pop("menu")
+            merge(mod, values)
         body += e.from_string(open(os.path.join(mdir, "module.html"), encoding="utf8").read()).render(module=mod, theme=theme)
     import re as _re
     for _f in ("swiper.min.js", "main.js"):

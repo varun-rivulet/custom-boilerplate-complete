@@ -33,7 +33,8 @@ const matchTexts = (design, blocks, overrides) => {
         const e = s + dn.length;
         const edge = !/[\p{L}\p{N}]/u.test(n.text[s - 1] || '') && !/[\p{L}\p{N}]/u.test(n.text[e] || '');
         const exact = dn.length === n.text.length;
-        const follows = prev && prev.block === b && s >= prev.end && s - prev.end <= 2;
+        // The next line of a text already matched. In columns the lines of a PDF alternate, so an earlier line counts when it starts at the same x.
+        const follows = (prev && prev.block === b && s >= prev.end && s - prev.end <= 2) || pairs.some((p) => p.block === b && s >= p.e && s - p.e <= 2 && Math.abs(p.design.x - t.x) <= 2);
         if (!edge || !free(b, s, e) || (!exact && !loose && !follows)) continue;
         const y = blocks[b].y + (blocks[b].h * s) / Math.max(1, n.text.length);
         const cost = Math.abs(y - target) + Math.abs(blocks[b].x - t.x) * 0.5 - (exact ? 10000 : 0) - (follows ? 20000 : 0);

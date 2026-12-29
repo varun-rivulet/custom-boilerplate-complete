@@ -12,7 +12,7 @@
 {% set size_keys = ["h1", "h2", "h3", "h4", "h5", "h6"] %}
 {% set btn_keys = ["primary", "secondary", "dark", "white", "accent", "primary_outline", "secondary_outline", "white_outline", "dark_outline"] %}
 {% set submit_key = (fm.button.style or "primary")|replace("-", "_") %}
-{% if submit_key not in btn_keys %}{% set submit_key = "primary" %}{% endif %}
+{% if submit_key not in btn_keys %}{% set submit_key = btn_keys|first %}{% endif %}
 {% macro col(c, fallback) %}{% if c and c.color %}{% if c.opacity is number and c.opacity <= 0 %}transparent{% elif c.opacity is number and c.opacity < 100 %}rgba({{ c.color|convert_rgb }},{{ c.opacity / 100 }}){% else %}{{ c.color }}{% endif %}{% else %}{{ fallback or "transparent" }}{% endif %}{% endmacro %}
 {% macro fam(f) %}{% if f.font %}"{{ f.font }}", {% endif %}{{ f.fallback or "sans-serif" }}{% endmacro %}
 {% macro fw(f) %}{% set w = (f.variant or "400")|string|replace("regular", "400")|replace("italic", "") %}{{ w or "400" }}{% endmacro %}
@@ -590,7 +590,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:not([tabin
 
 {# Buttons #}
 .btn-group{gap:var(--btn-gap)}
-.btn,.hs-button{ {{- btn_props(bgp.primary) -}};{{- btn_colors(bgp.primary) -}};display:inline-flex;align-items:center;justify-content:center;padding:var(--btn-pad);font-family:var(--btn-font);font-synthesis:var(--btn-synth);font-size:var(--btn-size);font-weight:var(--btn-weight);line-height:var(--btn-line-height);letter-spacing:var(--btn-letter-spacing);text-align:center;text-decoration:none;text-transform:var(--btn-transform);color:var(--btn-text);background-color:var(--btn-bg);border:var(--btn-border-width) var(--btn-border-style) var(--btn-border);border-radius:var(--btn-radius);cursor:pointer;transition:color var(--transition),background-color var(--transition),border-color var(--transition)}
+.btn,.hs-button{ {{- btn_props(bgp[btn_keys|first]) -}};{{- btn_colors(bgp[btn_keys|first]) -}};display:inline-flex;align-items:center;justify-content:center;padding:var(--btn-pad);font-family:var(--btn-font);font-synthesis:var(--btn-synth);font-size:var(--btn-size);font-weight:var(--btn-weight);line-height:var(--btn-line-height);letter-spacing:var(--btn-letter-spacing);text-align:center;text-decoration:none;text-transform:var(--btn-transform);color:var(--btn-text);background-color:var(--btn-bg);border:var(--btn-border-width) var(--btn-border-style) var(--btn-border);border-radius:var(--btn-radius);cursor:pointer;transition:color var(--transition),background-color var(--transition),border-color var(--transition)}
 .btn:hover,.hs-button:hover{color:var(--btn-text-hover);background-color:var(--btn-bg-hover);border-color:var(--btn-border-hover);border-radius:var(--btn-radius-hover)}
 .btn:focus-visible,.hs-button:focus-visible{outline:var(--focus-width) solid var(--scheme-link);outline-offset:var(--focus-offset)}
 {% for key in btn_keys %}{% if not loop.first %}.btn-{{ key|replace("_", "-") }}{ {{- btn_props(bgp[key]) -}};{{- btn_colors(bgp[key]) -}} }

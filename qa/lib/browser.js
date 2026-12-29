@@ -14,11 +14,18 @@ const installedChromium = () => {
   return null;
 };
 
+// Chrome or Edge already on this computer, used when Playwright's own browser is missing.
+const installedChrome = () => [
+  ...[process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean).flatMap((b) => [path.join(b, 'Google/Chrome/Application/chrome.exe'), path.join(b, 'Microsoft/Edge/Application/msedge.exe')]),
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+].find((f) => fs.existsSync(f));
+
 const chromiumPath = () => {
   if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
   const own = playwright.chromium.executablePath();
   if (own && fs.existsSync(own)) return own;
-  const exe = installedChromium();
+  const exe = installedChromium() || installedChrome();
   if (!exe) throw new Error('No Chromium found. Run "npx playwright install chromium" in qa/.');
   return exe;
 };

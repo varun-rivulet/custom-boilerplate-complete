@@ -49,6 +49,18 @@ test('PDF: a page that matches has no differences', async () => {
   assert.ok(rows.filter((r) => r.status === 'PASS').length > 100);
 });
 
+test('PDF: a short last line in columns side by side belongs to its own text', async () => {
+  const html = path.join(dir, 'columns.html');
+  fs.writeFileSync(html, '<!doctype html><title>x</title><style>body{margin:0;font:16px/24px Arial}h1{margin:20px}div{display:flex;gap:40px;margin:20px}p{width:300px;margin:0}</style><h1>Three steps</h1><div><p>A two-day visit with cameras and the<br>meter.</p><p>A ranked list of all repairs with the<br>cost.</p><p>Work takes place in the holidays with<br>one lead.</p></div>');
+  const browser = await launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 400 } });
+  await page.goto(pathToFileURL(html).href);
+  await page.pdf({ path: path.join(dir, 'columns.pdf'), width: '1440px', height: '400px', printBackground: true });
+  await browser.close();
+  const { rows } = await run('pdf-columns', html, { ...pdf(), pdf: 'columns.pdf' });
+  assert.deepStrictEqual(rows.filter((r) => r.status === 'FAIL' && r.area === 'text'), []);
+});
+
 const CASES = [
   ['font-size', '.hero h1{font-size:44px}', ['font size']],
   ['font-weight', '.card h3{font-weight:400}', ['font weight', 'font weight', 'font weight']],
@@ -268,6 +280,23 @@ test('theme check: the theme is clean, and what editors should not get is found'
   [/fixed color in "\.y"/, /field "sub_heading" is plain text/, /turns the rest of the file red/, /more than one rule on a line/, /"footer\.logo_width": header and footer settings are colors only/, /font field "forms\.extra"/, /Global colors is always open/, /global color "Spare" is not used/, /"Primary" and "Spare" are the same color/, /cards-grid\.module: size setting "icon_size"/, /cards-grid\.module: field "icon_size" is never used/, /HubSpot refuses the field name "label"/, /depending on "gone", which does not exist/, /"sorting_label_field" is "rows\.name"/, /"rows": "default" in "occurrence" must be 2/, /"mark" starts with the global color "white", but module\.html falls back to "dark"/, /font weight 300 is not in any font/, /file "\.\.\/\.\.\/images\/gone\.svg" is not in the theme/].forEach((found) => assert.match(stdout, found));
   assert.doesNotMatch(stdout, /37px/);
   assert.match(stdout, /21 problem/);
+});
+
+test('theme check: what was deleted in one file but is still used in another is found', () => {
+  const { spawnSync } = require('child_process');
+  const copy = path.join(dir, 'theme-pruned');
+  fs.cpSync(path.join(__dirname, '../../theme'), copy, { recursive: true });
+  fs.rmSync(path.join(copy, 'modules/accordion.module'), { recursive: true });
+  const settings = path.join(copy, 'fields.json');
+  const fields = JSON.parse(fs.readFileSync(settings, 'utf8'));
+  const drop = (group, name) => { const g = fields.find((f) => f.name === group); g.children = g.children.filter((c) => c.name !== name); };
+  drop('global_colors', 'dark');
+  drop('buttons_group', 'secondary_outline');
+  drop('footer', 'text');
+  fs.writeFileSync(settings, JSON.stringify(fields));
+  const { status, stdout } = spawnSync(process.execPath, [path.join(__dirname, '../../tools/check-theme.js'), copy], { encoding: 'utf8' });
+  assert.strictEqual(status, 1);
+  [/module-showcase\.html: uses "\.\.\/modules\/accordion"/, /main\.css: uses the global color "dark"/, /hero\.module\/module\.html: uses the global color "dark"/, /follows the setting "theme\.footer\.text\.color\.color"/, /blog-post\.html: uses the button style "secondary-outline"/, /"btn_keys" lists the button style "secondary-outline"/, /hero\.module: field "buttons\.style" offers the button style "secondary-outline"/].forEach((found) => assert.match(stdout, found));
 });
 
 test('clear errors for wrong input', async () => {

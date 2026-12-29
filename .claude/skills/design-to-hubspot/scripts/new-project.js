@@ -5,12 +5,18 @@ const path = require('path');
 
 const stop = (text) => { console.error(text); process.exit(1); };
 const args = process.argv.slice(2);
-const target = args.find((a) => !a.startsWith('--'));
+const spaced = args.indexOf('--label'); // --label "Name" works like --label="Name"
+if (spaced >= 0) args.splice(spaced, 2, `--label=${args[spaced + 1] || ''}`);
 const labelArg = args.find((a) => a.startsWith('--label='));
+const target = args.find((a) => !a.startsWith('--'));
+const wrong = args.filter((a) => a !== target && a !== labelArg);
 const source = path.join(__dirname, '..', 'assets', 'project');
 
 if (!target) stop('Usage: node new-project.js <target folder> [--label="Client Name"]');
 if (!fs.existsSync(path.join(source, 'theme', 'fields.json'))) stop(`The boilerplate is missing from ${source}. This copy of the skill is not complete: install the packaged skill again, or work in a clone of the boilerplate repository.`);
+
+if (wrong.length) stop(`Not understood: ${wrong.join(' ')}. Put the client name in quotes: --label="Client Name"`);
+if (labelArg === '--label=') stop('The client name after --label is empty.');
 
 const out = path.resolve(target);
 const folder = path.basename(out);
