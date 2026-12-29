@@ -24,6 +24,12 @@ CLAUDE.md wins over everything here.
    Also ask early for the **HubSpot menu id** of the site's main navigation (the user creates the menu in the portal; the id goes as the default of the header `menu` field of the client theme only, never in the boilerplate). A menu whose items have no URL renders as labels, not links: say so in the report.
 4. **Theme folder** (the upload name in HubSpot): `<client-name>-website` for a client project, `custom-boilerplate-complete` only for the boilerplate itself. Use the same name on every upload.
 
+**Which Figma connection to use (check before the first export).** A View or Collab seat gets 20 calls a month from the official Figma connector, on every plan, and one page needs more than that. So use, in this order:
+1. The Figma Unlimited MCP server, when it is connected: one export gives the whole frame.
+2. `FIGMA_TOKEN` in the project's `.env`: the design QA reads the frame through Figma's REST API and keeps the answer in `qa/.cache/figma`.
+3. The official Figma connector, only for a Dev or Full seat on a paid plan (`whoami` shows the seat and does not count as a call). Ask for one frame at a time, never the whole page.
+4. None of these: ask the user for a PDF export of the frame (Figma > Export > PDF) in `Design/`, plus the pictures. Do not start with a few connector calls and stop halfway: say at once which connection is missing.
+
 Figma Unlimited: export nodes with `export_design` and `nodeIds` (`export_image` ignores the node id and renders the whole board). Check `visible` on every frame before using its text: a hidden frame (`visible: false`, for example a second header variant) is not part of the design; list it, do not build from it. If an export with assets times out, repeat it without assets and export the images in a second call.
 
 Source check: Figma connected and the link opens (one test call) → exact values. Otherwise PDF/screenshots/HTML → measured values; say so in one line and mark every number "measured, please confirm". Nothing to see → stop and ask. Never guess a design you cannot see.
