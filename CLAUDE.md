@@ -9,7 +9,7 @@ SOURCE & SAFETY RULES (strict)
 - Never modify, upload to, or touch the Luma project, its files, or its portal in any way.
 - Work only on a separate copy in a new folder: custom-boilerplate/
 - Remove all Luma content, text, images, HubDB IDs, URLs and brand references while generalizing.
-- The boilerplate will be uploaded only to a separate dev/sandbox portal (I will provide it).
+- The boilerplate itself is uploaded only to its own test portal (see WORKFLOW). A client project made from it goes to the portal the user names; a client's live portal is allowed.
 
 LOCKED DECISIONS
 - Theme name: Custom Boilerplate (this complete copy: Custom Boilerplate Complete, folder custom-boilerplate-complete, so it never overwrites the minimal theme in a portal)
@@ -118,7 +118,7 @@ CODING CONVENTIONS & HUBSPOT GOTCHAS
 
 WORKFLOW
 - Tool: VS Code + Claude Code (terminal), working directly in the theme folder.
-- Git repo for custom-boilerplate/; deploy with hs cms upload to the dev/sandbox portal only.
+- Git repo for custom-boilerplate/; deploy the boilerplate itself with hs cms upload to its test portal only; client projects go to the portal the user names, live client portals included.
 - Test portal: portal 51597413 (CLI account name wliq). Always pass --account=51597413 (the portal ID) on every hs command, never the account name: hs silently falls back to the default account when a name doesn't match. Never rely on the CLI default account. Upload (from the repo root): hs cms upload theme custom-boilerplate-complete --account=51597413
 - QA harness (qa/, see qa/README.md): npm run qa = upload → seed → republish → Playwright → report + README status block. Service key token in .env (SERVICE_KEY_TOKEN; never print, log, commit or upload it). The harness only updates/publishes objects it created, tracked by ID in qa/.state/created.json; names "QA – Auto …" (QA_PREFIX constant, en dash) and qa-auto- slugs are extra checks; first run in a portal is a dry run. Never delete or change content the harness didn't create without the user's explicit OK.
 - Browser automation in the HubSpot app (qa/setup/ui.js, headed Chromium, profile in qa/.auth/, the user logs in; never handle the password): allowed hosts are exactly app.hubspot.com and app-na2.hubspot.com (this portal lives on NA2), https only. Before every action the URL must carry portal 51597413 (first number in the path, or portalId/hubId in the query); any other portal or host stops immediately and is reported. Screenshot every setup step.

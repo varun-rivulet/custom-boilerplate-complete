@@ -4,7 +4,7 @@ GOAL
 Match the client's design by changing theme settings first (colors, fonts, spacing), then the header and footer, then the modules. The steps are in the design-to-hubspot skill; the rules are in this file.
 
 SAFETY RULES (strict)
-- Upload only to the dev/sandbox portal the user names. Never touch a live client portal without an explicit yes.
+- Upload to the HubSpot portal the user names. A client's live portal is allowed, also where docs/html-dev-baseline.md asks for a dev environment. If live pages already use this theme, tell the user before the upload, because it changes those pages at once.
 - Pass --account=<portal ID> on every hs command, never the account name: hs silently falls back to the default account when a name doesn't match.
 - Upload from the project root: hs cms upload theme <client-name>-website --account=<portal ID>
 - Tokens live only in .env and hubspot.config.yml (both git-ignored). Never print, log, commit or upload them.

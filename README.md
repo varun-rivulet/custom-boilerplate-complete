@@ -21,9 +21,9 @@ git clone https://github.com/varun-rivulet/custom-boilerplate-complete.git <clie
 cd <client-name>-website
 ```
 
-**3. Connect the HubSpot CLI to the client's dev portal.** Run `hs init` in the project folder and follow the prompts. Check it with `hs account list`. This creates `hubspot.config.yml`, which is git-ignored.
+**3. Connect the HubSpot CLI to the client's HubSpot portal** (live, sandbox or test). Run `hs init` in the project folder and follow the prompts. Check it with `hs account list`. This creates `hubspot.config.yml`, which is git-ignored.
 
-**4. Add the service key token.** Create a HubSpot service key for the client's dev portal with the scopes `content`, `forms` and `files`, then create a file named `.env` in the project root (git-ignored) with one line:
+**4. Add the service key token.** Create a HubSpot service key for that portal with the scopes `content`, `forms` and `files`, then create a file named `.env` in the project root (git-ignored) with one line:
 
 ```
 SERVICE_KEY_TOKEN=<your token>
@@ -31,7 +31,7 @@ SERVICE_KEY_TOKEN=<your token>
 
 Create the empty file with `New-Item .env` (Windows) or `touch .env` (Mac). Never commit, print or share the token.
 
-This token is for building in the client's dev portal. The QA harness (`npm run qa`) runs only in the boilerplate's own test portal and stops with "Portal guard" when `.env` holds any other portal's token. To run it, use a boilerplate copy whose `.env` has the test portal's token (`qa/README.md`, Setup).
+This token is for building in the client's portal. The QA harness (`npm run qa`) runs only in the boilerplate's own test portal and stops with "Portal guard" when `.env` holds any other portal's token. To run it, use a boilerplate copy whose `.env` has the test portal's token (`qa/README.md`, Setup).
 
 **5. Install the QA tools** (Playwright and Lighthouse):
 
@@ -41,19 +41,19 @@ This token is for building in the client's dev portal. The QA harness (`npm run 
 
 Playwright uses an installed Chromium; if none is found, run `npx playwright install chromium`.
 
-**6. Start Claude Code** in the project folder and give it the design (Figma link, PDF or screenshots) and the dev portal ID. It follows `.claude/skills/design-to-hubspot/SKILL.md` and the rules in `CLAUDE.md`: extract the design values, get the settings approved, update the theme settings, header and footer, then the modules (library first, then clone the Base Module).
+**6. Start Claude Code** in the project folder and give it the design (Figma link, PDF or screenshots) and the portal ID. It follows `.claude/skills/design-to-hubspot/SKILL.md` and the rules in `CLAUDE.md`: extract the design values, get the settings approved, update the theme settings, header and footer, then the modules (library first, then clone the Base Module).
 
    Starter message to paste and fill in:
 
    ```
    New project <client>.
    Design: <Figma link with node-id, or PDF/screenshots in Design/>.
-   Dev portal ID: <portal id> (dev/sandbox only).
+   HubSpot portal ID: <portal id>.
    Pages: <e.g. home and about>.
    Follow the design-to-hubspot skill.
    ```
 
-**7. Upload to the dev portal only**, with the portal ID on every command: `hs cms upload theme <client-name>-website --account=<portal ID>`. Never use the account name; `hs` silently falls back to the default account.
+**7. Upload to the client's portal**, with the portal ID on every command: `hs cms upload theme <client-name>-website --account=<portal ID>`. Never use the account name; `hs` silently falls back to the default account. If live pages already use the theme, the upload changes them at once.
 
 Read first: `CLAUDE.md` (project rules), `library/README.md` (ready-made modules) and `qa/README.md` (test harness). Keep client files (QA reports, briefs, style guides) out of the repo.
 
