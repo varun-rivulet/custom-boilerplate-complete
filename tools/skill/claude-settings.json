@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(hs cms upload *)", "Bash(hs upload *)", "Bash(hs cms watch *)", "Bash(hs watch *)",
+      "PowerShell(hs cms upload *)", "PowerShell(hs upload *)", "PowerShell(hs cms watch *)", "PowerShell(hs watch *)"
+    ],
+    "ask": [
+      "Bash(node tools/upload-theme.js *--approve*)", "Bash(hs cms delete *)", "Bash(hs cms mv *)",
+      "PowerShell(node tools/upload-theme.js *--approve*)", "PowerShell(hs cms delete *)", "PowerShell(hs cms mv *)"
+    ]
+  }
+}

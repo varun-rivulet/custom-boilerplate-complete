@@ -24,9 +24,9 @@ if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(folder)) stop(`"${folder}" is also the them
 if (fs.existsSync(out) && fs.readdirSync(out).length) stop(`${out} is not empty. Nothing was copied.`);
 
 const label = labelArg ? labelArg.slice('--label='.length).trim() : folder.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
-const RENAME = { 'project-rules.md': 'CLAUDE.md', 'gitignore.txt': '.gitignore', 'hsignore.txt': '.hsignore' };
+const RENAME = { 'project-rules.md': 'CLAUDE.md', 'gitignore.txt': '.gitignore', 'hsignore.txt': '.hsignore', 'claude-settings.json': path.join('.claude', 'settings.json') };
 
-fs.mkdirSync(out, { recursive: true });
+fs.mkdirSync(path.join(out, '.claude'), { recursive: true });
 fs.readdirSync(source).forEach((name) => fs.cpSync(path.join(source, name), path.join(out, RENAME[name] || name), { recursive: true }));
 
 fs.mkdirSync(path.join(out, 'Design'), { recursive: true });
@@ -43,4 +43,4 @@ Boilerplate: ${fs.readFileSync(path.join(out, 'boilerplate-version.txt'), 'utf8'
 Next:
 1. Read ${path.join(out, 'CLAUDE.md')} (project rules).
 2. In ${path.join(out, 'qa')}: npm install, then npx playwright install chromium if no Chromium is found.
-3. Upload from the project folder: hs cms upload theme ${folder} --account=<portal id>`);
+3. Upload from the project folder: node tools/upload-theme.js --account=<portal id> (it stops and asks before it changes a theme or page that already exists)`);

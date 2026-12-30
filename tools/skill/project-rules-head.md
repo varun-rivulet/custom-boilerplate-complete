@@ -4,9 +4,10 @@ GOAL
 Match the client's design by changing theme settings first (colors, fonts, spacing), then the header and footer, then the modules. The steps are in the design-to-hubspot skill; the rules are in this file.
 
 SAFETY RULES (strict)
-- Upload to the HubSpot portal the user names. A client's live portal is allowed, also where docs/html-dev-baseline.md asks for a dev environment. If live pages already use this theme, tell the user before the upload, because it changes those pages at once.
+- Upload to the HubSpot portal the user names. A client's live portal is allowed, also where docs/html-dev-baseline.md asks for a dev environment.
 - Pass --account=<portal ID> on every hs command, never the account name: hs silently falls back to the default account when a name doesn't match.
-- Upload from the project root: hs cms upload theme <client-name>-website --account=<portal ID>
+- Upload from the project root, only with: node tools/upload-theme.js --account=<portal ID>. Never use hs cms upload or hs cms watch.
+- GATE: creating a new theme or page is fine. When the theme name already exists in the portal, or existing pages or other existing content would change, stop, show the developer the exact list and wait for a clear yes to that list. Use the --approve code only after that yes; never approve it yourself or go around the script.
 - Tokens live only in .env and hubspot.config.yml (both git-ignored). Never print, log, commit or upload them.
 - Never delete or change portal content the user did not ask about.
 - Theme files live only in theme/. Never place docs, designs or internal references inside theme/.

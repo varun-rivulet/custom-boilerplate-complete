@@ -49,7 +49,7 @@ const copy = (match, base = '', to = PROJECT) => tracked.filter(match).forEach((
 fs.rmSync(DIST, { recursive: true, force: true });
 copy((f) => f.startsWith(`.claude/skills/${NAME}/`), `.claude/skills/${NAME}`, OUT);
 copy((f) => /^(theme|library|qa\/design|qa\/preview)\//.test(f) && !/^library\/(_testing|_shared|hero|media-text)\//.test(f));
-copy((f) => ['qa/design-qa.js', 'qa/lib/browser.js', 'tools/check-theme.js', 'tools/style-guide.js'].includes(f));
+copy((f) => ['qa/design-qa.js', 'qa/lib/browser.js', 'tools/check-theme.js', 'tools/style-guide.js', 'tools/upload-theme.js'].includes(f));
 
 // Hero and Media + Text are in theme/modules, so their library copies stay out: two versions of one module would drift apart.
 
@@ -102,8 +102,9 @@ write('qa/package.json', JSON.stringify({
 }, null, 2));
 
 // Files that start with a dot, and a second CLAUDE.md, are stored under plain names; new-project.js renames them.
-write('gitignore.txt', 'hubspot.config.yml\n*.config.yml\nnode_modules/\n.DS_Store\nThumbs.db\n.env\nqa/reports/\nqa/.cache/\n/Design/\nundefined/\n**/undefined/');
-write('hsignore.txt', 'docs/\nCLAUDE.md\nREADME.md\n.git/\n.gitignore\n.hsignore\n.env\nqa/\nlibrary/\ntools/\nDesign/');
+write('gitignore.txt', 'hubspot.config.yml\n*.config.yml\nnode_modules/\n.DS_Store\nThumbs.db\n.env\n.hubspot-upload.json\nqa/reports/\nqa/.cache/\n/Design/\nundefined/\n**/undefined/');
+write('claude-settings.json', fs.readFileSync(path.join(__dirname, 'skill', 'claude-settings.json'), 'utf8'));
+write('hsignore.txt', 'docs/\nCLAUDE.md\nREADME.md\n.hubspot-upload.json\n.git/\n.gitignore\n.hsignore\n.env\nqa/\nlibrary/\ntools/\nDesign/');
 const dirty = git('status', '--porcelain') ? ' with uncommitted changes' : '';
 write('boilerplate-version.txt', `${git('log', '-1', '--format=%h, %cs')}${dirty}`);
 

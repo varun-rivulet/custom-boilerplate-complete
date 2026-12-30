@@ -19,7 +19,7 @@ CLAUDE.md wins over everything here.
 
 ## 0. Inputs (ask once, in one message)
 1. **Design source:** Figma link (a frame/page link with `node-id`), or PDF / screenshots in `Design/`, or existing HTML. Several are fine.
-2. **HubSpot portal ID** of the project. A client's live portal, a sandbox and a test portal are all fine; use the one the user names. Every `hs` command gets `--account=<portal id>`; never the account name, never the CLI default. Check the CLI is logged in to that portal first; stop if not. If live pages already use this theme, tell the user before the upload, because it changes those pages at once.
+2. **HubSpot portal ID** of the project. A client's live portal, a sandbox and a test portal are all fine; use the one the user names. Every `hs` command gets `--account=<portal id>`; never the account name, never the CLI default. Check the CLI is logged in to that portal first; stop if not. Section 8 has the gate for anything that already exists in the portal.
 3. **Pages in scope** and the project name.
    Also ask early for the **HubSpot menu id** of the site's main navigation (the user creates the menu in the portal; the id goes as the default of the header `menu` field of the client theme only, never in the boilerplate). A menu whose items have no URL renders as labels, not links: say so in the report.
 4. **Theme folder** (the upload name in HubSpot): `<client-name>-website` for a client project, `custom-boilerplate-complete` only for the boilerplate itself. Use the same name on every upload.
@@ -151,7 +151,11 @@ Build each in-scope page as a page template or a page using the modules, with co
 - **Create the page after the upload** (section 8). Ask the user to do it by hand and send the link: HubSpot > Content > Website Pages > Create, choose the theme and the template, set the page URL, publish. Custom templates need the classic (legacy) editor, not the new one. A test page gets `<meta name="robots" content="noindex, nofollow">` in Settings > Advanced > head HTML. With a private app token (scope `content`) in `.env` and the user's yes, Claude can create it through HubSpot's Pages API instead (`name`, `slug`, `templatePath`, `headHtml`); never ask for the token in the chat, and never change a page the user did not name.
 
 ## 8. Upload and accuracy check
-1. Upload from the repo root: `hs cms upload theme <theme folder> --account=<portal id>` (exclude any `undefined/` folder). HubSpot serves pre-rendered pages: republish pages after module HTML changes.
+0. **Gate: nothing that already exists in the portal changes without the developer's yes.** Creating something new is fine without asking.
+   - **Theme:** upload only with `node tools/upload-theme.js --account=<portal id>`, never with `hs cms upload` or `hs cms watch`. It looks in the portal first. A new theme goes up at once. When the theme name is already taken, or website or landing pages use the theme, it stops (exit code 3), uploads nothing and prints the list.
+   - **When it stops:** show the developer the whole list (theme name, every page, live or draft) and what the upload changes, then end the turn and wait. Run the `--approve=<code>` command it prints only after a clear yes to that list. A general "go on" from before the list, or a yes to an earlier list, does not count. Never approve it yourself, delete `.hubspot-upload.json` or look for a way around it. If the answer is no, offer another theme name (`--theme=<new name>`) or stop. A page is asked about once, and again when a draft went live.
+   - **Everything else that exists** (pages, menus, forms, blogs and posts, files with the same name, settings, redirects): look first, name what would change and how, and wait for the yes in the same way. Your own test items from this project are not included.
+1. Upload from the project root: `node tools/upload-theme.js --account=<portal id>` (delete any `undefined/` folder in `theme/` first; add `--check` to look without uploading). HubSpot serves pre-rendered pages: republish pages after module HTML changes.
 2. Run the design QA script on every page (details: `qa/README.md`, "Design QA"). It takes the screenshots at 1920, 1440, 1366, 1024, 767, 600 and 390, measures the page and compares it with the design. It is read only and needs no HubSpot token; this is not `npm run qa`.
    - Write `Design/design-qa.json` (gitignored) with each page URL and its design frames: Figma frame links, PDF pages with the design width, or PNG pictures. Then, in `qa/`: `npm run design -- --config=../Design/design-qa.json`.
    - Figma without `FIGMA_TOKEN` in `.env`: export the frame with the Figma Unlimited MCP server (`export_design`), save its `design.json` and picture in `Design/` and use `figmaJson` and `image`. Never ask for the token in the chat. A run with only `image` measures nothing: the report must say "Figma" (or "PDF") in the Design column and have hundreds of rows, otherwise the design was not checked.
@@ -181,4 +185,4 @@ One short report: tokens applied, modules reused / new / added to the library, p
 ## Never
 - Commit or print tokens, `.env` or credentials.
 - Invent data, copy, client feedback or numbers. Keep the design's text as it is, typos included; list them for the client.
-- Delete or change portal content the user did not ask about.
+- Delete or change portal content the user did not ask about, or change anything that already exists without the yes from the gate in section 8.

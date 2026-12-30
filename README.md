@@ -53,7 +53,7 @@ Playwright uses an installed Chromium; if none is found, run `npx playwright ins
    Follow the design-to-hubspot skill.
    ```
 
-**7. Upload to the client's portal**, with the portal ID on every command: `hs cms upload theme <client-name>-website --account=<portal ID>`. Never use the account name; `hs` silently falls back to the default account. If live pages already use the theme, the upload changes them at once.
+**7. Upload to the client's portal**, with the portal ID on every command: `node tools/upload-theme.js --account=<portal ID>`. The project folder's name (`<client-name>-website`) is the theme name in HubSpot. A new theme uploads at once. If that name is already in the portal, or existing pages use the theme, the script stops, lists them and uploads nothing until you approve the list. Never use the account name; `hs` silently falls back to the default account.
 
 Read first: `CLAUDE.md` (project rules), `library/README.md` (ready-made modules) and `qa/README.md` (test harness). Keep client files (QA reports, briefs, style guides) out of the repo.
 
